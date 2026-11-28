@@ -534,9 +534,9 @@ def _group(rows: list[dict]):
 @app.local_entrypoint()
 def train_run(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs: float = 3.0,
               lr: float = 2.5e-5, batch: int = 64, eleven_rep: int = 2, max_steps: int = 0,
-              eval_every: int = 300, val_max: int = 700):
+              eval_every: int = 300, val_max: int = 700, warmup: int = 300):
     res = train.remote(base=base, run=run, epochs=epochs, lr=lr, batch=batch, eleven_rep=eleven_rep,
-                       max_steps=max_steps, eval_every=eval_every, val_max=val_max)
+                       max_steps=max_steps, eval_every=eval_every, val_max=val_max, warmup=warmup)
     res["ct2"] = convert.remote(run)
     print(json.dumps(res, indent=1))
     out = HERE / "results" / f"train_{run}.json"

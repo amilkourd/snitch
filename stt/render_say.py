@@ -51,9 +51,14 @@ def main() -> int:
 
     def one(job):
         r, voice, rate = job
-        with tempfile.TemporaryDirectory(prefix="snitch-say-") as td:
-            a = bc.synthesize(r["spoken"], voice, rate, Path(td), sr=16000)
-        return (a * 32767).clip(-32768, 32767).astype(np.int16)
+        for attempt in range(3):  # `say` sometimes hangs when other sessions use speech too
+            try:
+                with tempfile.TemporaryDirectory(prefix="snitch-say-") as td:
+                    a = bc.synthesize(r["spoken"], voice, rate, Path(td), sr=16000)
+                return (a * 32767).clip(-32768, 32767).astype(np.int16)
+            except Exception as e:  # noqa: BLE001
+                log.warning("say failed for %s (attempt %d): %s", r["id"], attempt + 1, type(e).__name__)
+        return None
 
     for s in range(0, len(jobs), SHARD):
         chunk = jobs[s:s + SHARD]
@@ -63,6 +68,8 @@ def main() -> int:
             continue
         with ThreadPoolExecutor(4) as ex:
             audio = list(ex.map(one, chunk))
+        kept = [(job, a) for job, a in zip(chunk, audio) if a is not None]
+        chunk, audio = [j for j, _ in kept], [a for _, a in kept]
         np.savez_compressed(OUT / f"{shard}.npz", **{r["id"]: a for (r, _, _), a in zip(chunk, audio)})
         rows_out = [{"id": r["id"], "shard": shard, "source": "say", "voice": v, "rate_wpm": rate,
                      "cat": r["cat"], "text": r["text"], "spoken": r["spoken"], "dur_s": round(len(a) / 16000, 2)}
