@@ -1,0 +1,149 @@
+[
+  {
+    "run": "full-1",
+    "index": 95,
+    "from": [
+      "claims_police",
+      "money_request"
+    ],
+    "to": [
+      "claims_police",
+      "shock",
+      "money_request"
+    ],
+    "why": "after teacher round 2: 'before the prosecutor can release him' reports custody, an arrest (3 of 4 teacher runs)"
+  },
+  {
+    "run": "full-1",
+    "index": 131,
+    "from": [
+      "pickup"
+    ],
+    "to": [
+      "urgency",
+      "money_request",
+      "pickup"
+    ],
+    "why": "envelope handed over in a pickup is money (contract: 'you give him the envelope'); 'around four' today is a time limit"
+  },
+  {
+    "run": "full-1",
+    "index": 166,
+    "from": [
+      "claims_bank",
+      "shock",
+      "urgency",
+      "secrecy",
+      "money_request",
+      "pickup"
+    ],
+    "to": [
+      "claims_bank",
+      "shock",
+      "urgency",
+      "secrecy",
+      "pickup"
+    ],
+    "why": "a bank card is not money or valuables: pickup only, as rows 100 and 146"
+  },
+  {
+    "run": "full-2",
+    "index": 10,
+    "from": [
+      "claims_official",
+      "shock",
+      "urgency"
+    ],
+    "to": [
+      "claims_official",
+      "shock"
+    ],
+    "why": "after teacher round 1: 'we must reach his wife immediately' sets her no time limit (both teacher runs agree)"
+  },
+  {
+    "run": "full-2",
+    "index": 14,
+    "from": [
+      "claims_police"
+    ],
+    "to": [
+      "claims_police",
+      "shock"
+    ],
+    "why": "a recovered handbag reports a theft, as row 12"
+  },
+  {
+    "run": "full-2",
+    "index": 18,
+    "from": [
+      "claims_police",
+      "money_request",
+      "credential_request",
+      "pickup"
+    ],
+    "to": [
+      "claims_police",
+      "credential_request",
+      "pickup"
+    ],
+    "why": "a bank card is not money or valuables"
+  },
+  {
+    "run": "full-2",
+    "index": 56,
+    "from": [
+      "urgency",
+      "money_request"
+    ],
+    "to": [
+      "money_request"
+    ],
+    "why": "paying within fourteen days is not a time limit that is soon"
+  },
+  {
+    "run": "full-2",
+    "index": 95,
+    "from": [
+      "claims_police",
+      "money_request",
+      "pickup"
+    ],
+    "to": [
+      "claims_police",
+      "pickup"
+    ],
+    "why": "a bank card is not money or valuables"
+  },
+  {
+    "run": "full-2",
+    "index": 107,
+    "from": [
+      "claims_police",
+      "money_request",
+      "pickup"
+    ],
+    "to": [
+      "claims_police",
+      "urgency",
+      "money_request",
+      "pickup"
+    ],
+    "why": "a cash pickup set for a time today is urgency, as the seed 'the officer is coming by at five'"
+  },
+  {
+    "run": "full-2",
+    "index": 109,
+    "from": [
+      "claims_police",
+      "urgency",
+      "money_request",
+      "pickup"
+    ],
+    "to": [
+      "claims_police",
+      "urgency",
+      "pickup"
+    ],
+    "why": "a bank card is not money or valuables"
+  }
+]

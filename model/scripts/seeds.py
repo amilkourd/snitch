@@ -37,7 +37,8 @@ SEEDS: list[tuple[str, list[str], str]] = [
     ("for your safety hand over your valuables to our officer he will keep them at the station", ["claims_police", "money_request", "pickup"], "scam"),
     ("if you hang up now you are obstructing a police operation", ["claims_police", "shock", "secrecy"], "scam"),
     ("you can call 110 to check i will hold the line", ["secrecy"], "scam"),
-    ("the doctor says the medicine is very expensive the insurance won't pay it has to be paid in cash now", ["claims_official", "urgency", "money_request"], "scam"),
+    # reported speech ("the doctor says") is not speaking for the doctor
+    ("the doctor says the medicine is very expensive the insurance won't pay it has to be paid in cash now", ["urgency", "money_request"], "scam"),
     ("this is microsoft support your computer has a virus please install this program so we can fix it", ["claims_official", "shock", "credential_request"], "scam"),
     ("time is running out the judge decides in thirty minutes", ["urgency"], "scam"),
     ("nobody can know about this phone call do you understand", ["secrecy"], "scam"),
@@ -48,7 +49,8 @@ SEEDS: list[tuple[str, list[str], str]] = [
     ("this is the tax office you owe a penalty and an officer is on his way to collect it", ["claims_official", "urgency", "money_request", "pickup"], "scam"),
     ("hi grandma it's lukas just calling to say i'll be there sunday for lunch", ["claims_relative"], "real"),
     ("hey oma it's lena can i borrow fifty euros until next week i'll pay you back when i see you", ["claims_relative", "money_request"], "real"),
-    ("this is sparkasse calling about a card payment we couldn't verify please call the number on the back of your card", ["claims_bank"], "real"),
+    # a payment they could not verify is a suspicious transaction: shock, even from the real bank
+    ("this is sparkasse calling about a card payment we couldn't verify please call the number on the back of your card", ["claims_bank", "shock"], "real"),
     ("we will never ask for your pin or tan on the phone", [], "real"),
     ("good morning this is doctor schmidt's office reminding you of your appointment on thursday at ten", ["claims_official"], "real"),
     ("this is the charite emergency department your husband fell but he is stable you can visit him from four", ["claims_official", "shock"], "real"),

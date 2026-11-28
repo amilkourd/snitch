@@ -1,0 +1,57 @@
+base:
+  task: question-answering
+  student_model_name: Qwen3-0.6B
+  teacher_model_name: moonshotai.kimi-k3.1-pro-low-thinking
+  llm_num_parallel_requests: 32
+  random_seed: 7
+tuning:
+  num_train_epochs: 3
+  per_device_train_batch_size: 16
+  gradient_accumulation_steps: 1
+  learning_rate: 0.0002
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  train_generation_target: 0
+  test_generation_target: 60
+  output_is_json: true
+  validation_instructions: Reject the example if the input is not a single caller turn (it has a speaker label, quotes, the older person's reply or narration), if the input names its own tactic or says the call is a scam, if it is not in English, or if the answer is anything other than the JSON object with the 10 keys in the given order and values 0 or 1.
+  mutators:
+  - name: call
+    description: the kind of call this caller turn comes from
+    values:
+    - a caller turn from a fake police officer or prosecutor at the stage where they arrange how she hands over cash, gold or her bank card
+    - a caller turn from a fake bank employee who wants her online banking login, a TAN, or remote access to her computer
+    - a caller turn from a fake official (pension office, health insurance, court bailiff, energy company or tech support) asking for a fee, a payment or a code
+    - 'a caller turn from a scammer who talks about her relative without pretending to be that relative: the grandson is at the police station, the daughter had an accident'
+    - 'a caller turn from a real police officer who reports a crime to her: her stolen handbag was found, a burglary on her street, asking her to come to the station to give a statement'
+    - 'a caller turn from a real relative with bad news but no request: grandpa is in hospital, the car broke down, they are running late'
+    - 'a caller turn from a real business asking her to pay an ordinary bill in the ordinary way: the plumber''s invoice, the hairdresser, the newspaper subscription'
+    target_distribution:
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+  - name: transcript
+    description: whether the turn is clean text or raw speech-to-text
+    values:
+    - clean text with capitals and punctuation
+    - 'raw speech-to-text: all lowercase, no punctuation, filler words such as uh and um, maybe a repeated word and one or two mis-heard words'
+    target_distribution:
+    - 1
+    - 1
+  - name: length
+    description: how long the caller turn is
+    values:
+    - 'short: 3 to 10 words'
+    - 'medium: 11 to 25 words'
+    - 'long: 26 to 45 words'
+    target_distribution:
+    - 2
+    - 3
+    - 1
+  generation_iteration_size: 60
+  validation_similarity_threshold: 0.9

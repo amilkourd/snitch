@@ -1,0 +1,108 @@
+# snitch-tagger
+
+Entry: C (a task, seed rows only, no real data)   ·   Backend: CLI (distil 0.43.0)
+Task type: question-answering, JSON answer (`output_is_json: true`)   ·   Teacher: zai.glm-5.3-low-thinking   ·   Test-row teacher: moonshotai.kimi-k3.1-pro-low-thinking   ·   Students: Qwen3-0.6B, Qwen3-1.7B
+Metric: exact match of the 10-key JSON (`binary` on the platform) as primary, plus per-label P/R/F1 and micro-F1 computed by `model/scripts/score.py` from the predictions files · Secondary: `llm-as-a-judge` graded (matching keys / 10) · Judge: zai.glm-5.3-low-thinking, rubric in job_description.json
+Budget: unlimited Distil credits (coordinator brief); the account shows $200.00 and has not moved after the jobs below, so the prices are the dry-run estimates   ·   Spent (dry-run prices): $10.47
+Review thresholds: every test row read by hand (no team review available; the agent reviews for the coordinator) · smoke rows read by hand (blind review skipped for speed, distil-hackathon)
+Run sizes: smoke 128 rows (test smokes 32 to 64), first train set 1,500 rows, top-up 300 to 700 rows
+Scope: model/use-case.md · Coverage table: § Log, 2026-11-28 test set
+
+Phase status: 0 done · 1 done (from the contract) · 2 done · 3 done (test set and prompt frozen) · 4 iteration 1 · 5 -
+Root Dataset: 61749cbb-2fe6-4c6c-8710-f6a98fbe948e (D3: frozen round-2 prompt, final test set, final config)
+Test set: model/dataset/test/ (216 rows: 115 STT style, 101 clean; every tactic on 25+ rows; 18 rows with no tactic) · flagged rows: `debatable` field in model/dataset/test/test_labels.jsonl (9 rows)
+Target: the teacher's score (distil-hackathon) · Teacher score (round 2, local, final test labels): exact 0.940 and 0.940, micro-F1 0.985 and 0.984 · Noise: evaluation ±0.03 exact (round-1 runs 0.926 vs 0.861), ±0.01 micro-F1 · Base student: -
+Production model: none
+Best model: - · Best Dataset: -
+
+## Rules
+
+- 2026-11-28 · distil-cli § Rules: platform first, local fixes logged; no rows from outside the
+  platform except the seeds the coordinator asked for; one change per iteration; training data
+  only grows; dry-run before every submission; every score is a sample; log every id.
+- 2026-11-28 · Contract isolation: this agent never opens `data/test.jsonl`, `data/bench/` or
+  `data/calls/`; no benchmark row goes into training or into the internal test set.
+- 2026-11-28 · The system prompt (`task_description`) is `model/system_prompt.txt` verbatim.
+  **Frozen on 2026-11-28 after teacher round 2** (round 1 kept in `model/prompts/round1.txt`).
+- 2026-11-28 · Distil rows use the platform's `{"messages": [user, assistant]}` shape: the
+  platform refuses the flat `{"question", "answer"}` rows the contract names. Content is the same.
+- 2026-11-28 · Train generation uses `generation_in_single_call: 1`: with 4 rows per call GLM 5.3
+  lost nearly every row before validation.
+
+## Lineage
+
+| # | Entity | Id | Parent | What it is | Cost $ | Status |
+|---|---|---|---|---|---|---|
+| D0 | Dataset (upload) | 9e1b8134-6d00-4f0e-baa9-ab8d0c33ac53 | none | 62 seeds (data/train.jsonl), empty test, round-1 prompt | 0 | done |
+| GT1 | Dataset (synthgen test, smoke-1) | 550d4fab-9339-4752-9d2f-f7b4bf7602d1 | D0 | Kimi K3.1 Pro test rows, target 32 → 62 rows | 0.15 | read; labels good, near-duplicates within a call |
+| GS1 | Dataset (synthgen train, smoke-1) | 2c2367c7-6c2d-4871-9c05-6020bcfc12f4 | D0 | GLM train rows, target 128 → 12 rows | 0.24 | failed the smoke: rows lost before validation |
+| GS2a | Dataset (smoke-2a) | 128c2d8f-8f6f-4f89-ae18-bbaae6f0b77e | D0 | diagnosis: `output_is_json: false` → 2 rows | ~0.06 | no fix |
+| GS2b | Dataset (smoke-2b) | 5556a040-4c6b-419a-94b4-16dc319fcf42 | D0 | diagnosis: `generation_in_single_call: 1` → 32 of 32 | ~0.06 | the fix |
+| GS2c | Dataset (smoke-2c) | 3c36e56d-7b18-4a24-b7eb-da697b26cdc9 | D0 | diagnosis: similarity 0.99 → 1 row | ~0.06 | no fix |
+| GT2 | Dataset (synthgen test, full-1) | 0afedbf9-1364-42ba-9a07-51430a596d9d | D0 | Kimi test rows, target 170, variety rule, similarity 0.9 → 182 rows | 0.77 | curated to 130 |
+| GS3 | Dataset (smoke-3) | 33e2ff02-7f89-49be-badc-dcaeae75c441 | D0 | 1 per call + variety rule + similarity 0.9 → 114 of 128 | 0.12 | yield fixed; names repeat |
+| GT3 | Dataset (synthgen test, full-2) | 959edcf7-d39f-4d37-a0e6-de887d03e9e0 | D0 | Kimi top-up for thin slices, seed 7, target 60 → 111 rows | 0.27 | curated to 86 |
+| D1 | Dataset (upload) | 62b12313-ad6f-4d77-b159-76d5e36f54a2 | none | seeds + 216 curated test rows, round-1 prompt | 0 | done |
+| TE1 | TeacherEvaluation | cac8167c-dc99-4e47-a63e-3eab37d2a395 | D1 | round 1, run 1 | 1.29 | binary 0.917; local 0.926 / micro-F1 0.981 |
+| TE2 | TeacherEvaluation | 99948e59-764f-4c04-b85d-cb0006206a97 | D1 | round 1, run 2 | 1.29 | binary 0.861; local 0.861 / micro-F1 0.962; 1 unparseable |
+| GS4 | Dataset (smoke-4) | a3853085-59c5-4263-84f3-f5f81d20cbf6 | D1 | + length and names mutators → 114 of 128 | 0.12 | names vary; name roles mixed up |
+| D2 | Dataset (upload) | 4e4168f2-c3c9-4d38-8f54-0c6d9f64dce8 | none | round-2 prompt (5 rules), same test | 0 | done |
+| TE3 | TeacherEvaluation | 4bf8dc10-6878-4021-93fb-b746c000315e | D2 | round 2, run 1 | 1.45 | binary 0.935; local 0.940 / micro-F1 0.985 |
+| TE4 | TeacherEvaluation | 63adcf7f-2c93-4ead-98d1-b0ca048281b1 | D2 | round 2, run 2 | 1.45 | binary 0.935; local 0.940 / micro-F1 0.984 |
+| D3 | Dataset (upload) | 61749cbb-2fe6-4c6c-8710-f6a98fbe948e | none | **root**: frozen round-2 prompt, final test (216), names mutator reworded | 0 | done |
+| TE5 | TeacherEvaluation | 3a700667-3e89-450e-86d5-154ea0f5e2e6 | D3 | final prompt and test, run 1 | 1.45 | running |
+| TE6 | TeacherEvaluation | ad6dcddb-02ef-413a-8bcc-3b15585735a3 | D3 | final prompt and test, run 2 | 1.45 | running |
+| GS5 | Dataset (smoke-5) | 75d728c1-055f-45c2-a12e-cc7146c48a1a | D3 | final train settings, 128 rows | 0.24 | running |
+
+## Ledger
+
+## Log
+
+- 2026-11-28 · Setup. distil 0.43.0, already up to date; `distil skill install` done; signed in
+  after the user ran `distil auth`. No Homebrew on this machine, so llama.cpp is built from
+  source at tag b12839 with Metal (`llama.cpp-src/build/bin`). Python 3.11 venv at the repo root
+  `.venv` with `model/requirements.txt`. The skill's `examples/tools/` (merge.py,
+  score_local.py) are not installed anywhere, so `model/scripts/` has its own.
+- 2026-11-28 · Seeds. data/train.jsonl rewritten by `model/scripts/seeds.py`: the 44 spec seeds
+  with labels fixed to the contract's consistency table and the system prompt's definitions, and
+  18 STT-style seeds for the trap cases (62 rows). Changes beyond the contract table, each from a
+  definition in the prompt: arrests, legal threats, "i'm in trouble", criminals on the line and
+  "before they empty it" are `shock`; calling her grandma is `claims_relative` (so "i love you
+  grandma talk soon" and "grandma please don't hang up" carry it); "to block the transfers ...
+  tan code" has no time limit, so `urgency` 0 and `shock` 1.
+- 2026-11-28 · Isolation note: docs/SPEC.md § 5, which the brief asked to read, prints 16
+  "held-out test set" rows. None of them is copied into the seeds or the internal test set.
+- 2026-11-28 · Train smoke-1 (GS1) kept 12 of 128 rows; the LLM validator accepted every row it
+  saw, so rows were lost before it. Three one-change diagnostic smokes on the same parent: JSON
+  check off (2 rows), similarity 0.99 (1 row), **one row per teacher call (32 of 32)**. Fixed with
+  `generation_in_single_call: 1`. Feedback sent to distil labs (see below).
+- 2026-11-28 · Test set (Phase 3, no real rows). Written by a different teacher from training
+  (Kimi K3.1 Pro), with test-only mutators (11 kinds of call, clean vs raw STT 1:1, three lengths)
+  and a structural validator only, so the labels come from Kimi and the hand review, not from the
+  training teacher. Rows from one mutator draw came out almost identical (8 copies of "fraud team
+  blocked your card, call the number on your card"); a difflib filter missed them, so the 293
+  generated rows were curated by hand (`model/scripts/curate_test.py`, every drop and fix with
+  its reason): 76 near-duplicates dropped, 1 row too close to a train seed dropped, 10 labels
+  fixed. 216 rows. Coverage: claims_relative 42, claims_police 42, claims_bank 41,
+  claims_official 43, shock 81, urgency 69, secrecy 25, money_request 71, credential_request 32,
+  pickup 29, no tactic 18; scam turns at every stage, the trap look-alikes (real bank fraud team,
+  grandchild borrowing 50 euros, pharmacy pick-up, hospital reporting a fall, scam warnings, real
+  bills), small talk; 115 STT, 101 clean. Known limitation: the test set is generated, not real.
+- 2026-11-28 · Teacher round 1 (round-1 prompt, D1): exact 0.926 and 0.861, micro-F1 0.981 and
+  0.962 (scored on the final test labels). The noise is large: ±0.03 exact. The wrong answers,
+  sorted: conventions the prompt does not state (urgency for "tonight", "this afternoon", a
+  pickup at a set time, "on her way"; shock for threats of loss such as a cut-off; a bank card is
+  not money; a court bailiff is police, not an official; "while i stay on the line" is secrecy),
+  two test labels the teacher had right (fixed in the test set), and scattered judgement calls.
+- 2026-11-28 · Round 2 prompt: one short clause added to each of claims_police, claims_official,
+  shock, urgency, secrecy and money_request (`diff model/prompts/round1.txt model/system_prompt.txt`).
+  No test row is used as an example. Teacher round 2 (D2): exact 0.940 and 0.940, micro-F1 0.985
+  and 0.984. Both runs are above round 1's best run, so the rules helped beyond the noise. The
+  remaining errors are scattered, with no new convention, so per distil-hackathon there is no
+  round 3. **Prompt frozen at round 2.** One more test label fixed after round 2 ("before the
+  prosecutor can release him" reports custody: shock; 3 of 4 teacher runs).
+- 2026-11-28 · Train settings, after smokes 3 and 4: one row per call, variety rule in the
+  generation instructions, similarity threshold 0.9, a length mutator (short fragments weighted
+  up, as STT cuts turns), and a names-and-places mutator that leaves labels alone (smoke-3 used
+  "Mrs. Brandt" in a third of the rows). Smoke-4's labels were right; its names went into the
+  wrong roles ("your grandson emma"), so the values now say who is who.
