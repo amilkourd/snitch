@@ -9,8 +9,8 @@
  "sets": {
   "bench_turns": {
    "n": 230,
-   "wer": 0.1275,
-   "mean_utt_wer": 0.1281,
+   "wer": 0.1278,
+   "mean_utt_wer": 0.1283,
    "median_utt_wer": 0.0909,
    "bench_wer_mean": 0.1438,
    "utt_with_errors": 148,
@@ -19,5 +19,6 @@
    "audio_mean_s": 4.7,
    "rtf": 0.07
   }
- }
+ },
+ "rescored": true
 }

@@ -53,17 +53,48 @@ HALLUCINATIONS = {"", "you", "thank you", "thank you.", "thanks for watching!", 
 _norm = None
 
 
-_DIGIT_RUN = re.compile(r"\b\d(?: \d)+\b")
+_DIGIT_RUN = re.compile(r"\b\d+(?: \d+)+\b")
+# code-like digit strings: "1-1-6-1", "4 8 2 9", "0018" (not "30,000" or "2.50")
+_CODEISH = re.compile(r"(?<![\d,.])(?:\d(?:[- ]\d)+|0\d+)(?![\d,])")
+_PLACEHOLDER = re.compile(r"\bzq([a-j]+)\b")
 
 
 def normalize(s: str) -> str:
-    """Whisper's English normalizer, then digit runs joined ("4 8 2 9" -> "4829"), so a code
-    written "4-8-2-9" or "4829" counts as one word either way."""
+    """Whisper's English normalizer, with codes kept as one digit string: "4-8-2-9", "4 8 2 9",
+    "four eight two nine" and "4829" all become "4829". Code-like digit strings are hidden behind a
+    letter placeholder during normalization, because the normalizer turns "1-1-6-1" into
+    "one one 6 one" and "0018" into "18". Adjacent digit tokens are joined afterwards."""
     global _norm
     if _norm is None:
         from whisper_normalizer.english import EnglishTextNormalizer
         _norm = EnglishTextNormalizer()
-    return _DIGIT_RUN.sub(lambda m: m.group(0).replace(" ", ""), _norm(s))
+    s = _CODEISH.sub(lambda m: " zq" + "".join(chr(97 + int(c)) for c in m.group(0) if c.isdigit()) + " ", s)
+    out = _norm(s)
+    out = _PLACEHOLDER.sub(lambda m: "".join(str(ord(c) - 97) for c in m.group(1)), out)
+    return _DIGIT_RUN.sub(lambda m: m.group(0).replace(" ", ""), out)
+
+
+_W2D = {"zero": "0", "oh": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6",
+        "seven": "7", "eight": "8", "nine": "9"}
+
+
+def digits_of(s: str) -> str:
+    """Every digit the text says, in order, read straight from the raw text (digits, digit words,
+    "oh", "double four"), without the normalizer, which drops leading zeros."""
+    toks = re.findall(r"[a-z]+|\d+", s.lower())
+    out, i = [], 0
+    while i < len(toks):
+        t = toks[i]
+        if t.isdigit():
+            out.append(t)
+        elif t == "double" and i + 1 < len(toks) and (toks[i + 1] in _W2D or toks[i + 1].isdigit()):
+            d = _W2D.get(toks[i + 1], toks[i + 1])
+            out.append(d * 2)
+            i += 1
+        elif t in _W2D:
+            out.append(_W2D[t])
+        i += 1
+    return "".join(out)
 
 
 def edits(r: list[str], h: list[str]) -> int:
@@ -74,11 +105,6 @@ def edits(r: list[str], h: list[str]) -> int:
             cur = min(d[j] + 1, d[j - 1] + 1, prev + (r[i - 1] != h[j - 1]))
             prev, d[j] = d[j], cur
     return d[len(h)]
-
-
-def digits_of(s: str) -> str:
-    """All digits in the normalized text, in order ("4 8 2 9", "4829", "4-8-2-9" -> "4829")."""
-    return "".join(re.findall(r"\d", normalize(s)))
 
 
 def load_set(name: str) -> tuple[list[dict], dict[str, np.ndarray]]:
@@ -155,6 +181,39 @@ def eval_set(run, name: str) -> tuple[dict, list[dict]]:
     return res, rows
 
 
+def rescore(name: str) -> None:
+    """Recompute WER/code metrics of results/<name>.json from its saved hypotheses (no decoding).
+    Latency and audio-length fields are kept as measured."""
+    path = RESULTS / f"{name}.json"
+    out = json.loads(path.read_text())
+    for set_name, res in out["sets"].items():
+        hyp_file = HYP_DIR / f"{name}__{set_name}.jsonl"
+        if not hyp_file.exists():
+            continue
+        rows = [json.loads(l) for l in hyp_file.read_text().splitlines() if l.strip()]
+        meta = {m["id"]: m for m in (json.loads(l) for l in (EVAL / f"{set_name}.jsonl").read_text().splitlines() if l.strip())}
+        tot_e = tot_n = 0
+        per, ok, n_code = [], 0, 0
+        for r in rows:
+            ref, hyp = normalize(r["ref"]).split(), normalize(r["hyp"]).split()
+            e = edits(ref, hyp)
+            tot_e, tot_n = tot_e + e, tot_n + len(ref)
+            per.append(e / max(1, len(ref)))
+            r["wer"] = round(e / max(1, len(ref)), 3)
+            code = meta.get(r["id"], {}).get("code")
+            if code:
+                n_code += 1
+                r["code_ok"] = code in digits_of(r["hyp"])
+                ok += r["code_ok"]
+        res.update({"wer": round(tot_e / max(1, tot_n), 4), "mean_utt_wer": round(float(np.mean(per)), 4),
+                    "median_utt_wer": round(float(np.median(per)), 4), "utt_with_errors": int(sum(p > 0 for p in per))})
+        if n_code:
+            res["code_acc"] = round(ok / n_code, 4)
+        hyp_file.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    out["rescored"] = True
+    path.write_text(json.dumps(out, indent=1) + "\n")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", default="base.en", help="faster-whisper name or CTranslate2 model dir")
@@ -166,7 +225,11 @@ def main() -> int:
     ap.add_argument("--sets", default=DEFAULT_SETS)
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--compute-type", default="int8")
+    ap.add_argument("--rescore", action="store_true", help="only recompute metrics from saved hypotheses")
     args = ap.parse_args()
+    if args.rescore:
+        rescore(args.name)
+        return 0
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     for noisy in ("faster_whisper", "httpx"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
