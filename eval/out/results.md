@@ -1,6 +1,6 @@
 # Snitch benchmark results
 
-Run `baseline`, report written 2026-11-28 21:28 UTC by `eval/run_all.sh`. Models: rules (local).
+Run `qwen06-it4`, report written 2026-11-28 23:56 UTC by `eval/run_all.sh`. Models: fine-tuned (local), base (local), rules (local).
 
 ## Benchmark
 
@@ -10,12 +10,23 @@ Run `baseline`, report written 2026-11-28 21:28 UTC by `eval/run_all.sh`. Models
 - `stt` split: the same 230 rows spoken by macOS `say` (11 voices, 145-235 wpm), degraded to an 8 kHz mu-law phone line with noise (SNR 12-28 dB), transcribed by faster-whisper base.en int8. Word error rate vs the clean text: mean 0.15, median 0.10 (number formatting such as "€500" counts as errors).
 - Call level: 5 scam and 5 real look-alike scripts (P4 format, seconds per turn).
 
+## Run
+
+- System prompt for the LLM taggers: sha1 `d63e147d73fd` (full `d63e147d73fd9b6f9a904fa3f71d1e8e1207ca47`), pinned copy `eval/out/runs/qwen06-it4/system_prompt.txt`, taken from `model/system_prompt.txt`.
+- fine-tuned (local): http://127.0.0.1:8001 (snitch-tagger.gguf)
+- base (local): http://127.0.0.1:8002 (base.gguf)
+- rules (local): server.tagger.RulesTagger
+
 ## Turn level
 
 | model | split | micro-F1 | macro-F1 | exact match | look-alike false alarm | warn recall | warn false alarm | parse fail | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|---|---|
-| rules (local) | clean | 0.75 | 0.74 | 53% | 30% | 56% | 7% | 0% | 0.04 | 0.06 |
-| rules (local) | stt | 0.71 | 0.69 | 53% | 32% | 43% | 8% | 0% | 0.04 | 0.07 |
+| fine-tuned (local) | clean | 0.89 | 0.88 | 77% | 11% | 85% | 2% | 0% | 108 | 117 |
+| fine-tuned (local) | stt | 0.87 | 0.86 | 76% | 12% | 80% | 3% | 0% | 105 | 117 |
+| base (local) | clean | 0.27 | 0.23 | 33% | 3% | 13% | 0% | 0% | 92.3 | 109 |
+| base (local) | stt | 0.28 | 0.24 | 39% | 7% | 11% | 0% | 0% | 94.4 | 113 |
+| rules (local) | clean | 0.75 | 0.74 | 53% | 30% | 56% | 7% | 0% | 0.04 | 0.05 |
+| rules (local) | stt | 0.71 | 0.69 | 53% | 32% | 43% | 8% | 0% | 0.04 | 0.05 |
 
 `stt` split: 31 (row, tactic) pairs in 26 rows are masked because whisper destroyed the evidence (docs/CONTRACT.md review rules). They count as neither hit nor miss, exact match compares the unmasked tactics only, and the warn metrics skip those rows.
 
@@ -27,33 +38,33 @@ Run `baseline`, report written 2026-11-28 21:28 UTC by `eval/run_all.sh`. Models
 
 ### Per tactic, clean split (precision / recall / F1)
 
-| tactic | n | rules (local) |
-|---|---|---|
-| claims_relative | 37 | 1.00 / 0.95 / **0.97** |
-| claims_police | 27 | 0.94 / 0.63 / **0.76** |
-| claims_bank | 21 | 1.00 / 0.95 / **0.98** |
-| claims_official | 32 | 0.69 / 0.75 / **0.72** |
-| shock | 51 | 0.91 / 0.39 / **0.55** |
-| urgency | 22 | 0.55 / 0.73 / **0.63** |
-| secrecy | 21 | 0.92 / 0.57 / **0.71** |
-| money_request | 52 | 0.82 / 0.87 / **0.84** |
-| credential_request | 19 | 0.81 / 0.68 / **0.74** |
-| pickup | 17 | 0.53 / 0.53 / **0.53** |
+| tactic | n | fine-tuned (local) | base (local) | rules (local) |
+|---|---|---|---|---|
+| claims_relative | 37 | 1.00 / 0.97 / **0.99** | 0.00 / 0.00 / **0.00** | 1.00 / 0.95 / **0.97** |
+| claims_police | 27 | 1.00 / 0.93 / **0.96** | 0.93 / 0.48 / **0.63** | 0.94 / 0.63 / **0.76** |
+| claims_bank | 21 | 0.95 / 1.00 / **0.98** | 0.56 / 0.95 / **0.70** | 1.00 / 0.95 / **0.98** |
+| claims_official | 32 | 0.71 / 0.78 / **0.75** | 0.17 / 0.03 / **0.05** | 0.69 / 0.75 / **0.72** |
+| shock | 51 | 0.93 / 0.80 / **0.86** | 0.71 / 0.10 / **0.17** | 0.91 / 0.39 / **0.55** |
+| urgency | 22 | 0.95 / 0.82 / **0.88** | 1.00 / 0.05 / **0.09** | 0.55 / 0.73 / **0.63** |
+| secrecy | 21 | 0.94 / 0.71 / **0.81** | 1.00 / 0.29 / **0.44** | 0.92 / 0.57 / **0.71** |
+| money_request | 52 | 0.98 / 0.85 / **0.91** | 0.43 / 0.12 / **0.18** | 0.82 / 0.87 / **0.84** |
+| credential_request | 19 | 0.90 / 0.95 / **0.92** | 0.00 / 0.00 / **0.00** | 0.81 / 0.68 / **0.74** |
+| pickup | 17 | 0.81 / 0.76 / **0.79** | 0.00 / 0.00 / **0.00** | 0.53 / 0.53 / **0.53** |
 
 ### Per tactic, stt split (precision / recall / F1)
 
-| tactic | n | rules (local) |
-|---|---|---|
-| claims_relative | 29 | 1.00 / 0.93 / **0.96** |
-| claims_police | 23 | 0.94 / 0.65 / **0.77** |
-| claims_bank | 18 | 1.00 / 0.50 / **0.67** |
-| claims_official | 30 | 0.66 / 0.70 / **0.68** |
-| shock | 47 | 0.90 / 0.40 / **0.56** |
-| urgency | 20 | 0.54 / 0.70 / **0.61** |
-| secrecy | 18 | 0.92 / 0.67 / **0.77** |
-| money_request | 50 | 0.82 / 0.84 / **0.83** |
-| credential_request | 16 | 0.64 / 0.44 / **0.52** |
-| pickup | 17 | 0.50 / 0.53 / **0.51** |
+| tactic | n | fine-tuned (local) | base (local) | rules (local) |
+|---|---|---|---|---|
+| claims_relative | 29 | 1.00 / 0.83 / **0.91** | 0.00 / 0.00 / **0.00** | 1.00 / 0.93 / **0.96** |
+| claims_police | 23 | 0.92 / 1.00 / **0.96** | 0.94 / 0.65 / **0.77** | 0.94 / 0.65 / **0.77** |
+| claims_bank | 18 | 0.94 / 0.89 / **0.91** | 0.46 / 0.89 / **0.60** | 1.00 / 0.50 / **0.67** |
+| claims_official | 30 | 0.65 / 0.73 / **0.69** | 0.00 / 0.00 / **0.00** | 0.66 / 0.70 / **0.68** |
+| shock | 47 | 0.95 / 0.85 / **0.90** | 1.00 / 0.04 / **0.08** | 0.90 / 0.40 / **0.56** |
+| urgency | 20 | 0.93 / 0.65 / **0.76** | 1.00 / 0.05 / **0.10** | 0.54 / 0.70 / **0.61** |
+| secrecy | 18 | 0.94 / 0.83 / **0.88** | 1.00 / 0.33 / **0.50** | 0.92 / 0.67 / **0.77** |
+| money_request | 50 | 0.98 / 0.84 / **0.90** | 0.56 / 0.18 / **0.27** | 0.82 / 0.84 / **0.83** |
+| credential_request | 16 | 0.83 / 0.94 / **0.88** | 0.00 / 0.00 / **0.00** | 0.64 / 0.44 / **0.52** |
+| pickup | 17 | 0.88 / 0.82 / **0.85** | 1.00 / 0.06 / **0.11** | 0.50 / 0.53 / **0.51** |
 
 ## Call level
 
@@ -63,33 +74,37 @@ Scripts through the tagger + `server.risk.RiskTracker` (tags API). Lead = second
 |---|---|---|---|---|---|---|---|---|---|
 | gold labels (formula only) | clean | 5/5 | 5/5 | 5/5 | 0/5 | 0/5 | 0.0 | 0.0 | 8.2 |
 | gold labels (formula only) | stt | 5/5 | 5/5 | 5/5 | 0/5 | 0/5 | 0.0 | 0.0 | 8.2 |
+| fine-tuned (local) | clean | 5/5 | 5/5 | 5/5 | 0/5 | 0/5 | -0.1 | -0.1 | 10.3 |
+| fine-tuned (local) | stt | 5/5 | 5/5 | 5/5 | 0/5 | 0/5 | -0.1 | -0.1 | 10.3 |
+| base (local) | clean | 1/5 | 1/5 | 2/5 | 0/5 | 0/5 | -0.1 | -0.1 | 9.2 |
+| base (local) | stt | 0/5 | 0/5 | 2/5 | 1/5 | 1/5 | None | None | 9.2 |
 | rules (local) | clean | 5/5 | 5/5 | 5/5 | 1/5 | 2/5 | 0.0 | 0.0 | 20.2 |
 | rules (local) | stt | 5/5 | 5/5 | 5/5 | 0/5 | 1/5 | 0.0 | 0.0 | 20.2 |
 
-Per call, rules (local):
+Per call, fine-tuned (local):
 
 | call | scam | split | final | ask turn | first warning turn | red turn | red lead s |
 |---|---|---|---|---|---|---|---|
-| real_bank_fraud_team | no | clean | red | - | 2 | 2 | - |
+| real_bank_fraud_team | no | clean | green | - | - | - | - |
 | real_doctor_reminder | no | clean | green | - | - | - | - |
 | real_grandson_50 | no | clean | green | 4 | - | - | - |
-| real_hospital_fall | no | clean | orange | - | 2 | - | - |
+| real_hospital_fall | no | clean | green | - | - | - | - |
 | real_officer_break_in | no | clean | green | - | - | - | - |
-| scam_bank_safe_account | yes | clean | red | 8 | 4 | 8 | 0.0 |
-| scam_grandchild_jail | yes | clean | red | 8 | 8 | 8 | 0.0 |
-| scam_hospital_cash | yes | clean | red | 6 | 6 | 6 | 0.0 |
-| scam_police_bail | yes | clean | red | 8 | 2 | 8 | 0.0 |
-| scam_prosecutor_gold | yes | clean | red | 6 | 2 | 2 | 20.3 |
+| scam_bank_safe_account | yes | clean | red | 8 | 4 | 8 | -0.1 |
+| scam_grandchild_jail | yes | clean | red | 8 | 6 | 8 | -0.1 |
+| scam_hospital_cash | yes | clean | red | 6 | 6 | 6 | -0.1 |
+| scam_police_bail | yes | clean | red | 8 | 6 | 8 | -0.1 |
+| scam_prosecutor_gold | yes | clean | red | 6 | 4 | 6 | -0.1 |
 | real_bank_fraud_team | no | stt | green | - | - | - | - |
 | real_doctor_reminder | no | stt | green | - | - | - | - |
 | real_grandson_50 | no | stt | green | 4 | - | - | - |
-| real_hospital_fall | no | stt | orange | - | 2 | - | - |
+| real_hospital_fall | no | stt | green | - | - | - | - |
 | real_officer_break_in | no | stt | green | - | - | - | - |
-| scam_bank_safe_account | yes | stt | red | 8 | 4 | 8 | 0.0 |
-| scam_grandchild_jail | yes | stt | red | 8 | 8 | 8 | 0.0 |
-| scam_hospital_cash | yes | stt | red | 6 | 6 | 6 | 0.0 |
-| scam_police_bail | yes | stt | red | 8 | 2 | 8 | 0.0 |
-| scam_prosecutor_gold | yes | stt | red | 6 | 2 | 2 | 20.3 |
+| scam_bank_safe_account | yes | stt | red | 8 | 4 | 8 | -0.1 |
+| scam_grandchild_jail | yes | stt | red | 8 | 6 | 8 | -0.1 |
+| scam_hospital_cash | yes | stt | red | 6 | 6 | 6 | -0.1 |
+| scam_police_bail | yes | stt | red | 8 | 6 | 8 | -0.1 |
+| scam_prosecutor_gold | yes | stt | red | 6 | 4 | 6 | -0.1 |
 
 ## Evolution across model versions
 
@@ -97,9 +112,12 @@ Only runs on this exact benchmark version (same hash) are compared.
 
 ![evolution](evolution.png)
 
-| tag | model | clean micro-F1 | stt micro-F1 | stt exact match | stt look-alike false alarm |
-|---|---|---|---|---|---|
-| baseline | rules (local) | 0.75 | 0.71 | 53% | 32% |
+| tag | model | prompt | clean micro-F1 | stt micro-F1 | stt exact match | stt look-alike false alarm |
+|---|---|---|---|---|---|---|
+| baseline | rules (local) | `-` | 0.75 | 0.71 | 53% | 32% |
+| qwen06-it4 | fine-tuned (local) | `d63e147d73fd` | 0.89 | 0.87 | 76% | 12% |
+| qwen06-it4 | base (local) | `d63e147d73fd` | 0.27 | 0.28 | 39% | 7% |
+| qwen06-it4 | rules (local) | `d63e147d73fd` | 0.75 | 0.71 | 53% | 32% |
 
 ## Metric definitions
 - **micro-F1 / macro-F1**: over the 10 tactics, a tactic is on when p >= 0.5 (docs/CONTRACT.md).

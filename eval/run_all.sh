@@ -5,6 +5,11 @@
 #   eval/run_all.sh v1              # label the run v1 in eval/out/history.jsonl (evolution chart)
 #   eval/run_all.sh v2 --models rules,finetuned
 #   eval/run_all.sh enc1 --plugin encoder=model.encoder:Tagger
+#   eval/run_all.sh v3 --system-prompt path/to/system_prompt.txt   # the prompt the model was trained with
+#
+# The prompt (default $SNITCH_SYSTEM_PROMPT, else model/system_prompt.txt) is copied to
+# eval/out/runs/<tag>/system_prompt.txt and the run reads that copy; its sha1 goes into the metrics,
+# eval/out/history.jsonl and results.md.
 #
 # Models are skipped cleanly when their endpoint or key is missing: base needs llama-server on
 # :8002 (BASE_MODEL_ENDPOINT), fine-tuned on :8001 (MODEL_ENDPOINT), Gemini needs GEMINI_API_KEY

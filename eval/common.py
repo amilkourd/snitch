@@ -91,8 +91,44 @@ def frozen_status() -> dict[str, Any]:
     return {"frozen": True, "matches": ok, "frozen_on": frozen.get("frozen_on"), **now}
 
 
+_prompt_file: Path = SYSTEM_PROMPT_FILE
+
+
 def system_prompt() -> str:
-    return SYSTEM_PROMPT_FILE.read_text(encoding="utf-8").strip()
+    return _prompt_file.read_text(encoding="utf-8").strip()
+
+
+def pin_system_prompt(src: str | Path | None, run_dir: Path) -> dict[str, str]:
+    """Pins the system prompt of a run: copies it to <run_dir>/system_prompt.txt and reads from that copy.
+
+    src: --system-prompt, else $SNITCH_SYSTEM_PROMPT, else model/system_prompt.txt. Both evals of one run
+    call this; a second call with a different prompt under the same tag is refused (use a new tag).
+    Call it before build_adapters: the adapters read the prompt when they are built.
+    """
+    global _prompt_file
+    src_path = Path(src or os.getenv("SNITCH_SYSTEM_PROMPT") or SYSTEM_PROMPT_FILE).expanduser().resolve()
+    if not src_path.is_file():
+        raise SystemExit(f"system prompt not found: {src_path}")
+    data = src_path.read_bytes()
+    dst = run_dir / "system_prompt.txt"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    if src_path != dst.resolve():
+        if dst.exists() and dst.read_bytes() != data:
+            raise SystemExit(f"{dst} holds another prompt (sha1 {hashlib.sha1(dst.read_bytes()).hexdigest()[:12]}); "
+                             f"this run tag was started with it. Use a new --model-tag.")
+        dst.write_bytes(data)
+    _prompt_file = dst
+    sha1 = hashlib.sha1(data).hexdigest()
+    log.info("system prompt sha1 %s (from %s)", sha1[:12], src_path)
+    def short(path: Path) -> str:  # repo-relative, else ~-relative: no absolute home paths in committed files
+        for base, prefix in ((REPO, ""), (Path.home(), "~/")):
+            try:
+                return prefix + str(path.resolve().relative_to(base))
+            except ValueError:
+                continue
+        return str(path)
+
+    return {"sha1": sha1, "source": short(src_path), "file": short(dst)}
 
 
 def label_definitions() -> dict[str, str]:

@@ -21,7 +21,8 @@ import statistics
 from datetime import datetime, timezone
 
 from eval.common import (
-    LEVEL, OUT, GoldAdapter, _risk_api, build_adapters, frozen_status, load_calls, timed, tracker_update,
+    LEVEL, OUT, GoldAdapter, _risk_api, build_adapters, frozen_status, load_calls, pin_system_prompt, timed,
+    tracker_update,
 )
 
 log = logging.getLogger("call_eval")
@@ -92,8 +93,12 @@ def main() -> int:
     ap.add_argument("--timeout", type=float, default=30.0)
     ap.add_argument("--no-cache", action="store_true", help="re-query the cloud baselines")
     ap.add_argument("--limit", type=int, default=0, help=argparse.SUPPRESS)  # turn-eval flag, ignored here
+    ap.add_argument("--system-prompt", default="", help="prompt file for the LLM taggers "
+                    "(default $SNITCH_SYSTEM_PROMPT, else model/system_prompt.txt)")
+    ap.add_argument("--no-history", action="store_true", help="write the run files, not eval/out/history.jsonl")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)  # one line per request otherwise
 
     calls = load_calls()
     if not calls:
@@ -116,14 +121,14 @@ def main() -> int:
                 gold.set_gold(t["text"], t.get("labels", []))
                 if t.get("stt"):
                     gold.set_gold(t["stt"]["text"], t.get("labels", []))
+    run_dir = OUT / "runs" / args.model_tag
+    prompt = pin_system_prompt(args.system_prompt, run_dir)  # before the adapters read it
     adapters = [gold] + build_adapters([m for m in args.models.split(",") if m], args.plugin, args.timeout)
 
-    run_dir = OUT / "runs" / args.model_tag
-    run_dir.mkdir(parents=True, exist_ok=True)
     path = run_dir / "call_metrics.json"
     results = json.loads(path.read_text()) if path.exists() else {"models": {}}
     results.update({"tag": args.model_tag, "bench": bench, "risk_api": "probability" if new_api else "tags",
-                    "skipped": results.get("skipped", {})})
+                    "system_prompt": prompt, "skipped": results.get("skipped", {})})
     history = []
     for ad in adapters:
         ok, why = ad.available()
@@ -145,9 +150,12 @@ def main() -> int:
                 "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"), "level": "call",
                 "tag": args.model_tag, "model": ad.name, "where": ad.where, "split": split,
                 "bench": bench["calls"], "bench_frozen": bench["frozen"] and bench["matches"],
-                **{k: v for k, v in s.items() if k != "calls"},
+                "prompt_sha1": prompt["sha1"][:12], **{k: v for k, v in s.items() if k != "calls"},
             })
     path.write_text(json.dumps(results, indent=1) + "\n")
+    if args.no_history:
+        log.info("--no-history set: history not updated")
+        return 0
     with (OUT / "history.jsonl").open("a", encoding="utf-8") as f:
         for h in history:
             f.write(json.dumps(h) + "\n")

@@ -3,11 +3,14 @@
     python -m eval.run_turn_eval --model-tag v1
     python -m eval.run_turn_eval --model-tag v2 --models rules,finetuned
     python -m eval.run_turn_eval --model-tag enc1 --models rules --plugin encoder=model.encoder:Tagger
+    python -m eval.run_turn_eval --model-tag v3 --system-prompt ../model-x/model/system_prompt.txt
 
 Models: rules (server.tagger.RulesTagger), base (llama-server :8002), finetuned (llama-server :8001),
 gemini-decision-1 (P5a), gemini-neon (P5b). A model whose endpoint or key is missing is skipped
 with a reason. Results: eval/out/runs/<tag>/turn_metrics.json, one summary line per model and split
 appended to eval/out/history.jsonl, and per-row predictions in eval/out/preds/ (gitignored).
+The system prompt (--system-prompt, $SNITCH_SYSTEM_PROMPT or model/system_prompt.txt) is copied to
+eval/out/runs/<tag>/system_prompt.txt, the run reads it from there, and its sha1 goes into the metrics.
 """
 
 from __future__ import annotations
@@ -19,7 +22,8 @@ import time
 from datetime import datetime, timezone
 
 from eval.common import (
-    LABELS, OUT, Prediction, build_adapters, frozen_status, load_turns, on_labels, timed, turn_metrics,
+    LABELS, OUT, Prediction, build_adapters, frozen_status, load_turns, on_labels, pin_system_prompt, timed,
+    turn_metrics,
 )
 
 log = logging.getLogger("turn_eval")
@@ -27,11 +31,11 @@ log = logging.getLogger("turn_eval")
 DEFAULT_MODELS = "rules,base,finetuned,gemini-decision-1,gemini-neon"
 
 
-def history_line(tag: str, model: str, where: str, split: str, m: dict, bench: dict) -> dict:
+def history_line(tag: str, model: str, where: str, split: str, m: dict, bench: dict, prompt_sha1: str) -> dict:
     return {
         "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"), "level": "turn", "tag": tag,
         "model": model, "where": where, "split": split, "bench": bench["turns"],
-        "bench_frozen": bench["frozen"] and bench["matches"], "n": m["n"],
+        "bench_frozen": bench["frozen"] and bench["matches"], "prompt_sha1": prompt_sha1, "n": m["n"],
         "micro_f1": round(m["micro"]["f1"], 4), "macro_f1": round(m["macro_f1"], 4),
         "exact_match": round(m["exact_match"], 4),
         "lookalike_false_alarm": round(m["lookalike_false_alarm"], 4),
@@ -52,8 +56,12 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=0, help="first N rows only (smoke test; not logged to history)")
     ap.add_argument("--timeout", type=float, default=30.0, help="per-request timeout for local endpoints (s)")
     ap.add_argument("--no-cache", action="store_true", help="re-query the cloud baselines")
+    ap.add_argument("--system-prompt", default="", help="prompt file for the LLM taggers "
+                    "(default $SNITCH_SYSTEM_PROMPT, else model/system_prompt.txt)")
+    ap.add_argument("--no-history", action="store_true", help="write the run files, not eval/out/history.jsonl")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)  # one line per request otherwise
 
     bench = frozen_status()
     if not bench["frozen"]:
@@ -69,12 +77,13 @@ def main() -> int:
         elif args.limit:
             splits[s] = rows[: args.limit]
 
-    adapters = build_adapters([m for m in args.models.split(",") if m], args.plugin, args.timeout)
     run_dir = OUT / "runs" / args.model_tag
-    run_dir.mkdir(parents=True, exist_ok=True)
+    prompt = pin_system_prompt(args.system_prompt, run_dir)  # before the adapters read it
+    adapters = build_adapters([m for m in args.models.split(",") if m], args.plugin, args.timeout)
     metrics_path = run_dir / "turn_metrics.json"
     results = json.loads(metrics_path.read_text()) if metrics_path.exists() else {"models": {}}
-    results.update({"tag": args.model_tag, "bench": bench, "skipped": results.get("skipped", {})})
+    results.update({"tag": args.model_tag, "bench": bench, "system_prompt": prompt,
+                    "skipped": results.get("skipped", {})})
     history = []
 
     for ad in adapters:
@@ -110,11 +119,11 @@ def main() -> int:
                                         "pred": on_labels(p.scores), "scores": {k: round(v, 4) for k, v in p.scores.items()},
                                         "parse_ok": p.parse_ok, "error": p.error, "latency_ms": round(p.latency_ms, 2),
                                         **({"raw": p.raw} if p.raw and not p.parse_ok else {})}) + "\n")
-            history.append(history_line(args.model_tag, ad.name, ad.where, split, m, bench))
+            history.append(history_line(args.model_tag, ad.name, ad.where, split, m, bench, prompt["sha1"][:12]))
 
     metrics_path.write_text(json.dumps(results, indent=1) + "\n")
-    if args.limit:
-        log.info("--limit set: history not updated")
+    if args.limit or args.no_history:
+        log.info("%s set: history not updated", "--limit" if args.limit else "--no-history")
     elif history:
         with (OUT / "history.jsonl").open("a", encoding="utf-8") as f:
             for h in history:

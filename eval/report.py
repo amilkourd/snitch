@@ -264,6 +264,24 @@ def bench_section(bench: dict) -> list[str]:
     return lines + [""]
 
 
+def run_section(turn: dict, call: dict) -> list[str]:
+    """What this run scored: the prompt (sha1 + the pinned copy) and each model's source."""
+    out = ["## Run", ""]
+    sp = turn.get("system_prompt") or call.get("system_prompt")
+    if sp:
+        out.append(f"- System prompt for the LLM taggers: sha1 `{sp['sha1'][:12]}` (full `{sp['sha1']}`), pinned copy "
+                   f"`{sp['file']}`, taken from `{sp['source']}`.")
+        if call.get("system_prompt") and call["system_prompt"]["sha1"] != sp["sha1"]:
+            out.append(f"- **Warning**: the call eval used another prompt (sha1 `{call['system_prompt']['sha1'][:12]}`).")
+    else:
+        out.append("- System prompt: not recorded (run made before prompt pinning).")
+    for m in ordered(turn["models"]):
+        x = next(iter(turn["models"][m].values()))
+        if x.get("source"):
+            out.append(f"- {pretty(m)}: {x['source']}")
+    return out + [""]
+
+
 def turn_section(turn: dict) -> list[str]:
     models = ordered(turn["models"])
     out = ["## Turn level", "",
@@ -348,12 +366,13 @@ def evolution_section(tags: list[str], latest: dict) -> list[str]:
     out = ["## Evolution across model versions", "",
            "Only runs on this exact benchmark version (same hash) are compared.", "",
            "![evolution](evolution.png)", "",
-           "| tag | model | clean micro-F1 | stt micro-F1 | stt exact match | stt look-alike false alarm |",
-           "|---|---|---|---|---|---|"]
+           "| tag | model | prompt | clean micro-F1 | stt micro-F1 | stt exact match | stt look-alike false alarm |",
+           "|---|---|---|---|---|---|---|"]
     for t in tags:
         for m in ordered({mm for (tt, mm, _) in latest if tt == t}):
             c, s = latest.get((t, m, "clean")), latest.get((t, m, "stt"))
-            out.append(f"| {t} | {pretty(m)} | {f2(c['micro_f1']) if c else '-'} | {f2(s['micro_f1']) if s else '-'} | "
+            sha = (s or c or {}).get("prompt_sha1") or "-"
+            out.append(f"| {t} | {pretty(m)} | `{sha}` | {f2(c['micro_f1']) if c else '-'} | {f2(s['micro_f1']) if s else '-'} | "
                        f"{pct(s['exact_match']) if s else '-'} | {pct(s['lookalike_false_alarm']) if s else '-'} |")
     return out + [""]
 
@@ -399,7 +418,7 @@ def main() -> int:
     lines = ["# Snitch benchmark results", "",
              f"Run `{tag}`, report written {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} by "
              "`eval/run_all.sh`. Models: " + ", ".join(pretty(m) for m in ordered(turn["models"])) + ".", ""]
-    lines += bench_section(bench) + turn_section(turn) + call_section(call) + evolution_section(tags, latest)
+    lines += bench_section(bench) + run_section(turn, call) + turn_section(turn) + call_section(call) + evolution_section(tags, latest)
     lines.append(DEFINITIONS)
     (OUT / "results.md").write_text("\n".join(lines), encoding="utf-8")
     print(f"wrote {OUT / 'results.md'}")

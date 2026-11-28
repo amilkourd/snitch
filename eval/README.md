@@ -4,10 +4,19 @@ One command scores every reachable model on the frozen held-out benchmark:
 
 ```bash
 eval/run_all.sh v1          # label the run "v1"; later versions: v2, enc1, ...
+eval/run_all.sh qwen06-it4 --models rules,base,finetuned \
+  --system-prompt ../model-distil-a5b50d/model/system_prompt.txt   # the prompt the model was trained with
 ```
 
 Output: `eval/out/results.md` plus charts (`per_label_f1.png`, `clean_vs_stt.png`, `latency.png`,
-`evolution.png`). Each run appends to `eval/out/history.jsonl`, which feeds the evolution chart.
+`evolution.png`). Each run appends to `eval/out/history.jsonl`, which feeds the evolution chart
+(`--no-history` writes the run files only).
+
+**System prompt.** The LLM taggers (base, fine-tuned, Gemini Neon, and the Decision 1 tactic definitions) get the
+prompt from `--system-prompt PATH`, else `$SNITCH_SYSTEM_PROMPT`, else `model/system_prompt.txt`. It must be
+the exact text the model was trained with. Each run copies it to `eval/out/runs/<tag>/system_prompt.txt`
+and reads that copy, so the run can be reproduced. Its sha1 goes into the run metrics, every history line
+(`prompt_sha1`) and `results.md`. A tag that already holds a different prompt is refused.
 
 | model | how it is reached | skipped when |
 |---|---|---|
