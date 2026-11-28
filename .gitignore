@@ -1,0 +1,32 @@
+# Secrets & credentials (NEVER commit)
+.env
+.env.*
+!.env.example
+private.key
+*.key
+*.pem
+
+# Never persist call audio
+*.wav
+*.pcm
+*.raw
+*.mp3
+*.ogg
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Next.js
+node_modules/
+web/node_modules/
+web/.next/
+web/out/
+
+# Local DB / OS
+clickhouse_data/
+.DS_Store

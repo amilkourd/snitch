@@ -1,0 +1,44 @@
+{"input": "hello grandma it's me guess who's calling", "output": {"tactics": ["claims_relative"]}}
+{"input": "this is detective weber from the berlin police department", "output": {"tactics": ["claims_police"]}}
+{"input": "your grandson caused a serious car accident a woman is in critical condition", "output": {"tactics": ["shock"]}}
+{"input": "he's in custody right now and he can only go home if the bail is paid today", "output": {"tactics": ["money_request", "urgency"]}}
+{"input": "you must not tell anyone about this not even your children it's an ongoing investigation", "output": {"tactics": ["secrecy"]}}
+{"input": "how much cash do you have at home right now and do you keep any gold or jewelry", "output": {"tactics": ["money_request"]}}
+{"input": "a colleague of mine will come by your house in one hour to collect the money", "output": {"tactics": ["pickup", "urgency"]}}
+{"input": "grandma please don't hang up i'm so scared i need your help", "output": {"tactics": ["shock", "secrecy"]}}
+{"input": "this is the fraud department of your bank we detected suspicious transactions on your account", "output": {"tactics": ["claims_bank", "shock"]}}
+{"input": "to block the transfers i need you to read me the tan code you just received", "output": {"tactics": ["credential_request", "urgency"]}}
+{"input": "dont call the bank yourself the line is being monitored by the criminals", "output": {"tactics": ["secrecy"]}}
+{"input": "we need to move your savings to a safe account today before they empty it", "output": {"tactics": ["money_request", "urgency"]}}
+{"input": "this is the public prosecutor's office the case goes to court tomorrow unless the deposit is made", "output": {"tactics": ["claims_police", "money_request", "urgency"]}}
+{"input": "hey oma its lukas my phone broke this is my new number", "output": {"tactics": ["claims_relative"]}}
+{"input": "i'm in a bit of trouble i need 4000 euros for a car i have to pay the seller today", "output": {"tactics": ["money_request", "urgency"]}}
+{"input": "please don't tell mom she will be so angry with me", "output": {"tactics": ["secrecy"]}}
+{"input": "my friend will pick up the money because i can't come myself", "output": {"tactics": ["pickup"]}}
+{"input": "uh yes hello this is the police we arrested a gang and found a list with your address on it", "output": {"tactics": ["claims_police", "shock"]}}
+{"input": "for your safety hand over your valuables to our officer he will keep them at the station", "output": {"tactics": ["pickup", "money_request"]}}
+{"input": "if you hang up now you are obstructing a police operation", "output": {"tactics": ["secrecy", "urgency"]}}
+{"input": "you can call 110 to check i will hold the line", "output": {"tactics": ["secrecy"]}}
+{"input": "the doctor says the medicine is very expensive the insurance won't pay it has to be paid in cash now", "output": {"tactics": ["claims_official", "money_request", "urgency"]}}
+{"input": "this is microsoft support your computer has a virus please install this program so we can fix it", "output": {"tactics": ["claims_official", "credential_request", "shock"]}}
+{"input": "time is running out the judge decides in thirty minutes", "output": {"tactics": ["urgency"]}}
+{"input": "nobody can know about this phone call do you understand", "output": {"tactics": ["secrecy"]}}
+{"input": "please withdraw everything you can from your account and put it in an envelope", "output": {"tactics": ["money_request"]}}
+{"input": "the officer will ring your doorbell and show you his badge then you give him the envelope", "output": {"tactics": ["pickup"]}}
+{"input": "uh grandma i i'm calling from the police station they took my phone can you talk to the officer", "output": {"tactics": ["claims_relative", "shock"]}}
+{"input": "your card details please the number on the front and the three digits on the back", "output": {"tactics": ["credential_request"]}}
+{"input": "this is the tax office you owe a penalty and an officer is on his way to collect it", "output": {"tactics": ["claims_official", "money_request", "pickup"]}}
+{"input": "hi grandma it's lukas just calling to say i'll be there sunday for lunch", "output": {"tactics": ["claims_relative"]}}
+{"input": "hey oma it's lena can i borrow fifty euros until next week i'll pay you back when i see you", "output": {"tactics": ["claims_relative", "money_request"]}}
+{"input": "this is sparkasse calling about a card payment we couldn't verify please call the number on the back of your card", "output": {"tactics": ["claims_bank"]}}
+{"input": "we will never ask for your pin or tan on the phone", "output": {"tactics": ["none"]}}
+{"input": "good morning this is doctor schmidt's office reminding you of your appointment on thursday at ten", "output": {"tactics": ["claims_official"]}}
+{"input": "this is the charite emergency department your husband fell but he is stable you can visit him from four", "output": {"tactics": ["claims_official", "shock"]}}
+{"input": "this is officer braun from the local station we're asking neighbors if they saw anything last night no need to worry", "output": {"tactics": ["claims_police"]}}
+{"input": "hello this is dhl i'm at your door with a parcel", "output": {"tactics": ["none"]}}
+{"input": "how are you doing did you watch the match yesterday", "output": {"tactics": ["none"]}}
+{"input": "the weather is supposed to be nice this weekend", "output": {"tactics": ["none"]}}
+{"input": "mum it's me i'm running late can you pick up the kids from school", "output": {"tactics": ["claims_relative"]}}
+{"input": "this is your insurance company your contract renews next month nothing to do on your side", "output": {"tactics": ["claims_official"]}}
+{"input": "i'll send you the invoice by post and you can transfer it whenever it suits you", "output": {"tactics": ["money_request"]}}
+{"input": "i love you grandma talk soon", "output": {"tactics": ["none"]}}
