@@ -1,0 +1,72 @@
+{
+ "name": "stock",
+ "model": "base.en",
+ "beam": 1,
+ "prompt": "none",
+ "bench_decode": false,
+ "compute_type": "int8",
+ "threads": 4,
+ "sets": {
+  "bench_turns": {
+   "n": 230,
+   "wer": 0.1366,
+   "mean_utt_wer": 0.136,
+   "median_utt_wer": 0.0909,
+   "bench_wer_mean": 0.155,
+   "utt_with_errors": 151,
+   "latency_p50_s": 0.238,
+   "latency_p95_s": 0.259,
+   "audio_mean_s": 4.7,
+   "rtf": 0.0508
+  },
+  "bench_calls": {
+   "n": 63,
+   "wer": 0.1007,
+   "mean_utt_wer": 0.1186,
+   "median_utt_wer": 0.0,
+   "bench_wer_mean": 0.1492,
+   "utt_with_errors": 31,
+   "latency_p50_s": 0.235,
+   "latency_p95_s": 0.255,
+   "audio_mean_s": 4.45,
+   "rtf": 0.0527
+  },
+  "bench_clean": {
+   "n": 230,
+   "wer": 0.0742,
+   "mean_utt_wer": 0.073,
+   "median_utt_wer": 0.0,
+   "bench_wer_mean": 0.0948,
+   "utt_with_errors": 111,
+   "latency_p50_s": 0.237,
+   "latency_p95_s": 0.256,
+   "audio_mean_s": 4.2,
+   "rtf": 0.0564
+  },
+  "digits": {
+   "n": 120,
+   "wer": 0.3392,
+   "mean_utt_wer": 0.3483,
+   "median_utt_wer": 0.25,
+   "bench_wer_mean": 0.5862,
+   "utt_with_errors": 73,
+   "latency_p50_s": 0.216,
+   "latency_p95_s": 0.232,
+   "audio_mean_s": 2.94,
+   "rtf": 0.0739,
+   "code_acc": 0.7
+  },
+  "accent_tts": {
+   "n": 80,
+   "wer": 0.9792,
+   "mean_utt_wer": 0.9232,
+   "median_utt_wer": 0.6923,
+   "bench_wer_mean": 0.9091,
+   "utt_with_errors": 80,
+   "latency_p50_s": 0.238,
+   "latency_p95_s": 0.277,
+   "audio_mean_s": 4.92,
+   "rtf": 0.0516
+  }
+ }
+}

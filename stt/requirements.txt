@@ -1,0 +1,9 @@
+# STT agent (stt/): eval, data generation and the Modal launcher. Python 3.11.
+# uv venv --python 3.11 stt/.venv && VIRTUAL_ENV=stt/.venv uv pip install -r stt/requirements.txt
+faster-whisper==1.2.1
+ctranslate2==4.9.1
+numpy==2.4.6
+scipy==1.17.1
+soundfile==0.14.0
+whisper-normalizer==1.0.1
+modal==1.6.4
