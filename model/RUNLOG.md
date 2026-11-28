@@ -1,9 +1,9 @@
 # snitch-tagger
 
 Entry: C (a task, seed rows only, no real data)   ·   Backend: CLI (distil 0.43.0)
-Task type: question-answering, JSON answer (`output_is_json: true`)   ·   Teacher: zai.glm-5.3-low-thinking   ·   Test-row teacher: moonshotai.kimi-k3.1-pro-low-thinking   ·   Students: Qwen3-0.6B, Qwen3-1.7B
+Task type: question-answering, JSON answer (`output_is_json: true`)   ·   Teacher: zai.glm-5.3-low-thinking   ·   Test-row teacher: moonshotai.kimi-k3.1-pro-low-thinking   ·   Students: Qwen3-0.6B (Qwen3-1.7B dropped by the user after iteration 1)
 Metric: exact match of the 10-key JSON (`binary` on the platform) as primary, plus per-label P/R/F1 and micro-F1 computed by `model/scripts/score.py` from the predictions files · Secondary: `llm-as-a-judge` graded (matching keys / 10) · Judge: zai.glm-5.3-low-thinking, rubric in job_description.json
-Budget: unlimited Distil credits (coordinator brief); the account shows $200.00 and has not moved after the jobs below, so the prices are the dry-run estimates   ·   Spent (dry-run prices): $33.57
+Budget: unlimited Distil credits (coordinator brief); the account shows $200.00 and has not moved after the jobs below, so the prices are the dry-run estimates   ·   Spent (dry-run prices): $47.11
 Review thresholds: every test row read by hand (no team review available; the agent reviews for the coordinator) · smoke rows read by hand (blind review skipped for speed, distil-hackathon)
 Run sizes: smoke 128 rows (test smokes 32 to 64), first train set 1,500 rows, top-up 300 to 700 rows
 Scope: model/use-case.md · Coverage table: § Log, 2026-11-28 test set
@@ -13,7 +13,7 @@ Root Dataset: e148ec91-d484-411e-ba72-40483bbf6572 (D5: frozen round-2 prompt, f
 Test set: model/dataset/test/ (216 rows: 115 STT style, 101 clean; every tactic on 25+ rows; 18 rows with no tactic) · flagged rows: `debatable` field in model/dataset/test/test_labels.jsonl (9 rows)
 Target: the teacher's score (distil-hackathon) · Teacher score (frozen prompt, final test, 4 runs TE3-TE6): exact 0.940, 0.940, 0.921, 0.949 (mean 0.938), micro-F1 0.985, 0.984, 0.981, 0.987 (mean 0.984) · Noise: evaluation ±0.015 exact and ±0.003 micro-F1 on the frozen prompt (round 1 swung ±0.03) · Base students (local llama-server, contract request): Qwen3-0.6B Q8_0 exact 0.130, micro-F1 0.225; Qwen3-1.7B Q4_K_M exact 0.204, micro-F1 0.521 (platform base 0.6B: binary 0.130)
 Production model: none
-Best model: M1 c3c94b8d (Qwen3-0.6B, exact 0.676) · Best Dataset: D6 8b814797
+Best model: M3 d9b65f74 (Qwen3-0.6B, exact 0.764) · Best Dataset: D7 53a49382
 
 ## Rules
 
@@ -60,10 +60,15 @@ Best model: M1 c3c94b8d (Qwen3-0.6B, exact 0.676) · Best Dataset: D6 8b814797
 | GF1 | Dataset (synthgen train, full-1) | aea5cd8e-7d2b-43a6-a446-1493ff71fd25 | D5 | 1,500 target → 1,596 new rows (validator 1,596 of 1,772) | 2.80 | 2 rows with keys out of order |
 | D6 | Dataset (upload) | 8b814797-2f64-42c1-89bd-3011bd1d78e4 | none | GF1 with every answer's keys put in contract order (`model/scripts/fix_key_order.py`, 2 rows changed); 1,658 train rows | 0 | done |
 | M1 | SLM | c3c94b8d-3a54-4ae8-96ae-5c7467271bd4 | D6 | Qwen3-0.6B, 3 epochs, batch 16, lr 2e-4 | 0.46 | binary 0.676 (base 0.130); local Q8_0 exact 0.676, micro-F1 0.902 |
-| M2 | SLM | 0ba0a377-ed73-4b57-b172-36e23a120bda | D6 | Qwen3-1.7B, 3 epochs, batch 16, lr 2e-4 | 1.14 | waiting for a GPU for 40+ min, then training |
+| M2 | SLM | 0ba0a377-ed73-4b57-b172-36e23a120bda | D6 | Qwen3-1.7B, 3 epochs, batch 16, lr 2e-4 | 1.14 | binary 0.718 (base 0.282); waited ~70 min for a GPU |
 | GU1 | Dataset (top-up smoke-1) | 1b210c22-8e0e-49c5-a27b-ad5ed4859254 | D6 | code requests and short turns weighted up, 64 → 102 rows | 1.18 | passed |
 | GU2 | Dataset (top-up smoke-2) | 0d6f4ccc-d8c6-471b-8af6-1cdf88528481 | D6 | the 8 failure-mode values of iteration 1, 96 → 151 rows | ~1.8 | passed |
-| GU3 | Dataset (top-up 1, full) | 55ba05ff-faf1-4e28-9a17-2fcc50ed7318 | D6 | top-up 1: 600 rows on the failure modes (`model/scripts/topup1.py`) | 10.98 | running |
+| GU3 | Dataset (top-up 1, full) | 55ba05ff-faf1-4e28-9a17-2fcc50ed7318 | D6 | top-up 1: 600 target → 651 new rows (validator 651 of 726) | 10.98 | done |
+| D7 | Dataset (upload) | 53a49382-71ff-47cc-82b2-6b1082d8b0a0 | none | GU3 with answer keys in contract order (1 row changed); 2,309 train rows, credential_request on 202 | 0 | done |
+| M3 | SLM | d9b65f74-e1c3-43d9-8e8d-0a4a0ec42b4b | D7 | Qwen3-0.6B, same config | 0.64 | binary 0.764; local Q8_0 0.755 |
+| M4 | SLM | 0932250b-2c85-4bac-a01d-02c780a93884 | D7 | Qwen3-1.7B | 1.59 | cancelled within 30 min at the user's request (refunded) |
+| GV1 | Dataset (top-up 2 smoke) | 9c91f216-3086-461f-b8d1-4740623dd932 | D7 | 6 values for iteration 2's failure modes, 96 → 154 rows | 1.76 | passed |
+| GV2 | Dataset (top-up 2, full) | ec1dab5c-183f-4b66-8f58-1822e800515e | D7 | top-up 2: 500 rows (`model/scripts/topup2.py`), submitted with the smoke | 9.14 | running |
 
 
 ## Ledger, test set model/dataset/test (216 rows)
@@ -72,7 +77,8 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
 | Iteration | Hypothesis | Change | Trained on | SLM | Exact | micro-F1 | By group (exact stt / clean) | closed | vs best | Cost $ | Kept |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | initial train set | 62 seeds + 1,596 generated | D6 (1,658 rows) | M1 Qwen3-0.6B | 0.676 | 0.902 | 0.652 / 0.703 | 0.67 | best | 0.46 | yes |
-| 1 | same data, bigger student | | D6 | M2 Qwen3-1.7B | | | | | | 1.14 | |
+| 1 | same data, bigger student | none | D6 | M2 Qwen3-1.7B | 0.718 | 0.921 | 0.687 / 0.752 | 0.75 | +0.042 (within 2 rows of noise; slower) | 1.14 | dropped (user) |
+| 2 | wrong where the teacher is right: officials other than tax/doctor, indirect police, mum/auntie/gran, logins and remote access, hand-over pickups | top-up 1, +651 rows | D7 (2,309 rows) | M3 Qwen3-0.6B | 0.764 | 0.933 | 0.765 / 0.762 | 0.79 | +0.088 | 0.64 + 10.98 | yes |
 
 ## Log
 
@@ -158,3 +164,20 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
   values, one per failure mode, weighted 5 against 1 for the old values, scam warnings weighted
   4 as their look-alike, short turns weighted up. Smoke-2 (151 rows) read right, one row
   wrong (the bailiff in a grandchild's reported speech marked claims_police).
+- 2026-11-28 · The user dropped the 1.7B student ("we don't need it"); its iteration-2 run was
+  cancelled within 30 minutes. Its iteration-1 score (0.718) was 9 rows above the 0.6B on the
+  same data, at higher latency (base 1.7B Q4_K_M 309 ms vs 0.6B 242 ms, before speculative
+  decoding).
+- 2026-11-28 · Iteration 2, Qwen3-0.6B (M3, top-up 1): exact 0.676 → 0.764, micro-F1 0.902 →
+  0.933; the aimed groups moved most (claims_relative F1 0.91 → 1.00, credential_request 0.88 →
+  0.95, claims_official 0.77 → 0.82). Kept. Training noise not measured; +19 rows is well beyond
+  the 2-row flips seen between the platform and the local Q8_0 copy. 51 rows still wrong, again
+  where the teacher is right: officials, banks and police that speak as the institution without
+  introducing themselves ("install anydesk so we can fix your computer", "your power gets cut
+  off", "stable on our ward"); pickups to "our officer"/"the detective"; shock implied by bail or a
+  release; claims_police added when the caller only mentions the police station. Top-up 2 aims
+  at these (6 values weighted 6, the rest 1). Its smoke and full run were submitted together to
+  save a round trip, with the full run to be cancelled if the smoke failed; the smoke passed.
+- 2026-11-28 · Latency: llama-server's `--spec-type ngram-simple` drafts the JSON keys from the
+  prompt. On the iteration-2 model: p50 241 → 110 ms, p95 249 → 123 ms, all 216 outputs identical,
+  per-tactic p("1") within 0.002, logprobs still returned. Now in `model/serve.sh` for both ports.

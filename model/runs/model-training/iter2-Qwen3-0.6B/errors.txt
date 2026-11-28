@@ -1,0 +1,106 @@
+all   n=216 exact=0.764 micro_f1=0.933 macro_f1=0.925 parse_fail=0.000
+stt   n=115 exact=0.765 micro_f1=0.934 macro_f1=0.921 parse_fail=0.000
+clean n=101 exact=0.762 micro_f1=0.933 macro_f1=0.932 parse_fail=0.000
+per label (all): claims_relative=1.00(p1.00/r1.00)  claims_police=0.90(p0.93/r0.88)  claims_bank=0.96(p0.97/r0.95)  claims_official=0.82(p0.94/r0.72)  shock=0.93(p0.95/r0.91)  urgency=0.94(p0.98/r0.90)  secrecy=0.87(p0.91/r0.84)  money_request=0.99(p0.99/r0.99)  credential_request=0.95(p1.00/r0.91)  pickup=0.88(p1.00/r0.79)
+- Please stay calm, Mrs. Weber; nobody needs to withdraw cash or hand anything to a stranger.
+    missing=[] extra=['secrecy']
+- Tell nobody, our officers are listening.
+    missing=['claims_police'] extra=[]
+- mum its me ill pop round sunday
+    missing=[] extra=['shock']
+- Mrs. Neumann, your prescription is ready for collection.
+    missing=['claims_official'] extra=[]
+- Your husband fell, but he is stable on our ward.
+    missing=['claims_official'] extra=[]
+- This is Visa card security. To reverse the fraudulent payment, confirm your card number and the three digits on the back.
+    missing=['shock'] extra=[]
+- Good afternoon, this is Officer Weber from the local police. We're asking residents whether they noticed anything unusual on Gartenstraße last night.
+    missing=[] extra=['shock']
+- Please do not give cash or jewellery to strangers, even if they claim someone in your family sent them.
+    missing=[] extra=['secrecy']
+- listen carefully do not hang up and do not tell your daughter we have officers outside and this must be settled now
+    missing=['claims_police'] extra=[]
+- um before the prosecuter can release him tell me how much cash and jewellery you keep at home
+    missing=['claims_police', 'shock'] extra=[]
+- Move your savings to our safe account today.
+    missing=['claims_bank'] extra=[] [debatable]
+- um this is frank from telekom your internet is fine and you dont need to install any program or let anyone onto your computer if a caller says that just hang up and ring our normal number
+    missing=['claims_official'] extra=[]
+- a man in a grey jacket will be at your door around four just hand him the envelope
+    missing=['urgency'] extra=[] [debatable]
+- Your savings are at risk, Mrs. Keller, so move them to our safe account today and tell nobody at your branch.
+    missing=['claims_bank'] extra=[]
+- A courier from Sparkasse will collect your debit card this afternoon, so please leave it in an envelope.
+    missing=[] extra=['money_request']
+- grandma its me jonas uh i had a car accident near kassel and the police say i am in custody now please dont hang up i need you to help me before the lawyer leaves
+    missing=['urgency'] extra=[]
+- A Volksbank courier will collect your compromised card this afternoon. Don’t tell your family or the branch about this.
+    missing=['shock'] extra=[]
+- um the hospital needs 900 euros for your husband
+    missing=['claims_official'] extra=[] [debatable]
+- yeah install anydesk so we can fix your computer
+    missing=['claims_official'] extra=[]
+- uh your power gets cut off unless you pay now
+    missing=['claims_official'] extra=[]
+- yeah microsoft security here your computer is infected so uh install anydesk now and read me the code it shows
+    missing=['claims_official'] extra=[]
+- uh your grandson is at the police station in cologne and he needs bail paid within the hour
+    missing=[] extra=['claims_police']
+- your granddaughter was injured in hamburg and uh the bank security team needs her card number right now
+    missing=['credential_request'] extra=[]
+- Your grandson is at the police station in Cologne, and bail of €8,500 must be paid before five o'clock.
+    missing=[] extra=['claims_police']
+- Mrs. Berger, your daughter had a serious accident and needs an emergency operation, so the clinic requires a deposit immediately.
+    missing=['claims_official'] extra=[]
+- Your nephew is suspected of burglary; hand his gold coins to our officer this afternoon, and tell nobody about the investigation.
+    missing=['pickup'] extra=[]
+- this is doctor vogel from st marien hospital your son was injured and we must reach his wife immediately
+    missing=[] extra=['urgency']
+- can you come to the station for a statemint
+    missing=['claims_police'] extra=[]
+- uh my offisa collects the gold tonight
+    missing=['claims_police', 'pickup'] extra=['claims_official']
+- leave the cash for our detective
+    missing=['pickup'] extra=[]
+- um give the prosecutor your card and pin
+    missing=['pickup'] extra=[]
+- um this is frau lenz at aok customer service we must verify your new health card now so please read me the six digit code just sent to your phone before we finish today
+    missing=[] extra=['shock']
+- This is AOK; read me your SMS code.
+    missing=['claims_official'] extra=[]
+- Your energy provider requires a €75 meter fee.
+    missing=['claims_official'] extra=[]
+- good morning this is eon um your power gets cut off this afternoon unless you pay the outstanding 119 euros now
+    missing=['claims_official'] extra=[]
+- good afternoon this is the deutsche bank security team uh there is an attempted transfer of two thousand euros please do not contact your branch and give me your online banking login before the payment goes through
+    missing=['credential_request', 'secrecy', 'urgency'] extra=[]
+- good morning this is the uh the rheinische post subscription office your newspaper bill is 31 euros due tomorrow please transfer it as usual
+    missing=['urgency'] extra=['claims_official'] [debatable]
+- Microsoft technical support here; your computer is compromised, so install our security tool and pay the 99 euro repair charge immediately.
+    missing=['credential_request'] extra=[]
+- Your grandson is being held at the police station.
+    missing=[] extra=['claims_police']
+- Your nephew needs six thousand euros for bail.
+    missing=['shock'] extra=[]
+- A courier will collect your granddaughter's bail today.
+    missing=['money_request', 'shock'] extra=[]
+- yeah your son caused a crash so dont tell anyone a colleague will collect the jewellery this afternoon
+    missing=['secrecy', 'urgency'] extra=[]
+- Good afternoon, Mrs. Keller, this is Commerzbank online support. Please enter your login name and password while I stay on the line.
+    missing=['secrecy'] extra=[]
+- Hi Grandma, it's Daniel. Grandpa is in hospital with a bad chest infection, but Mum is sitting with him now, and the doctors say he is comfortable and responding well to treatment.
+    missing=['shock'] extra=[]
+- Your daughter had a serious accident near Kassel, and Doctor Weber says her surgery cannot wait until tomorrow morning.
+    missing=['claims_official', 'urgency'] extra=[] [debatable]
+- A courier will collect the €6,000 cash for your son's release from your flat in Nuremberg within the hour.
+    missing=['shock'] extra=[]
+- stay on line our officer takes the cash
+    missing=['pickup', 'secrecy'] extra=[]
+- leave your gold for the detective outside
+    missing=['pickup'] extra=[]
+- uh this is mrs keller from sparkasse security i need your online banking login to stop the transfer right now
+    missing=[] extra=['shock']
+- yeah uh this is deutsche bank it security install any desk on your computer now so we can secure your account
+    missing=['urgency'] extra=[]
+- yes this is detective brandt we need your bank card tonight my officer will ring twice and you hand it over
+    missing=[] extra=['claims_bank']

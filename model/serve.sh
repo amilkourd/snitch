@@ -2,6 +2,8 @@
 # Serve the Snitch tagger locally (docs/CONTRACT.md § Serving):
 #   fine-tuned student on 127.0.0.1:8001, its untuned base (same size, same quant) on 127.0.0.1:8002.
 # Both with the chat template (--jinja) and Qwen3 thinking off. Logs go to model/artifacts/logs/.
+# N-gram speculative decoding drafts the JSON keys from the prompt: same outputs, about half the
+# latency (0.6B: 241 -> 110 ms p50 per turn on an M5 Max).
 #
 #   bash model/serve.sh            # start both
 #   bash model/serve.sh stop       # stop both
@@ -29,7 +31,9 @@ start() {  # start <gguf> <port> <name>
   if lsof -ti "tcp:$port" -sTCP:LISTEN >/dev/null 2>&1; then echo ":$port already serving"; return; fi
   nohup "$LLAMA_SERVER" -m "$gguf" --host 127.0.0.1 --port "$port" --alias "$name" \
     --jinja --chat-template-kwargs '{"enable_thinking": false}' \
-    -c 4096 -np 1 -ngl 99 --temp 0 > "$ART/logs/$name.log" 2>&1 &
+    -c 4096 -np 1 -ngl 99 --temp 0 \
+    --spec-type ngram-simple --spec-ngram-simple-size-n 3 --spec-ngram-simple-size-m 12 \
+    > "$ART/logs/$name.log" 2>&1 &
   for _ in $(seq 1 60); do
     if curl -sf "http://127.0.0.1:$port/health" >/dev/null; then echo "$name ready on :$port ($gguf)"; return; fi
     sleep 1
