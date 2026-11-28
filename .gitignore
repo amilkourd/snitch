@@ -30,3 +30,11 @@ web/out/
 # Local DB / OS
 clickhouse_data/
 .DS_Store
+
+# Model artifacts (large, downloaded or built locally)
+*.gguf
+*.safetensors
+model.tar
+model/artifacts/
+model/merged/
+llama.cpp-src/

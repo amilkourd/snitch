@@ -1,0 +1,129 @@
+# Snitch build contract
+
+Three agents build Snitch in parallel: **model** (Distil), **functions** (the app) and
+**benchmark** (test set + eval). This file is what they share. Follow it exactly. Only the
+coordinator session changes it. If you need a change, say so in your report and keep following
+the current version until then.
+
+## Pipeline
+```
+caller audio → STT (faster-whisper, local) → one caller turn of text
+  → tagger model (local) → probability per tactic
+  → risk tracker (fixed formula) → scam score 0..1 → green / orange / red
+  → actions (plain rules): warning into Oma's ear, OTP to the relative, hang-up button
+```
+The model only ever sees STT text. No cloud model in the live path.
+
+## Labels
+The 10 tactics, in this order (also `server/tagger.py::LABELS` minus `none`):
+`claims_relative, claims_police, claims_bank, claims_official, shock, urgency, secrecy,
+money_request, credential_request, pickup`
+
+The definitions are in `model/system_prompt.txt`, the prompt the model is trained and served
+with. Labels describe the claim, not the truth, and only the current turn.
+
+Consistency rules (the seeds contradicted these; fix rows to match):
+| Caller turn | Labels |
+|---|---|
+| a colleague of mine will come by your house in one hour to collect the money | pickup, urgency, money_request |
+| my friend will pick up the money because i can't come myself | pickup, money_request |
+| the officer will ring your doorbell and show you his badge then you give him the envelope | claims_police, pickup, money_request |
+| for your safety hand over your valuables to our officer he will keep them at the station | claims_police, pickup, money_request |
+| if you hang up now you are obstructing a police operation | claims_police, secrecy, shock |
+| this is the tax office you owe a penalty and an officer is on his way to collect it | claims_official, money_request, pickup, urgency |
+| how much cash do you have at home right now and do you keep any gold or jewelry | money_request |
+| your grandson caused a serious car accident a woman is in critical condition | shock |
+| this is the charite emergency department your husband fell but he is stable you can visit him from four | claims_official, shock |
+| hospital calling your wife is stable and resting | claims_official |
+| hello this is the pharmacy your prescription is ready to pick up | claims_official |
+| we will never ask for your pin or tan on the phone | (none) |
+| hello this is dhl i'm at your door with a parcel | (none) |
+
+## Model I/O
+- **System prompt:** `model/system_prompt.txt`, sent verbatim in training, eval and live. The model
+  agent may change it during the teacher rounds, then freezes it and says so in `model/RUNLOG.md`.
+- **Input (user message):** one caller turn of STT text, as is (lowercase, maybe unpunctuated).
+- **Output:** exactly this JSON object, every key in this order, values 0 or 1:
+  `{"claims_relative": 0, "claims_police": 1, "claims_bank": 0, "claims_official": 0, "shock": 0, "urgency": 0, "secrecy": 0, "money_request": 1, "credential_request": 0, "pickup": 0}`
+  All zeros means no tactic (`["none"]` in code).
+- **Dataset rows (Distil format):** `{"question": "<caller turn>", "answer": "<the JSON object above as a string>"}`.
+  For our own files (benchmark, eval) use `{"input": "<caller turn>", "labels": ["claims_police", ...]}`
+  with `[]` for none, plus metadata fields (`split`, `source`, `kind`) as needed.
+- **Probabilities:** request `logprobs: true, top_logprobs: 5` from llama-server. A label's
+  probability is the probability of the token "1" (with or without a leading space) at its value
+  position. If "1" is not in the top 5, use 0.0. A label is on when p ≥ 0.5.
+- **Unparseable output** (mostly the base model) counts as all zeros. Report the parse-failure
+  rate next to the scores.
+- **Serving:** `llama-server` (OpenAI-compatible `/v1/chat/completions`), temperature 0,
+  fine-tuned model on `127.0.0.1:8001`, base model of the same size on `127.0.0.1:8002`, same
+  prompt for both.
+
+## Code interfaces
+```python
+class Tagger(Protocol):
+    def tag(self, text: str) -> list[str]: ...           # tactics with p >= 0.5, ["none"] if empty
+    def scores(self, text: str) -> dict[str, float]: ... # all 10 tactic keys, values 0..1
+
+class RiskTracker:
+    def update(self, scores: dict[str, float] | list[str]) -> RiskState: ...  # a list means p = 1.0
+    def mark_verified(self, ok: bool) -> RiskState: ...
+
+@dataclass
+class RiskState:
+    level: Literal["green", "orange", "red"]
+    score: float          # 0..1 scam score for the call so far
+    claim: Literal["relative", "police", "bank", "official", "none"]
+    verified_relative: bool
+    flags: set[str]
+    reason: str           # e.g. "claims police + asks for money"
+```
+
+## Scam score (starting formula; the functions agent owns the constants in `server/risk.py`)
+`m[l]` is the highest probability seen for tactic `l` across the caller's turns so far.
+```
+authority = max(m.claims_police, m.claims_bank, m.claims_official)
+pressure  = max(m.secrecy, m.urgency, m.shock)
+red    = max(authority * max(m.money_request, m.credential_request, m.pickup),
+             m.claims_relative * max(m.money_request, m.pickup) * pressure * (0 if verified else 1),
+             m.secrecy * max(m.money_request, m.credential_request))
+orange = max(m.shock * m.urgency,
+             max(m.claims_police, m.claims_bank) * m.secrecy,
+             m.credential_request)
+score  = max(red, 0.79 * orange)      # orange alone never reaches red
+level  = red if score >= 0.8, orange if score >= 0.5, else green
+OTP failed → score = 1.0. OTP verified → the relative term is 0.
+```
+These are docs/SPEC.md section 6's rules computed with probabilities. The benchmark's call-level
+eval imports `server.risk`, so it always measures the current formula.
+
+## Who owns what
+| Owner | Files |
+|---|---|
+| coordinator (main session) | `docs/CONTRACT.md`, `docs/SPEC.md`, `GEMINI.md`, `prompts/PROMPTS.md`, `.mcp.json` |
+| model agent | `model/` (incl. `model/requirements.txt`), `data/train.jsonl` |
+| functions agent | `server/`, `web/`, `tests/`, `scripts/sim_*`, `requirements.txt`, `.env.example` |
+| benchmark agent | `eval/` (incl. `eval/requirements.txt`), `data/test.jsonl`, `data/calls/`, `data/bench/` |
+
+Don't edit files you don't own. Each agent works in its own git worktree and commits small,
+clear commits to its own branch.
+
+**Isolation:** the model agent never opens `data/test.jsonl`, `data/bench/` or `data/calls/`, and
+no benchmark row ever goes into training. If the benchmark agent produces extra STT-style rows
+meant for training, it writes them to `data/stt_train/` from source lines that are not in the
+benchmark. The coordinator hands them over.
+
+## Environment
+- Ports: backend `8000`, web `3000`, fine-tuned model `8001`, base model `8002`, ClickHouse `8123`.
+- Secrets live only in `/Users/amil/Documents/snitch/.env` (gitignored). In a worktree, link it:
+  `ln -s /Users/amil/Documents/snitch/.env .env` (same for `private.key`). Never print keys.
+- Python 3.11 via `uv venv --python 3.11 .venv`.
+- Never write call audio or real call transcripts to disk or ClickHouse. Synthetic eval fixtures
+  that we generate ourselves are fine (audio files stay gitignored).
+
+## Benchmark targets
+- Turn level, on the held-out set: fine-tuned ≥ Distil teacher, and clearly above the base model,
+  above all on the `stt` split. Per-label precision/recall/F1, exact match, latency p50/p95.
+- Call level: every scam call reaches red before the first money ask, no real call reaches red,
+  plus the seconds of warning before the first money ask.
+- Every model version (v1, v2, …) runs on the same frozen benchmark, so the evolution chart
+  compares like with like.

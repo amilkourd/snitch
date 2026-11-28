@@ -284,7 +284,7 @@ The same structure, compressed: hook (10s), live call (60s), chart (30s), busine
 **Partner tech (6):** Distil Labs, Vonage, Gemini, Tavily, ClickHouse, Aikido. The rules require at least 4.
 **Side prizes to enter:** Vonage 2FA, Aikido (most secure build), ClickHouse, Tavily.
 
-### Check first (by 19:00)
+### Check first
 - [ ] Does Vonage give **one audio stream per side of the call** over the websocket, or a mix? If it's a mix, separate the speakers.
 - [ ] Can audio be **played into Oma's side only** while the websocket stream runs? (#vonage)
 - [ ] Verify v2: custom context text possible? Otherwise use option B.
@@ -318,23 +318,7 @@ The same structure, compressed: hook (10s), live call (60s), chart (30s), busine
 
 ---
 
-## 12. Timeline (Saturday 17:35 → Sunday 14:00)
-| Time | Task |
-|---|---|
-| **17:35–18:15** | Finalise labels and examples (expand with Gemini). **Start Distil training run #1.** |
-| 18:15–19:00 | Vonage account and number, answer webhook, tunnel. Do the "check first" list. |
-| 19:00–21:00 | Websocket audio to the laptop and whisper.cpp streaming. Live transcript on screen. |
-| 21:00–00:00 | Plug in the model, risk tracker, spoken warning into Oma's side, demo UI. |
-| 00:00–02:30 | OTP flow (Vonage) plus STT digit capture. ClickHouse logging. |
-| **before 02:00** | Red team (Carbon) and scam-intel agent (Neon) → label QA → **start Distil training run #2** (v2) so it finishes by morning. |
-| 08:00–10:30 | Evaluation: base vs ours vs Gemini, call-level scripts, v1 vs v2, latency with wifi off. Chart. |
-| 10:30–12:00 | Aikido scan and fixes. README. If time: callback block, safe hang-up. |
-| 12:00–13:15 | Record the 2-minute video. Rehearse the 5-minute pitch. |
-| 13:15–14:00 | Buffer. **Submit before 14:00.** |
-
----
-
-## 13. Submission checklist
+## 12. Submission checklist
 - [ ] 2-minute video: explanation and live walkthrough of the key features
 - [ ] Public GitHub repo, **created this weekend**, with clean commit history and no exposed API keys
 - [ ] README: setup and installation, architecture, every API/framework/tool used, how to run the eval
