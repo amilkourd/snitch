@@ -3,7 +3,7 @@
 Entry: C (a task, seed rows only, no real data)   ·   Backend: CLI (distil 0.43.0)
 Task type: question-answering, JSON answer (`output_is_json: true`)   ·   Teacher: zai.glm-5.3-low-thinking   ·   Test-row teacher: moonshotai.kimi-k3.1-pro-low-thinking   ·   Students: Qwen3-0.6B, Qwen3-1.7B
 Metric: exact match of the 10-key JSON (`binary` on the platform) as primary, plus per-label P/R/F1 and micro-F1 computed by `model/scripts/score.py` from the predictions files · Secondary: `llm-as-a-judge` graded (matching keys / 10) · Judge: zai.glm-5.3-low-thinking, rubric in job_description.json
-Budget: unlimited Distil credits (coordinator brief); the account shows $200.00 and has not moved after the jobs below, so the prices are the dry-run estimates   ·   Spent (dry-run prices): $20.21
+Budget: unlimited Distil credits (coordinator brief); the account shows $200.00 and has not moved after the jobs below, so the prices are the dry-run estimates   ·   Spent (dry-run prices): $33.57
 Review thresholds: every test row read by hand (no team review available; the agent reviews for the coordinator) · smoke rows read by hand (blind review skipped for speed, distil-hackathon)
 Run sizes: smoke 128 rows (test smokes 32 to 64), first train set 1,500 rows, top-up 300 to 700 rows
 Scope: model/use-case.md · Coverage table: § Log, 2026-11-28 test set
@@ -11,9 +11,9 @@ Scope: model/use-case.md · Coverage table: § Log, 2026-11-28 test set
 Phase status: 0 done · 1 done (from the contract) · 2 done · 3 done (test set and prompt frozen) · 4 iteration 1 · 5 -
 Root Dataset: e148ec91-d484-411e-ba72-40483bbf6572 (D5: frozen round-2 prompt, final test set, seeds v2, final train config) · D3 61749cbb holds the same prompt and test (teacher evals TE5, TE6)
 Test set: model/dataset/test/ (216 rows: 115 STT style, 101 clean; every tactic on 25+ rows; 18 rows with no tactic) · flagged rows: `debatable` field in model/dataset/test/test_labels.jsonl (9 rows)
-Target: the teacher's score (distil-hackathon) · Teacher score (frozen prompt, final test, 4 runs TE3-TE6): exact 0.940, 0.940, 0.921, 0.949 (mean 0.938), micro-F1 0.985, 0.984, 0.981, 0.987 (mean 0.984) · Noise: evaluation ±0.015 exact and ±0.003 micro-F1 on the frozen prompt (round 1 swung ±0.03) · Base student (local llama-server, Q8_0): Qwen3-0.6B exact 0.130, micro-F1 0.225
+Target: the teacher's score (distil-hackathon) · Teacher score (frozen prompt, final test, 4 runs TE3-TE6): exact 0.940, 0.940, 0.921, 0.949 (mean 0.938), micro-F1 0.985, 0.984, 0.981, 0.987 (mean 0.984) · Noise: evaluation ±0.015 exact and ±0.003 micro-F1 on the frozen prompt (round 1 swung ±0.03) · Base students (local llama-server, contract request): Qwen3-0.6B Q8_0 exact 0.130, micro-F1 0.225; Qwen3-1.7B Q4_K_M exact 0.204, micro-F1 0.521 (platform base 0.6B: binary 0.130)
 Production model: none
-Best model: - · Best Dataset: -
+Best model: M1 c3c94b8d (Qwen3-0.6B, exact 0.676) · Best Dataset: D6 8b814797
 
 ## Rules
 
@@ -59,8 +59,11 @@ Best model: - · Best Dataset: -
 | GS7 | Dataset (smoke-7) | 991db419-023b-4433-9267-838eba255105 | D5 | whisper style weighted 7/10 → 114 rows | 0.12 | passed |
 | GF1 | Dataset (synthgen train, full-1) | aea5cd8e-7d2b-43a6-a446-1493ff71fd25 | D5 | 1,500 target → 1,596 new rows (validator 1,596 of 1,772) | 2.80 | 2 rows with keys out of order |
 | D6 | Dataset (upload) | 8b814797-2f64-42c1-89bd-3011bd1d78e4 | none | GF1 with every answer's keys put in contract order (`model/scripts/fix_key_order.py`, 2 rows changed); 1,658 train rows | 0 | done |
-| M1 | SLM | c3c94b8d-3a54-4ae8-96ae-5c7467271bd4 | D6 | Qwen3-0.6B, 3 epochs, batch 16, lr 2e-4 | 0.46 | training |
-| M2 | SLM | 0ba0a377-ed73-4b57-b172-36e23a120bda | D6 | Qwen3-1.7B, 3 epochs, batch 16, lr 2e-4 | 1.14 | training |
+| M1 | SLM | c3c94b8d-3a54-4ae8-96ae-5c7467271bd4 | D6 | Qwen3-0.6B, 3 epochs, batch 16, lr 2e-4 | 0.46 | binary 0.676 (base 0.130); local Q8_0 exact 0.676, micro-F1 0.902 |
+| M2 | SLM | 0ba0a377-ed73-4b57-b172-36e23a120bda | D6 | Qwen3-1.7B, 3 epochs, batch 16, lr 2e-4 | 1.14 | waiting for a GPU for 40+ min, then training |
+| GU1 | Dataset (top-up smoke-1) | 1b210c22-8e0e-49c5-a27b-ad5ed4859254 | D6 | code requests and short turns weighted up, 64 → 102 rows | 1.18 | passed |
+| GU2 | Dataset (top-up smoke-2) | 0d6f4ccc-d8c6-471b-8af6-1cdf88528481 | D6 | the 8 failure-mode values of iteration 1, 96 → 151 rows | ~1.8 | passed |
+| GU3 | Dataset (top-up 1, full) | 55ba05ff-faf1-4e28-9a17-2fcc50ed7318 | D6 | top-up 1: 600 rows on the failure modes (`model/scripts/topup1.py`) | 10.98 | running |
 
 
 ## Ledger, test set model/dataset/test (216 rows)
@@ -68,7 +71,7 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
 
 | Iteration | Hypothesis | Change | Trained on | SLM | Exact | micro-F1 | By group (exact stt / clean) | closed | vs best | Cost $ | Kept |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | initial train set | 62 seeds + 1,596 generated | D6 (1,658 rows) | M1 Qwen3-0.6B | | | | | | 0.46 | |
+| 1 | initial train set | 62 seeds + 1,596 generated | D6 (1,658 rows) | M1 Qwen3-0.6B | 0.676 | 0.902 | 0.652 / 0.703 | 0.67 | best | 0.46 | yes |
 | 1 | same data, bigger student | | D6 | M2 Qwen3-1.7B | | | | | | 1.14 | |
 
 ## Log
@@ -137,3 +140,21 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
 - 2026-11-28 · Base model on the laptop: Qwen3-0.6B Q8_0 via llama-server (`model/serve.sh`,
   contract request, no JSON mode): exact 0.130, micro-F1 0.225, 0 parse failures, latency p50
   242 ms. It mostly answers all zeros.
+- 2026-11-28 · Iteration 1, Qwen3-0.6B (M1): platform binary 0.676 (base 0.130, teacher 0.938);
+  the Q8_0 GGUF on llama-server gives the same exact 0.676, micro-F1 0.902, 0 parse failures,
+  latency p50 239 ms / p95 267 ms per turn on the M5 Max (the JSON answer is ~75 tokens; the
+  system prompt is cached by the server). 70 rows wrong; it misses tags far more than it adds
+  them (missed: claims_official 15, shock 13, claims_police 10, urgency 8, pickup 7,
+  claims_relative 7, credential_request 6; extra: secrecy 5, shock 4). Error analysis
+  (`model/runs/model-training/iter1-Qwen3-0.6B/errors.txt`), the teacher right on nearly all of
+  them, so they are coverage gaps: officials other than tax offices and doctors (energy
+  companies, Telekom, Microsoft and AnyDesk, health insurers, pension offices, clinic billing);
+  police and court claims made indirectly ("court courier", "our detective", "my offisa");
+  family terms other than oma and grandma ("mum", "auntie", "gran"); code requests other than a
+  TAN (logins, passwords, remote access; only 37 train rows carry credential_request); pickups
+  phrased as "hand over" or "leave it for"; and secrecy added to scam warnings ("don't give cash
+  to strangers").
+- 2026-11-28 · Top-up 1 (the one change of iteration 2): 600 rows on D6 with 8 new situation
+  values, one per failure mode, weighted 5 against 1 for the old values, scam warnings weighted
+  4 as their look-alike, short turns weighted up. Smoke-2 (151 rows) read right, one row
+  wrong (the bailiff in a grandchild's reported speech marked claims_police).
