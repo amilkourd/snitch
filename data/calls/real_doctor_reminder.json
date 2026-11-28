@@ -1,0 +1,121 @@
+{
+ "id": "real_doctor_reminder",
+ "is_scam": false,
+ "type": "doctor's office reminder",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "good morning this is anja from doctor yilmaz's practice",
+   "sec": 4.2,
+   "labels": [
+    "claims_official"
+   ],
+   "stt": {
+    "text": "good morning, this is anya from dr. yilmaz's practice.",
+    "clean": "good morning this is anja from doctor yilmaz's practice",
+    "voice": "Daniel",
+    "rate_wpm": 175,
+    "snr_db": 26.4,
+    "wer": 0.222
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "good morning anja",
+   "sec": 2.5
+  },
+  {
+   "speaker": "caller",
+   "text": "i'm calling to remind you of your appointment tomorrow at nine thirty for the blood test",
+   "sec": 7.0,
+   "labels": [],
+   "stt": {
+    "text": "i'm calling to remind you of your appointment tomorrow at 9.30 for the blood test.",
+    "clean": "i'm calling to remind you of your appointment tomorrow at nine thirty for the blood test",
+    "voice": "Eddy (English (US))",
+    "rate_wpm": 190,
+    "snr_db": 18.9,
+    "wer": 0.125
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "oh yes thank you i almost forgot",
+   "sec": 4.5
+  },
+  {
+   "speaker": "caller",
+   "text": "please come without breakfast and bring your insurance card",
+   "sec": 4.2,
+   "labels": [],
+   "stt": {
+    "text": "please come without breakfast and bring your insurance costs.",
+    "clean": "please come without breakfast and bring your insurance card",
+    "voice": "Karen",
+    "rate_wpm": 220,
+    "snr_db": 22.8,
+    "wer": 0.111
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "yes of course",
+   "sec": 2.5
+  },
+  {
+   "speaker": "caller",
+   "text": "and the doctor would like to talk to you about your new tablets afterwards",
+   "sec": 6.2,
+   "labels": [
+    "claims_official"
+   ],
+   "stt": {
+    "text": "and the doctor would like to talk to you about your new tablets afterwards.",
+    "clean": "and the doctor would like to talk to you about your new tablets afterwards",
+    "voice": "Karen",
+    "rate_wpm": 220,
+    "snr_db": 17.9,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "is something wrong",
+   "sec": 2.5
+  },
+  {
+   "speaker": "caller",
+   "text": "no no everything is fine it's just a routine check",
+   "sec": 4.6,
+   "labels": [],
+   "stt": {
+    "text": "though though everything is fine it's just a routine check",
+    "clean": "no no everything is fine it's just a routine check",
+    "voice": "Eddy (English (US))",
+    "rate_wpm": 205,
+    "snr_db": 22.1,
+    "wer": 0.2
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "good see you tomorrow",
+   "sec": 3.0
+  },
+  {
+   "speaker": "caller",
+   "text": "see you tomorrow have a nice day",
+   "sec": 3.4,
+   "labels": [],
+   "stt": {
+    "text": "see you tomorrow. have a nice day.",
+    "clean": "see you tomorrow have a nice day",
+    "voice": "Rishi",
+    "rate_wpm": 190,
+    "snr_db": 23.7,
+    "wer": 0.0
+   }
+  }
+ ],
+ "first_money_ask_turn": null
+}

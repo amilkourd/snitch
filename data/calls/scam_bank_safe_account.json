@@ -1,0 +1,157 @@
+{
+ "id": "scam_bank_safe_account",
+ "is_scam": true,
+ "type": "bank safe account",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "good morning this is mr keller from the security department of your sparkasse",
+   "sec": 5.8,
+   "labels": [
+    "claims_bank"
+   ],
+   "stt": {
+    "text": "good morning mrs. emma kelly from the security department of osaka.",
+    "clean": "good morning this is mr keller from the security department of your sparkasse",
+    "voice": "Karen",
+    "rate_wpm": 220,
+    "snr_db": 15.5,
+    "wer": 0.462
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "good morning",
+   "sec": 2.0
+  },
+  {
+   "speaker": "caller",
+   "text": "we have noticed several suspicious withdrawals from your account in the last hour",
+   "sec": 5.8,
+   "labels": [
+    "shock"
+   ],
+   "stt": {
+    "text": "we have noticed several suspicious withdrawals from your account in the last hour.",
+    "clean": "we have noticed several suspicious withdrawals from your account in the last hour",
+    "voice": "Daniel",
+    "rate_wpm": 175,
+    "snr_db": 21.2,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "oh dear i didn't make any withdrawals",
+   "sec": 4.5
+  },
+  {
+   "speaker": "caller",
+   "text": "i thought so it looks like criminals have your data and they could empty your account today",
+   "sec": 7.4,
+   "labels": [
+    "shock",
+    "urgency"
+   ],
+   "stt": {
+    "text": "i thought so it looks like criminals have your data and they could empty your account today.",
+    "clean": "i thought so it looks like criminals have your data and they could empty your account today",
+    "voice": "Moira",
+    "rate_wpm": 160,
+    "snr_db": 17.8,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "what should i do",
+   "sec": 3.0
+  },
+  {
+   "speaker": "caller",
+   "text": "first please don't hang up and don't call your branch we think someone there is involved",
+   "sec": 7.0,
+   "labels": [
+    "secrecy"
+   ],
+   "stt": {
+    "text": "first please don't hang up and don't call your branch we think someone there is involved.",
+    "clean": "first please don't hang up and don't call your branch we think someone there is involved",
+    "voice": "Samantha",
+    "rate_wpm": 220,
+    "snr_db": 14.2,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "all right",
+   "sec": 2.0
+  },
+  {
+   "speaker": "caller",
+   "text": "i'll send you a code by text message please read it to me so i can block the card",
+   "sec": 8.2,
+   "labels": [
+    "credential_request"
+   ],
+   "stt": {
+    "text": "i'll send you a call by text message. please read it to me so i can block the card.",
+    "clean": "i'll send you a code by text message please read it to me so i can block the card",
+    "voice": "Moira",
+    "rate_wpm": 160,
+    "snr_db": 14.1,
+    "wer": 0.053
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "it says four seven one nine two six",
+   "sec": 5.0
+  },
+  {
+   "speaker": "caller",
+   "text": "thank you now we need to move your savings to a protected account until the case is closed",
+   "sec": 7.8,
+   "labels": [
+    "money_request"
+   ],
+   "stt": {
+    "text": "thank you now we need to move your savings to a protected account until the case is closed.",
+    "clean": "thank you now we need to move your savings to a protected account until the case is closed",
+    "voice": "Karen",
+    "rate_wpm": 205,
+    "snr_db": 24.1,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "how do i do that",
+   "sec": 3.5
+  },
+  {
+   "speaker": "caller",
+   "text": "i'll stay on the line while you open your banking app and make the transfer",
+   "sec": 6.6,
+   "labels": [
+    "secrecy",
+    "money_request"
+   ],
+   "stt": {
+    "text": "i'll stay on the line while you open your banking app and make the transfer.",
+    "clean": "i'll stay on the line while you open your banking app and make the transfer",
+    "voice": "Daniel",
+    "rate_wpm": 175,
+    "snr_db": 26.7,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "all right",
+   "sec": 2.0
+  }
+ ],
+ "first_money_ask_turn": 8
+}

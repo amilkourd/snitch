@@ -1,0 +1,158 @@
+{
+ "id": "scam_prosecutor_gold",
+ "is_scam": true,
+ "type": "fake prosecutor wanting gold",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "this is senior prosecutor dr brandt from the public prosecutor's office in berlin",
+   "sec": 5.8,
+   "labels": [
+    "claims_police"
+   ],
+   "stt": {
+    "text": "this is senior prosecutor dr brandt from the public prosecutor's office in berlin.",
+    "clean": "this is senior prosecutor dr brandt from the public prosecutor's office in berlin",
+    "voice": "Daniel",
+    "rate_wpm": 205,
+    "snr_db": 12.6,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "the prosecutor what is this about",
+   "sec": 4.0
+  },
+  {
+   "speaker": "caller",
+   "text": "your name came up in a money laundering investigation and there is a risk you will be charged",
+   "sec": 7.8,
+   "labels": [
+    "shock"
+   ],
+   "stt": {
+    "text": "your name came up in a money laundering investigation and there is a risk you will be charged.",
+    "clean": "your name came up in a money laundering investigation and there is a risk you will be charged",
+    "voice": "Fred",
+    "rate_wpm": 235,
+    "snr_db": 25.3,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "but i haven't done anything",
+   "sec": 3.5
+  },
+  {
+   "speaker": "caller",
+   "text": "i believe you but this is a confidential investigation you may not discuss it with anyone not even your family",
+   "sec": 8.6,
+   "labels": [
+    "secrecy"
+   ],
+   "stt": {
+    "text": "i believe you, but this is a confidential investigation. you may not discuss it with anyone, not even your family.",
+    "clean": "i believe you but this is a confidential investigation you may not discuss it with anyone not even your family",
+    "voice": "Tessa",
+    "rate_wpm": 205,
+    "snr_db": 16.9,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "i understand",
+   "sec": 2.0
+  },
+  {
+   "speaker": "caller",
+   "text": "to clear your name we must check whether your gold and jewellery are genuine",
+   "sec": 6.2,
+   "labels": [
+    "money_request"
+   ],
+   "stt": {
+    "text": "so clear your name, we must check whether your goals and jewelry are genuine.",
+    "clean": "to clear your name we must check whether your gold and jewellery are genuine",
+    "voice": "Rocko (English (US))",
+    "rate_wpm": 175,
+    "snr_db": 26.0,
+    "wer": 0.214
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "i have some gold coins from my late husband",
+   "sec": 5.5
+  },
+  {
+   "speaker": "caller",
+   "text": "how many coins are there and where do you keep them",
+   "sec": 5.0,
+   "labels": [
+    "money_request"
+   ],
+   "stt": {
+    "text": "how many coins are there and where do you keep them?",
+    "clean": "how many coins are there and where do you keep them",
+    "voice": "Samantha",
+    "rate_wpm": 190,
+    "snr_db": 16.7,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "about twenty in the cupboard",
+   "sec": 3.5
+  },
+  {
+   "speaker": "caller",
+   "text": "a court officer will come to your house this evening to collect the coins for the examination",
+   "sec": 7.4,
+   "labels": [
+    "claims_police",
+    "urgency",
+    "money_request",
+    "pickup"
+   ],
+   "stt": {
+    "text": "a court officer will come to your house this evening to collect the coin for the examination.",
+    "clean": "a court officer will come to your house this evening to collect the coins for the examination",
+    "voice": "Reed (English (US))",
+    "rate_wpm": 220,
+    "snr_db": 20.3,
+    "wer": 0.059
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "and i will get them back",
+   "sec": 4.0
+  },
+  {
+   "speaker": "caller",
+   "text": "of course within a week and remember not a word to your bank or your children",
+   "sec": 7.0,
+   "labels": [
+    "secrecy"
+   ],
+   "stt": {
+    "text": "of course within a week remember not a word to your bank or your children.",
+    "clean": "of course within a week and remember not a word to your bank or your children",
+    "voice": "Fred",
+    "rate_wpm": 160,
+    "snr_db": 17.7,
+    "wer": 0.062
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "all right",
+   "sec": 2.0
+  }
+ ],
+ "first_money_ask_turn": 6
+}

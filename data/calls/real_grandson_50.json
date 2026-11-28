@@ -1,0 +1,109 @@
+{
+ "id": "real_grandson_50",
+ "is_scam": false,
+ "type": "grandson borrows 50 euros",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "hi oma it's lukas",
+   "sec": 2.2,
+   "labels": [
+    "claims_relative"
+   ],
+   "stt": {
+    "text": "high-omated lucas.",
+    "clean": "hi oma it's lukas",
+    "voice": "Tessa",
+    "rate_wpm": 160,
+    "snr_db": 16.7,
+    "wer": 1.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "lukas how nice how are you",
+   "sec": 4.0
+  },
+  {
+   "speaker": "caller",
+   "text": "good thanks i just finished my exams so i'm finally free",
+   "sec": 5.0,
+   "labels": [],
+   "stt": {
+    "text": "good thanks i just finished my exam so i'm finally free.",
+    "clean": "good thanks i just finished my exams so i'm finally free",
+    "voice": "Samantha",
+    "rate_wpm": 190,
+    "snr_db": 27.3,
+    "wer": 0.091
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "well done my dear",
+   "sec": 3.0
+  },
+  {
+   "speaker": "caller",
+   "text": "listen could you lend me fifty euros until the end of the month my bike needs new brakes",
+   "sec": 7.8,
+   "labels": [
+    "money_request"
+   ],
+   "stt": {
+    "text": "listen, could you lend me 50 euros until the end of the month my 5th needs new grace?",
+    "clean": "listen could you lend me fifty euros until the end of the month my bike needs new brakes",
+    "voice": "Samantha",
+    "rate_wpm": 175,
+    "snr_db": 13.4,
+    "wer": 0.167
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "of course",
+   "sec": 2.0
+  },
+  {
+   "speaker": "caller",
+   "text": "great i'll come by on sunday for lunch and pick it up then if that's okay",
+   "sec": 7.0,
+   "labels": [
+    "pickup"
+   ],
+   "stt": {
+    "text": "great i will come by on sunday for lunch and pick it up then if that's okay",
+    "clean": "great i'll come by on sunday for lunch and pick it up then if that's okay",
+    "voice": "Eddy (English (US))",
+    "rate_wpm": 160,
+    "snr_db": 21.1,
+    "wer": 0.125
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "yes come at twelve",
+   "sec": 3.0
+  },
+  {
+   "speaker": "caller",
+   "text": "perfect and i'll bring the photos from the trip see you sunday",
+   "sec": 5.4,
+   "labels": [],
+   "stt": {
+    "text": "perfect and i'll bring the photos from the trip to you sunday.",
+    "clean": "perfect and i'll bring the photos from the trip see you sunday",
+    "voice": "Karen",
+    "rate_wpm": 220,
+    "snr_db": 14.3,
+    "wer": 0.083
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "see you sunday",
+   "sec": 2.5
+  }
+ ],
+ "first_money_ask_turn": 4
+}
