@@ -1,5 +1,6 @@
 """OTP check for callers who claim to be family: code generation, digit extraction from the
-caller transcript, attempt/timeout bookkeeping. Sending lives in vonage_client.py."""
+caller transcript, attempt/timeout bookkeeping. Sending lives in vonage_client.py, the flow in
+actions.py."""
 
 from __future__ import annotations
 
@@ -15,6 +16,10 @@ OTP_MAX_ATTEMPTS = 2
 
 SMS_TEMPLATE = (
     "Snitch: Oma is on a call with someone claiming to be you. "
+    "If it's you, read her this code: {code}. If not, call her now."
+)
+SMS_TEMPLATE_FAMILY = (
+    "Snitch: Oma is on a call with someone claiming to be family. "
     "If it's you, read her this code: {code}. If not, call her now."
 )
 
@@ -40,6 +45,9 @@ _TENS = {"twenty": 2, "thirty": 3, "forty": 4, "fourty": 4, "fifty": 5, "sixty":
 # so "i want to talk to you" does not produce a code.
 _HOMOPHONES = {"oh", "o", "won", "to", "too", "tree", "for", "fore", "sex", "ate", "nein"}
 _MULTIPLIERS = {"double": 2, "triple": 3}
+# A turn about an amount of money is not a code read-out ("i need 5000 euros").
+_MONEY_WORDS = {"euro", "euros", "eur", "dollar", "dollars", "pound", "pounds", "thousand",
+                "hundred", "cash", "money"}
 
 _TOKEN = re.compile(r"[a-z]+|\d+")
 
@@ -90,18 +98,26 @@ def new_code(length: int = CODE_LENGTH) -> str:
     return "".join(str(secrets.randbelow(10)) for _ in range(length))
 
 
+def sms_text(code: str, relative: str | None) -> str:
+    return (SMS_TEMPLATE if relative else SMS_TEMPLATE_FAMILY).format(code=code)
+
+
 Status = Literal["pending", "verified", "failed"]
 
 
 @dataclass
 class OtpSession:
-    relative: str  # name, or "family" when the caller gave no name
+    relative: str | None  # name, or None when the caller gave no name (sent to all relatives)
     numbers: list[str]
     code: str | None  # None in Verify mode: Vonage holds the code
-    request_id: str | None = None
+    request_ids: list[str] = field(default_factory=list)  # Verify mode, one per number
     started_at: float = field(default_factory=time.monotonic)
     attempts: int = 0
     status: Status = "pending"
+
+    @property
+    def label(self) -> str:
+        return self.relative or "your family"
 
     @property
     def expired(self) -> bool:
@@ -114,16 +130,27 @@ class OtpSession:
             return None
         if self.code and self.code in digits:
             return self.code
+        toks = set(_tokens(text))
+        if "€" in text or (toks & _MONEY_WORDS and "code" not in toks):
+            return None
         return digits[-CODE_LENGTH:]
 
-    def check_local(self, candidate: str) -> Status:
-        """Option B: compare locally. Counts the attempt and returns the new status."""
+    def record_attempt(self, ok: bool) -> Status:
+        """Count one attempt and return the new status."""
         self.attempts += 1
-        if candidate == self.code:
+        if ok:
             self.status = "verified"
         elif self.attempts >= OTP_MAX_ATTEMPTS:
             self.status = "failed"
         return self.status
+
+    def check_local(self, candidate: str) -> Status:
+        """Option B: compare locally. Counts the attempt and returns the new status."""
+        return self.record_attempt(bool(self.code) and secrets.compare_digest(candidate, self.code or ""))
+
+    @property
+    def attempts_left(self) -> int:
+        return max(0, OTP_MAX_ATTEMPTS - self.attempts)
 
 
 def find_relative(text: str, relatives: dict[str, str]) -> str | None:
@@ -133,3 +160,14 @@ def find_relative(text: str, relatives: dict[str, str]) -> str | None:
         if name.lower() in words:
             return name
     return None
+
+
+def find_relative_in_words(words: set[str], relatives: dict[str, str]) -> str | None:
+    for name in relatives:
+        if name.lower() in words:
+            return name
+    return None
+
+
+def words_of(text: str) -> set[str]:
+    return set(_tokens(text))
