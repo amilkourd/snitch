@@ -103,6 +103,7 @@ eval imports `server.risk`, so it always measures the current formula.
 | model agent | `model/` (incl. `model/requirements.txt`), `data/train.jsonl` |
 | functions agent | `server/`, `web/`, `tests/`, `scripts/sim_*`, `requirements.txt`, `.env.example` |
 | benchmark agent | `eval/` (incl. `eval/requirements.txt`), `data/test.jsonl`, `data/calls/`, `data/bench/` |
+| stt agent | `stt/` (incl. `stt/requirements.txt`; models and audio gitignored) |
 
 Don't edit files you don't own. Each agent works in its own git worktree and commits small,
 clear commits to its own branch.
@@ -111,6 +112,14 @@ clear commits to its own branch.
 no benchmark row ever goes into training. If the benchmark agent produces extra STT-style rows
 meant for training, it writes them to `data/stt_train/` from source lines that are not in the
 benchmark. The coordinator hands them over.
+
+## Speech-to-text model
+- The live STT model is set by `WHISPER_MODEL`: `base.en` by default, or a path to a CTranslate2
+  model directory (a fine-tuned whisper converted for faster-whisper). `server/stt.py` must accept both.
+- The frozen benchmark's `stt` split stays transcribed by stock `base.en`, so tagger versions stay
+  comparable. A fine-tuned whisper gets its own split (`stt_ft`), added by the benchmark agent.
+- Whisper fine-tuning text never includes benchmark lines (`data/bench/`, `data/test.jsonl`,
+  `data/calls/`). Those lines are the held-out WER test.
 
 ## Environment
 - Ports: backend `8000`, web `3000`, fine-tuned model `8001`, base model `8002`, ClickHouse `8123`.
