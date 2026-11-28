@@ -31,6 +31,7 @@ def settings() -> Settings:
         relatives={"Lukas": "+4915100000001", "Lena": "+4915100000002"},
         vonage_application_id="",
         vonage_private_key_path="/nonexistent/private.key",
+        vonage_api_base="https://vonage.invalid",  # never the real API, even with a real .env
     )
 
 
