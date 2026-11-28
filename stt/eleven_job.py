@@ -50,6 +50,45 @@ def split_done() -> dict[str, bool]:
     return res
 
 
+def check(max_wer: float) -> int:
+    """Transcribe 4 segments per kept take with base.en; a take whose mean WER is above max_wer is
+    marked bad in split_log (its segments are then ignored by training)."""
+    import logging
+
+    import numpy as np
+    from faster_whisper import WhisperModel
+    sys.path.insert(0, str(STT))
+    from eval_wer import edits, normalize
+    logging.getLogger("faster_whisper").setLevel(logging.WARNING)
+    model = WhisperModel("base.en", device="cpu", compute_type="int8", cpu_threads=4)
+    man = [json.loads(l) for l in (EL / "segments.jsonl").read_text().splitlines() if l.strip()]
+    by_key: dict[str, list[dict]] = {}
+    for r in man:
+        by_key.setdefault(r["key"], []).append(r)
+    bad = []
+    with (EL / "check.jsonl").open("w") as out:
+        for key, rows in sorted(by_key.items()):
+            if not split_done().get(key):
+                continue
+            z = np.load(EL / "seg" / f"{key}.npz")
+            sample = rows[:: max(1, len(rows) // 4)][:4]
+            ws = []
+            for r in sample:
+                a = z[str(r["idx"])].astype(np.float32) / 32768
+                segs, _ = model.transcribe(a, language="en", beam_size=1, without_timestamps=True)
+                hyp = " ".join(s.text for s in segs)
+                ref = normalize(r["text"]).split()
+                ws.append(edits(ref, normalize(hyp).split()) / max(1, len(ref)))
+            w = float(np.mean(ws))
+            out.write(json.dumps({"key": key, "wer": round(w, 3)}) + "\n")
+            if w > max_wer:
+                bad.append(key)
+                with (EL / "split_log.jsonl").open("a") as f:
+                    f.write(json.dumps({"key": key, "ok": False, "reason": f"check wer {w:.2f}"}) + "\n")
+    print(f"checked {len(by_key)} takes, marked bad: {bad}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -65,6 +104,9 @@ def main() -> int:
     i.add_argument("batch")
     i.add_argument("take", type=int)
     i.add_argument("url")
+    sub.add_parser("resplit")
+    c = sub.add_parser("check")
+    c.add_argument("--max-wer", type=float, default=0.35)
     args = ap.parse_args()
     pl, jb, sd = plan(), jobs(), split_done()
 
@@ -76,6 +118,16 @@ def main() -> int:
             extra = " ".join(f"{k}={'ok' if sd.get(k) else 'drop'}" for k in keys if k in sd)
             print(f"{b}\t{state}\t{pl[b]['voice']}\t{extra}")
         return 0
+    if args.cmd == "resplit":  # retry every dropped take with the current splitter (no regeneration)
+        for key, ok in sd.items():
+            if ok:
+                continue
+            batch, take = key.rsplit("_", 1)
+            subprocess.call([sys.executable, str(STT / "eleven_split.py"), "--batch", batch, "--take", take,
+                             "--audio", str(EL / "raw" / f"{key}.mp3")])
+        return 0
+    if args.cmd == "check":  # catch takes whose audio does not match the batch text
+        return check(args.max_wer)
     b = pl[args.batch]
     if args.cmd == "prompt":
         if args.batch in jb and not args.force:

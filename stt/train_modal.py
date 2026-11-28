@@ -275,10 +275,12 @@ def qc_tts() -> dict:
     out = Path("/vol/qc")
     out.mkdir(parents=True, exist_ok=True)
     stats = {}
-    for source, man_path in [("say", Path("/vol/say/manifest.jsonl")), ("eleven", Path("/vol/eleven/segments.jsonl"))]:
-        if not man_path.exists():
+    for source, paths in [("say", sorted(Path("/vol/say").glob("shard_*.jsonl"))),
+                          ("eleven", [Path("/vol/eleven/segments.jsonl")])]:
+        paths = [p for p in paths if p.exists()]
+        if not paths:
             continue
-        man = [json.loads(l) for l in man_path.read_text().splitlines() if l.strip()]
+        man = [json.loads(l) for p in paths for l in p.read_text().splitlines() if l.strip()]
         res = []
         for group in _group_by_shard(man, source):
             shard_path, rows = group
@@ -332,7 +334,7 @@ def prep(real: bool = True, evalsets: bool = True, qc: bool = True):
 def train(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs: float = 3.0,
           lr: float = 2.5e-5, batch: int = 64, eleven_rep: int = 2, real_frac: float = 1.0,
           say_max_wer: float = 0.4, eleven_max_wer: float = 0.3, warmup: int = 300,
-          eval_every: int = 300, seed: int = 17) -> dict:
+          eval_every: int = 300, seed: int = 17, max_steps: int = 0, val_max: int = 700) -> dict:
     import random
     import shutil
     import subprocess
@@ -361,7 +363,8 @@ def train(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs:
         if p.exists():
             qc.update({j["key"]: j["wer"] for j in map(json.loads, p.read_text().splitlines()) if j})
     dropped = {"say": 0, "eleven": 0}
-    say_man = [json.loads(l) for l in Path("/vol/say/manifest.jsonl").read_text().splitlines() if l.strip()]
+    say_man = [json.loads(l) for jl in sorted(Path("/vol/say").glob("shard_*.jsonl"))
+               for l in jl.read_text().splitlines() if l.strip()]
     for shard, rows in _group_by_shard(say_man, "say"):
         with np.load(shard) as z:
             for r in rows:
@@ -401,7 +404,7 @@ def train(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs:
     train_items = [it for it in items if it["line"] not in val_lines]
     val_items = [it for it in items if it["line"] in val_lines]
     rng.shuffle(val_items)
-    val_items = val_items[:700]
+    val_items = val_items[:val_max]
     train_items = train_items + [it for it in train_items if it["source"] == "eleven"] * (eleven_rep - 1)
     counts = {s: sum(1 for it in train_items if it["source"] == s) for s in ("say", "eleven", "libri", "vox")}
     print("train items", counts, "val", len(val_items), "dropped by QC", dropped, flush=True)
@@ -458,7 +461,7 @@ def train(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs:
             n += len(rr)
         return {"wer": e / max(1, n)}
 
-    steps = int(epochs * len(train_items) / batch)
+    steps = max_steps or int(epochs * len(train_items) / batch)
     args = Seq2SeqTrainingArguments(
         output_dir=str(run_dir / "ckpt"), per_device_train_batch_size=batch, per_device_eval_batch_size=64,
         learning_rate=lr, warmup_steps=warmup, max_steps=steps, lr_scheduler_type="linear", weight_decay=0.01,
@@ -507,8 +510,10 @@ def _group(rows: list[dict]):
 
 @app.local_entrypoint()
 def train_run(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs: float = 3.0,
-              lr: float = 2.5e-5, batch: int = 64, eleven_rep: int = 2):
-    res = train.remote(base=base, run=run, epochs=epochs, lr=lr, batch=batch, eleven_rep=eleven_rep)
+              lr: float = 2.5e-5, batch: int = 64, eleven_rep: int = 2, max_steps: int = 0,
+              eval_every: int = 300, val_max: int = 700):
+    res = train.remote(base=base, run=run, epochs=epochs, lr=lr, batch=batch, eleven_rep=eleven_rep,
+                       max_steps=max_steps, eval_every=eval_every, val_max=val_max)
     print(json.dumps(res, indent=1))
     out = HERE / "results" / f"train_{run}.json"
     out.parent.mkdir(parents=True, exist_ok=True)

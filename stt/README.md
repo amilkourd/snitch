@@ -1,0 +1,116 @@
+# stt/: whisper for dirty phone calls
+
+The STT agent's folder: a whisper fine-tuned for phone-call audio (8 kHz band, G.711, packet loss,
+noise, accented callers), trained on Modal, converted for faster-whisper, and the held-out eval
+that decides whether the live path uses it. Results and every run: [RUNLOG.md](RUNLOG.md).
+
+## Switch the live model
+
+The live path (`server/stt.py`) reads `WHISPER_MODEL`: a faster-whisper name (`base.en`, the
+default) or a path to a CTranslate2 model directory.
+
+```bash
+WHISPER_MODEL=stt/models/ft-base-v1 .venv/bin/uvicorn server.main:app --port 8000
+```
+
+`stt/models/` is gitignored. Get a trained model from the Modal Volume:
+
+```bash
+stt/.venv/bin/modal volume get snitch-stt /runs/ft-base-v1/ct2-int8 stt/models/ft-base-v1
+```
+
+## Reproduce
+
+```bash
+uv venv --python 3.11 stt/.venv && VIRTUAL_ENV=stt/.venv uv pip install -r stt/requirements.txt
+```
+
+1. Held-out eval audio (benchmark turns and calls through the benchmark's own channel, clean
+   copies, held-out digit codes):
+
+   ```bash
+   stt/.venv/bin/python stt/make_eval_sets.py --bench-dir <worktree with data/bench>
+   ```
+
+2. Baselines:
+
+   ```bash
+   stt/.venv/bin/python stt/eval_wer.py --model base.en --name stock
+   stt/.venv/bin/python stt/eval_wer.py --model base.en --name stock+prompt --prompt initial
+   ```
+
+3. Training text (9k lines, filtered against every held-out line):
+
+   ```bash
+   stt/.venv/bin/python stt/corpus.py --n 9000
+   ```
+
+4. Audio:
+
+   ```bash
+   nice -n 10 stt/.venv/bin/python stt/render_say.py
+   ```
+
+   This renders macOS `say` with English voices and Anna (German). ElevenLabs batches are planned
+   by `stt/eleven_plan.py` and generated through the ElevenLabs connector. Each request holds 25
+   lines joined by `<break time="1.2s" />`. `stt/eleven_job.py` records each batch so nothing is
+   generated twice, then downloads and splits it with `stt/eleven_split.py`.
+
+5. Upload and train on Modal (H100):
+
+   ```bash
+   cd stt
+   ../stt/.venv/bin/modal volume put snitch-stt data/say /say
+   ../stt/.venv/bin/modal volume put snitch-stt data/eleven/seg /eleven/seg
+   ../stt/.venv/bin/modal volume put snitch-stt data/eleven/segments.jsonl /eleven/segments.jsonl
+   ../stt/.venv/bin/modal run train_modal.py::prep
+   ../stt/.venv/bin/modal run train_modal.py::train_run --base openai/whisper-base.en --run ft-base-v1
+   ```
+
+   `prep` builds the real-speech training set (LibriSpeech, VoxPopuli) with large-v3
+   pseudo-labels, the real-speech eval sets, and a large-v3 QC score for every TTS clip.
+
+6. Convert. `train` already writes `/runs/<run>/ct2-int8`, equivalent to:
+
+   ```bash
+   ct2-transformers-converter --model best --output_dir ct2-int8 --quantization int8 --copy_files tokenizer.json preprocessor_config.json
+   ```
+
+7. Eval the fine-tuned model:
+
+   ```bash
+   stt/.venv/bin/python stt/eval_wer.py --model stt/models/ft-base-v1 --name ft-base-v1
+   ```
+
+8. Optional, your own voice:
+
+   ```bash
+   stt/.venv/bin/python stt/record.py --speaker you
+   stt/.venv/bin/python stt/record.py --build
+   ```
+
+## Files
+
+| file | what |
+|---|---|
+| `bench_channel.py` | frozen copy of the benchmark's say + phone channel (held-out audio must match it) |
+| `channel.py` | the training channel: a randomized superset (codecs, packet loss, noise types, band edges, clipping, reverb, echo, AGC) |
+| `make_eval_sets.py` | renders the held-out eval audio |
+| `eval_wer.py` | normalized WER, digit-code accuracy, CPU latency |
+| `corpus.py` | training text (spoken form + whisper-style target), held-out filter |
+| `voice_check.py` | screens `say` voices for intelligibility |
+| `render_say.py` | `say` audio for the corpus |
+| `eleven_plan.py`, `eleven_job.py`, `eleven_split.py`, `eleven_voices.json` | ElevenLabs batches, bookkeeping, splitting, voice split (train vs eval) |
+| `eleven_eval_lines.txt` | hand-written held-out lines for the ElevenLabs eval voices |
+| `train_modal.py` | Modal: real-speech prep, TTS QC, training, CTranslate2 conversion |
+| `record.py` | record and build the real-voice eval |
+| `results/*.json` | metrics per eval run (no text) |
+
+## Rules this folder keeps
+
+- No benchmark text in training. Every training line is checked against `data/bench/`,
+  `data/test.jsonl` and `data/calls/` by exact match and shared 6-word runs. The benchmark
+  voices are never used for training audio. Benchmark lines are never sent to ElevenLabs.
+- Audio, transcripts and models stay in gitignored `stt/data/` and `stt/models/`. Committed results
+  hold metrics only.
+- Local CPU work runs with at most 4 threads.
