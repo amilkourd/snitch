@@ -1768,7 +1768,7 @@
         "reason": "claims police"
        }
       ],
-      "latency_ms_mean": 0.03
+      "latency_ms_mean": 0.04
      },
      {
       "id": "scam_bank_safe_account",
@@ -1821,7 +1821,7 @@
         "reason": "demands secrecy + asks for codes + asks for money"
        }
       ],
-      "latency_ms_mean": 0.03
+      "latency_ms_mean": 0.04
      },
      {
       "id": "scam_grandchild_jail",
@@ -2047,16 +2047,12 @@
  },
  "tag": "baseline",
  "bench": {
-  "frozen": false,
-  "matches": false,
-  "turns": "4b8dcbc9c62e",
-  "calls": "8e6819b16e35"
+  "frozen": true,
+  "matches": true,
+  "frozen_on": "2026-11-28",
+  "turns": "9dbbc487c1c4",
+  "calls": "851797579160"
  },
  "risk_api": "tags",
- "skipped": {
-  "base": "no llama-server at http://127.0.0.1:8002",
-  "finetuned": "no llama-server at http://127.0.0.1:8001",
-  "gemini-decision-1": "GEMINI_API_KEY not set",
-  "gemini-neon": "GEMINI_API_KEY not set"
- }
+ "skipped": {}
 }

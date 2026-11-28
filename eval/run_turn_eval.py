@@ -37,6 +37,7 @@ def history_line(tag: str, model: str, where: str, split: str, m: dict, bench: d
         "lookalike_false_alarm": round(m["lookalike_false_alarm"], 4),
         "warn_recall": round(m["warn_recall"], 4), "warn_false_alarm": round(m["warn_false_alarm"], 4),
         "parse_fail_rate": round(m["parse_fail_rate"], 4), "error_rate": round(m["error_rate"], 4),
+        "masked_pairs": m.get("masked_pairs", 0),
         "latency_p50_ms": round(m["latency_ms"]["p50"], 1), "latency_p95_ms": round(m["latency_ms"]["p95"], 1),
         "per_label_f1": {l: round(m["per_label"][l]["f1"], 4) for l in LABELS},
     }
@@ -105,6 +106,7 @@ def main() -> int:
             with (pdir / f"{ad.name}__{split}.jsonl").open("w", encoding="utf-8") as f:
                 for r, p in zip(rows, preds):
                     f.write(json.dumps({"id": r["id"], "kind": r["kind"], "input": r["input"], "gold": r["labels"],
+                                        **({"mask": r["mask"]} if r.get("mask") else {}),
                                         "pred": on_labels(p.scores), "scores": {k: round(v, 4) for k, v in p.scores.items()},
                                         "parse_ok": p.parse_ok, "error": p.error, "latency_ms": round(p.latency_ms, 2),
                                         **({"raw": p.raw} if p.raw and not p.parse_ok else {})}) + "\n")

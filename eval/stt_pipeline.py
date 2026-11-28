@@ -201,8 +201,10 @@ def build_turns(model, voices: list[str], force: bool) -> None:
         tmp = Path(td)
         for i, row in enumerate(rows, 1):
             prev = old.get(row["id"])
+            mask = []
             if prev and prev.get("clean_input") == row["input"]:
                 stt = prev["stt"]
+                mask = prev.get("mask", [])  # review masks survive reruns; new text drops them
             else:
                 stt = run_one(model, row["input"], row["id"], voices, tmp)
                 done += 1
@@ -212,6 +214,7 @@ def build_turns(model, voices: list[str], force: bool) -> None:
                 "id": row["id"], "input": normalize_stt(stt["raw"]), "labels": row["labels"],
                 "kind": row["kind"], "split": "stt", "style": row.get("style", "plain"),
                 "source": row["source"], "clean_input": row["input"], "stt": stt,
+                **({"mask": [l for l in mask if l in row["labels"]]} if mask else {}),
             })
     TURNS_STT.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in out), encoding="utf-8")
     w = [r["stt"]["wer"] for r in out]

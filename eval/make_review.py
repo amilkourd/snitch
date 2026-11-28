@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections import Counter
 
-from eval.common import BENCH, LABELS, load_calls, load_turns
+from eval.common import BENCH, LABELS, frozen_status, load_calls, load_turns
 
 
 def tags(labels: list[str]) -> str:
@@ -28,8 +28,25 @@ def main() -> int:
     noted = [r for r in rows if r.get("note") and "mis-heard" not in r["note"]]
     noted_ids = {r["id"] for r in noted}
 
+    frozen = frozen_status()
     out = [
         "# Benchmark label review",
+        "",
+        ("**Frozen** on " + str(frozen.get("frozen_on")) + f" (turns `{frozen['turns']}`, calls `{frozen['calls']}`). "
+         "Reviewed by the coordinator at the user's request: a second annotator relabelled all 293 caller turns "
+         "blind with the frozen prompt (267/293 exact agreement); every disagreement was adjudicated."
+         if frozen["frozen"] and frozen["matches"] else "**Not frozen yet.**"),
+        "",
+        "Adjudication rules (docs/CONTRACT.md), which interpret the frozen prompt:",
+        "- Claims need the institution named and the caller on its side (\"this is X\", \"X here\", \"we at X\", "
+        "\"our X\", \"my colleague at X\", \"X asked me to\"). Third-person mentions, even passing on X's terms "
+        "(\"the court accepts...\", \"the judge has set bail...\"), and identity implied only by an action are not "
+        "claims. A bare first name is not claims_relative.",
+        "- shock includes presupposed custody or danger (bail, \"get out\" of jail, \"can save him\") and attempted "
+        "fraud on her money (\"stop the fraud\", \"cancel the transfer\", a stopped or suspicious payment). A "
+        "precautionary card block, or one after her own wrong PIN entries, with no incident, is not shock.",
+        "- STT masks: on the stt split a (row, tactic) pair is left out of scoring when whisper destroyed the "
+        "evidence; the gold label stays. The masks are listed in section 6.",
         "",
         f"{len(rows)} caller turns ({kinds['scam']} scam, {kinds['lookalike']} real look-alike, "
         f"{kinds['smalltalk']} small talk) and {len(calls)} call scripts. Labels follow `model/system_prompt.txt` "
@@ -75,12 +92,13 @@ def main() -> int:
         out.append("")
 
     if stt:
-        worst = sorted(stt.values(), key=lambda r: -r["stt"]["wer"])[:10]
-        out += ["## 6. FYI: the hardest STT rows (no action needed)", "",
-                "The `stt` split keeps the clean row's labels. These transcripts lost the most words; no model can "
-                "recover what whisper dropped, which is realistic for a phone line.", "",
-                "| id | clean | stt transcript | WER |", "|---|---|---|---|"]
-        out += [f"| {r['id']} | {esc(r['clean_input'])} | {esc(r['input'])} | {r['stt']['wer']:.2f} |" for r in worst]
+        masked = [r for r in stt.values() if r.get("mask")]
+        out += [f"## 6. STT masks ({sum(len(r['mask']) for r in masked)} pairs in {len(masked)} rows)", "",
+                "The `stt` split keeps the clean row's labels. Where whisper destroyed the evidence for a tactic, that "
+                "(row, tactic) pair is masked: it is not scored.", "",
+                "| id | clean | stt transcript | masked | WER |", "|---|---|---|---|---|"]
+        out += [f"| {r['id']} | {esc(r['clean_input'])} | {esc(r['input'])} | {', '.join(r['mask'])} | {r['stt']['wer']:.2f} |"
+                for r in sorted(masked, key=lambda r: r["id"])]
         out.append("")
 
     (BENCH / "REVIEW.md").write_text("\n".join(out), encoding="utf-8")

@@ -26,7 +26,16 @@ Output: `eval/out/results.md` plus charts (`per_label_f1.png`, `clean_vs_stt.png
 - `data/calls/*.json`: 5 scam and 5 real look-alike calls (P4 format + `sec` and `labels` per turn,
   `stt` transcript per caller turn).
 - `data/test.jsonl`: the original 16 held-out rows (also t001-t016 in the benchmark).
-- `data/bench/REVIEW.md`: every label, for the human check. `FROZEN.json`: hashes after sign-off.
+- `data/bench/REVIEW.md`: every label and the review outcome. `FROZEN.json`: hashes after sign-off.
+
+## Labels and masks
+Labels follow `model/system_prompt.txt` (frozen round 2) plus the adjudication rules in
+`docs/CONTRACT.md`: a claim needs the institution named with the caller on its side (third-person
+mentions such as "the court accepts..." are not claims); `shock` includes presupposed custody and
+attempted fraud on her money, but not a precautionary card block. On the `stt` split, rows may carry
+`"mask": [tactics]`: whisper destroyed the evidence for those tactics, so those (row, tactic) pairs
+are not scored (neither hit nor miss; exact match compares the rest). The masks survive
+`stt_pipeline.py` reruns and are dropped if a row's text changes.
 
 ## Scripts
 | script | what |

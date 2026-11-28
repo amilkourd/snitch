@@ -1,12 +1,12 @@
 # Snitch benchmark results
 
-Run `baseline`, report written 2026-11-28 20:59 UTC by `eval/run_all.sh`. Models: rules (local).
+Run `baseline`, report written 2026-11-28 21:28 UTC by `eval/run_all.sh`. Models: rules (local).
 
 ## Benchmark
 
-- Status: **not frozen yet** (labels awaiting review): numbers are provisional. Hash: turns `4b8dcbc9c62e`, calls `8e6819b16e35`.
+- Status: **frozen** on 2026-11-28. Hash: turns `9dbbc487c1c4`, calls `851797579160`.
 - Turn level: 230 caller turns, 107 scam, 73 real look-alike, 50 small talk; 59 with no tactic.
-- Positives per tactic: claims_relative 37, claims_police 29, claims_bank 21, claims_official 32, shock 49, urgency 22, secrecy 21, money_request 52, credential_request 19, pickup 17.
+- Positives per tactic: claims_relative 37, claims_police 27, claims_bank 21, claims_official 32, shock 51, urgency 22, secrecy 21, money_request 52, credential_request 19, pickup 17.
 - `stt` split: the same 230 rows spoken by macOS `say` (11 voices, 145-235 wpm), degraded to an 8 kHz mu-law phone line with noise (SNR 12-28 dB), transcribed by faster-whisper base.en int8. Word error rate vs the clean text: mean 0.15, median 0.10 (number formatting such as "€500" counts as errors).
 - Call level: 5 scam and 5 real look-alike scripts (P4 format, seconds per turn).
 
@@ -14,10 +14,10 @@ Run `baseline`, report written 2026-11-28 20:59 UTC by `eval/run_all.sh`. Models
 
 | model | split | micro-F1 | macro-F1 | exact match | look-alike false alarm | warn recall | warn false alarm | parse fail | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|---|---|
-| rules (local) | clean | 0.75 | 0.74 | 53% | 30% | 55% | 7% | 0% | 0.03 | 0.05 |
-| rules (local) | stt | 0.67 | 0.65 | 46% | 32% | 40% | 8% | 0% | 0.03 | 0.04 |
+| rules (local) | clean | 0.75 | 0.74 | 53% | 30% | 56% | 7% | 0% | 0.04 | 0.06 |
+| rules (local) | stt | 0.71 | 0.69 | 53% | 32% | 43% | 8% | 0% | 0.04 | 0.07 |
 
-Skipped: base (local) (no llama-server at http://127.0.0.1:8002); fine-tuned (local) (no llama-server at http://127.0.0.1:8001); Gemini Decision 1 (cloud) (GEMINI_API_KEY not set); Gemini 4 Neon (cloud) (GEMINI_API_KEY not set).
+`stt` split: 31 (row, tactic) pairs in 26 rows are masked because whisper destroyed the evidence (docs/CONTRACT.md review rules). They count as neither hit nor miss, exact match compares the unmasked tactics only, and the warn metrics skip those rows.
 
 ![per-label F1](per_label_f1.png)
 
@@ -30,10 +30,10 @@ Skipped: base (local) (no llama-server at http://127.0.0.1:8002); fine-tuned (lo
 | tactic | n | rules (local) |
 |---|---|---|
 | claims_relative | 37 | 1.00 / 0.95 / **0.97** |
-| claims_police | 29 | 0.94 / 0.59 / **0.72** |
+| claims_police | 27 | 0.94 / 0.63 / **0.76** |
 | claims_bank | 21 | 1.00 / 0.95 / **0.98** |
 | claims_official | 32 | 0.69 / 0.75 / **0.72** |
-| shock | 49 | 0.91 / 0.41 / **0.56** |
+| shock | 51 | 0.91 / 0.39 / **0.55** |
 | urgency | 22 | 0.55 / 0.73 / **0.63** |
 | secrecy | 21 | 0.92 / 0.57 / **0.71** |
 | money_request | 52 | 0.82 / 0.87 / **0.84** |
@@ -44,15 +44,15 @@ Skipped: base (local) (no llama-server at http://127.0.0.1:8002); fine-tuned (lo
 
 | tactic | n | rules (local) |
 |---|---|---|
-| claims_relative | 37 | 1.00 / 0.73 / **0.84** |
-| claims_police | 29 | 0.94 / 0.52 / **0.67** |
-| claims_bank | 21 | 1.00 / 0.43 / **0.60** |
-| claims_official | 32 | 0.66 / 0.66 / **0.66** |
-| shock | 49 | 0.90 / 0.39 / **0.54** |
-| urgency | 22 | 0.54 / 0.64 / **0.58** |
-| secrecy | 21 | 0.92 / 0.57 / **0.71** |
-| money_request | 52 | 0.83 / 0.83 / **0.83** |
-| credential_request | 19 | 0.67 / 0.42 / **0.52** |
+| claims_relative | 29 | 1.00 / 0.93 / **0.96** |
+| claims_police | 23 | 0.94 / 0.65 / **0.77** |
+| claims_bank | 18 | 1.00 / 0.50 / **0.67** |
+| claims_official | 30 | 0.66 / 0.70 / **0.68** |
+| shock | 47 | 0.90 / 0.40 / **0.56** |
+| urgency | 20 | 0.54 / 0.70 / **0.61** |
+| secrecy | 18 | 0.92 / 0.67 / **0.77** |
+| money_request | 50 | 0.82 / 0.84 / **0.83** |
+| credential_request | 16 | 0.64 / 0.44 / **0.52** |
 | pickup | 17 | 0.50 / 0.53 / **0.51** |
 
 ## Call level
@@ -99,7 +99,7 @@ Only runs on this exact benchmark version (same hash) are compared.
 
 | tag | model | clean micro-F1 | stt micro-F1 | stt exact match | stt look-alike false alarm |
 |---|---|---|---|---|---|
-| baseline | rules (local) | 0.75 | 0.67 | 46% | 32% |
+| baseline | rules (local) | 0.75 | 0.71 | 53% | 32% |
 
 ## Metric definitions
 - **micro-F1 / macro-F1**: over the 10 tactics, a tactic is on when p >= 0.5 (docs/CONTRACT.md).
@@ -109,5 +109,7 @@ Only runs on this exact benchmark version (same hash) are compared.
   formula, fresh call), the share where the model's output also does.
 - **warn false alarm**: of the real look-alike and small-talk turns that stay green with the gold labels, the share
   the model pushes to orange/red on their own.
+- **STT masks**: on the `stt` split, (row, tactic) pairs whose evidence whisper destroyed are left out of every
+  metric above; the gold label itself stays in the data.
 - **parse fail**: output that isn't the contract JSON object (counted as all zeros). Request errors are separate.
 - **latency**: wall time per turn on this laptop; cloud = full API round trip.

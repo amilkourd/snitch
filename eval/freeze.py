@@ -23,7 +23,7 @@ def main() -> int:
     h = bench_hashes()
     FROZEN.write_text(json.dumps({
         "frozen_on": date.today().isoformat(), "reviewed_by": args.reviewer, **h,
-        "rows": len(load_turns("clean")), "stt_rows": len(load_turns("stt")), "calls": len(load_calls()),
+        "n_rows": len(load_turns("clean")), "n_stt_rows": len(load_turns("stt")), "n_calls": len(load_calls()),
         "rule": "Do not edit data/bench/ or data/calls/ after this. Any change = a new benchmark version.",
     }, indent=1) + "\n")
     hist = OUT / "history.jsonl"

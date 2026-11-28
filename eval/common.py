@@ -255,10 +255,22 @@ class LlamaServerAdapter:
             try:
                 r = httpx.get(self.url + path, timeout=1.5)
                 if r.status_code == 200:
-                    return True, self.url
+                    return True, f"{self.url} ({self._model_file()})"
             except httpx.HTTPError:
                 continue
         return False, f"no llama-server at {self.url}"
+
+    def _model_file(self) -> str:
+        """Which gguf the server has loaded (llama-server /props), so every run says what it scored."""
+        import httpx
+
+        try:
+            path = httpx.get(self.url + "/props", timeout=1.5).json().get("model_path", "")
+        except (httpx.HTTPError, ValueError):
+            return "model file unknown"
+        if self.name == "finetuned" and "base" in Path(path).name.lower():
+            log.warning("%s serves %s, which looks like the BASE model", self.url, path)
+        return Path(path).name or "model file unknown"
 
     def predict(self, text: str) -> Prediction:
         t0 = time.perf_counter()
@@ -545,11 +557,16 @@ LEVEL = {"green": 0, "orange": 1, "red": 2}
 
 
 def turn_metrics(rows: list[dict], preds: list[Prediction]) -> dict[str, Any]:
+    # STT masks (docs/CONTRACT.md review rules): a masked (row, label) pair, where whisper destroyed
+    # the evidence, is neither TP, FP nor FN, and exact match only compares the unmasked labels.
+    masks = [set(r.get("mask", [])) for r in rows]
     per = {}
     tp_all = fp_all = fn_all = 0
     for l in LABELS:
         tp = fp = fn = 0
-        for row, pr in zip(rows, preds):
+        for row, pr, m in zip(rows, preds, masks):
+            if l in m:
+                continue
             g, p = l in row["labels"], pr.scores.get(l, 0.0) >= THRESHOLD
             tp += g and p
             fp += (not g) and p
@@ -560,15 +577,19 @@ def turn_metrics(rows: list[dict], preds: list[Prediction]) -> dict[str, Any]:
     mp, mr, mf = _prf(tp_all, fp_all, fn_all)
 
     def extra_tactic(row: dict, pr: Prediction) -> bool:
-        return bool(set(on_labels(pr.scores)) - set(row["labels"]))
+        return bool(set(on_labels(pr.scores)) - set(row["labels"]) - set(row.get("mask", [])))
+
+    def exact(row: dict, pr: Prediction, m: set[str]) -> bool:
+        return set(on_labels(pr.scores)) - m == set(row["labels"]) - m
 
     look = [(r, p) for r, p in zip(rows, preds) if r["kind"] == "lookalike"]
     small = [(r, p) for r, p in zip(rows, preds) if r["kind"] == "smalltalk"]
     # single-turn warnings: would this turn alone make Snitch speak up (orange/red)?
     gold_lv = [single_turn_level({l: 1.0 if l in r["labels"] else 0.0 for l in LABELS}) for r in rows]
     pred_lv = [single_turn_level(p.scores) for p in preds]
-    need = [i for i, (r, g) in enumerate(zip(rows, gold_lv)) if LEVEL[g] >= 1]
-    calm = [i for i, (r, g) in enumerate(zip(rows, gold_lv)) if r["kind"] != "scam" and LEVEL[g] == 0]
+    # rows with a masked label are left out of the warning metrics (their evidence is partly gone)
+    need = [i for i, (r, g) in enumerate(zip(rows, gold_lv)) if LEVEL[g] >= 1 and not masks[i]]
+    calm = [i for i, (r, g) in enumerate(zip(rows, gold_lv)) if r["kind"] != "scam" and LEVEL[g] == 0 and not masks[i]]
     lat = [p.latency_ms for p in preds if p.error is None]
     n = len(rows)
     return {
@@ -576,7 +597,8 @@ def turn_metrics(rows: list[dict], preds: list[Prediction]) -> dict[str, Any]:
         "per_label": per,
         "micro": {"p": mp, "r": mr, "f1": mf},
         "macro_f1": sum(v["f1"] for v in per.values()) / len(LABELS),
-        "exact_match": sum(set(on_labels(p.scores)) == set(r["labels"]) for r, p in zip(rows, preds)) / n if n else 0.0,
+        "exact_match": sum(exact(r, p, m) for r, p, m in zip(rows, preds, masks)) / n if n else 0.0,
+        "masked_pairs": sum(len(m) for m in masks), "masked_rows": sum(1 for m in masks if m),
         "lookalike_false_alarm": sum(extra_tactic(r, p) for r, p in look) / len(look) if look else 0.0,
         "smalltalk_false_alarm": sum(extra_tactic(r, p) for r, p in small) / len(small) if small else 0.0,
         "warn_recall": sum(LEVEL[pred_lv[i]] >= 1 for i in need) / len(need) if need else 0.0,

@@ -278,6 +278,14 @@ def turn_section(turn: dict) -> list[str]:
             out.append(f"| {pretty(m)} | {s} | {f2(x['micro']['f1'])} | {f2(x['macro_f1'])} | {pct(x['exact_match'])} | "
                        f"{pct(x['lookalike_false_alarm'])} | {pct(x['warn_recall'])} | {pct(x['warn_false_alarm'])} | "
                        f"{pct(x['parse_fail_rate'])} | {ms(x['latency_ms']['p50'])} | {ms(x['latency_ms']['p95'])} |")
+    masked = {s: turn["models"][models[0]][s].get("masked_pairs", 0) for s in ("clean", "stt")
+              if models and s in turn["models"][models[0]]}
+    for s, n_m in masked.items():
+        if n_m:
+            rows_m = turn["models"][models[0]][s].get("masked_rows", 0)
+            out += ["", f"`{s}` split: {n_m} (row, tactic) pairs in {rows_m} rows are masked because whisper destroyed "
+                    "the evidence (docs/CONTRACT.md review rules). They count as neither hit nor miss, exact match "
+                    "compares the unmasked tactics only, and the warn metrics skip those rows."]
     skipped = {k: v for k, v in turn.get("skipped", {}).items() if k not in turn["models"]}
     if skipped:
         out += ["", "Skipped: " + "; ".join(f"{pretty(k)} ({v})" for k, v in skipped.items()) + "."]
@@ -358,6 +366,8 @@ DEFINITIONS = """## Metric definitions
   formula, fresh call), the share where the model's output also does.
 - **warn false alarm**: of the real look-alike and small-talk turns that stay green with the gold labels, the share
   the model pushes to orange/red on their own.
+- **STT masks**: on the `stt` split, (row, tactic) pairs whose evidence whisper destroyed are left out of every
+  metric above; the gold label itself stays in the data.
 - **parse fail**: output that isn't the contract JSON object (counted as all zeros). Request errors are separate.
 - **latency**: wall time per turn on this laptop; cloud = full API round trip.
 """
