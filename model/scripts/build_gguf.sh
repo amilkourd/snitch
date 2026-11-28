@@ -7,6 +7,8 @@
 # Writes model/artifacts/gguf/<name>.gguf (gitignored). Needs model/artifacts/base/<student>
 # (Hugging Face weights) and llama.cpp-src (convert_hf_to_gguf.py, build/bin/llama-quantize).
 set -euo pipefail
+# Heavy on RAM and CPU: run one build at a time, with few threads, so other sessions stay responsive.
+export OMP_NUM_THREADS=${OMP_NUM_THREADS:-4}
 cd "$(dirname "$0")/../.."
 slm=$1 student=$2 name=$3
 A=model/artifacts
@@ -18,6 +20,6 @@ adapter=$(dirname "$(find "$work" -name adapter_config.json | head -1)")
 .venv/bin/python model/scripts/merge.py "$adapter" "$A/base/$student" "$work/merged"
 .venv/bin/python llama.cpp-src/convert_hf_to_gguf.py "$work/merged" --outfile "$work/f16.gguf" --outtype f16 > "$work/convert.log" 2>&1
 case "$student" in *0.6B*) quant=Q8_0 ;; *) quant=Q4_K_M ;; esac
-llama.cpp-src/build/bin/llama-quantize "$work/f16.gguf" "$A/gguf/$name.gguf" "$quant" > "$work/quantize.log" 2>&1
+llama.cpp-src/build/bin/llama-quantize "$work/f16.gguf" "$A/gguf/$name.gguf" "$quant" "$OMP_NUM_THREADS" > "$work/quantize.log" 2>&1
 rm -rf "$work/merged" "$work/f16.gguf"
 ls -la "$A/gguf/$name.gguf"
