@@ -20,7 +20,7 @@ from server.actions import WarningLedger, tts_pcm, warning_text
 from server.config import Settings
 from server.otp import OtpSession, find_relative_in_words, new_code, sms_text, words_of
 from server.risk import RiskState, RiskTracker
-from server.stt import FRAME_BYTES, Endpointer, Segment, Transcriber
+from server.stt import END_SILENCE_MS, FRAME_BYTES, Endpointer, Segment, Transcriber
 from server.store import Store
 from server.tagger import FallbackTagger, tags_from_scores
 from server.vonage_client import (
@@ -413,7 +413,9 @@ class CallManager:
                 "stt_ms": round(stt_ms, 1),
             }
             if segment is not None:
-                event["e2e_ms"] = round((time.monotonic() - segment.ended_at) * 1000.0, 1)
+                # From the end of the caller's speech: the endpoint silence + STT + tagging.
+                since_close = time.monotonic() - segment.ended_at
+                event["e2e_ms"] = round((since_close + END_SILENCE_MS / 1000.0) * 1000.0, 1)
                 event["audio_s"] = round(segment.duration_s, 2)
             await self.emit(call, event)
             self.store.turn(call.call_id, call.turn_idx, tags, scores, state.level, state.score,

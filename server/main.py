@@ -328,8 +328,9 @@ def _setup_logging() -> None:
     level = os.getenv("LOG_LEVEL", "INFO").upper()
     if not logging.getLogger().handlers:
         logging.basicConfig(level=level, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    # httpx logs full request URLs at INFO; keep them out of the demo console.
-    logging.getLogger("httpx").setLevel(logging.WARNING)
+    # httpx logs full request URLs at INFO; keep them and per-segment STT noise out of the console.
+    for name in ("httpx", "httpx2", "faster_whisper"):
+        logging.getLogger(name).setLevel(logging.WARNING)
 
 
 _setup_logging()
