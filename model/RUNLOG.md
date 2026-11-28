@@ -3,7 +3,7 @@
 Entry: C (a task, seed rows only, no real data)   ·   Backend: CLI (distil 0.43.0)
 Task type: question-answering, JSON answer (`output_is_json: true`)   ·   Teacher: zai.glm-5.3-low-thinking   ·   Test-row teacher: moonshotai.kimi-k3.1-pro-low-thinking   ·   Students: Qwen3-0.6B (Qwen3-1.7B dropped by the user after iteration 1)
 Metric: exact match of the 10-key JSON (`binary` on the platform) as primary, plus per-label P/R/F1 and micro-F1 computed by `model/scripts/score.py` from the predictions files · Secondary: `llm-as-a-judge` graded (matching keys / 10) · Judge: zai.glm-5.3-low-thinking, rubric in job_description.json
-Budget: unlimited Distil credits (coordinator brief); the account shows $200.00 and has not moved after the jobs below, so the prices are the dry-run estimates   ·   Spent (dry-run prices): $47.11
+Budget: unlimited Distil credits (coordinator brief); the account shows $200.00 and has not moved after the jobs below, so the prices are the dry-run estimates   ·   Spent (dry-run prices): $57.74
 Review thresholds: every test row read by hand (no team review available; the agent reviews for the coordinator) · smoke rows read by hand (blind review skipped for speed, distil-hackathon)
 Run sizes: smoke 128 rows (test smokes 32 to 64), first train set 1,500 rows, top-up 300 to 700 rows
 Scope: model/use-case.md · Coverage table: § Log, 2026-11-28 test set
@@ -11,9 +11,9 @@ Scope: model/use-case.md · Coverage table: § Log, 2026-11-28 test set
 Phase status: 0 done · 1 done (from the contract) · 2 done · 3 done (test set and prompt frozen) · 4 iteration 1 · 5 -
 Root Dataset: e148ec91-d484-411e-ba72-40483bbf6572 (D5: frozen round-2 prompt, final test set, seeds v2, final train config) · D3 61749cbb holds the same prompt and test (teacher evals TE5, TE6)
 Test set: model/dataset/test/ (216 rows: 115 STT style, 101 clean; every tactic on 25+ rows; 18 rows with no tactic) · flagged rows: `debatable` field in model/dataset/test/test_labels.jsonl (9 rows)
-Target: the teacher's score (distil-hackathon) · Teacher score (frozen prompt, final test, 4 runs TE3-TE6): exact 0.940, 0.940, 0.921, 0.949 (mean 0.938), micro-F1 0.985, 0.984, 0.981, 0.987 (mean 0.984) · Noise: evaluation ±0.015 exact and ±0.003 micro-F1 on the frozen prompt (round 1 swung ±0.03) · Base students (local llama-server, contract request): Qwen3-0.6B Q8_0 exact 0.130, micro-F1 0.225; Qwen3-1.7B Q4_K_M exact 0.204, micro-F1 0.521 (platform base 0.6B: binary 0.130)
+Target: the teacher's score (distil-hackathon) · Teacher score (frozen prompt, final test, 4 runs TE3-TE6): exact 0.940, 0.940, 0.921, 0.949 (mean 0.938), micro-F1 0.985, 0.984, 0.981, 0.987 (mean 0.984) · Noise: evaluation ±0.015 exact and ±0.003 micro-F1 on the frozen prompt (round 1 swung ±0.03); training ±0.01 exact (iteration 3 with seeds 123 and 7: 0.806 vs 0.787) · Base students (local llama-server, contract request): Qwen3-0.6B Q8_0 exact 0.130, micro-F1 0.225; Qwen3-1.7B Q4_K_M exact 0.204, micro-F1 0.521 (platform base 0.6B: binary 0.130)
 Production model: none
-Best model: M3 d9b65f74 (Qwen3-0.6B, exact 0.764) · Best Dataset: D7 53a49382
+Best model: M5 0c6f77cf (Qwen3-0.6B, exact 0.806) · Best Dataset: D8 5f0b092a
 
 ## Rules
 
@@ -68,7 +68,12 @@ Best model: M3 d9b65f74 (Qwen3-0.6B, exact 0.764) · Best Dataset: D7 53a49382
 | M3 | SLM | d9b65f74-e1c3-43d9-8e8d-0a4a0ec42b4b | D7 | Qwen3-0.6B, same config | 0.64 | binary 0.764; local Q8_0 0.755 |
 | M4 | SLM | 0932250b-2c85-4bac-a01d-02c780a93884 | D7 | Qwen3-1.7B | 1.59 | cancelled within 30 min at the user's request (refunded) |
 | GV1 | Dataset (top-up 2 smoke) | 9c91f216-3086-461f-b8d1-4740623dd932 | D7 | 6 values for iteration 2's failure modes, 96 → 154 rows | 1.76 | passed |
-| GV2 | Dataset (top-up 2, full) | ec1dab5c-183f-4b66-8f58-1822e800515e | D7 | top-up 2: 500 rows (`model/scripts/topup2.py`), submitted with the smoke | 9.14 | running |
+| GV2 | Dataset (top-up 2, full) | ec1dab5c-183f-4b66-8f58-1822e800515e | D7 | top-up 2: 500 target → 525 new rows (`model/scripts/topup2.py`) | 9.14 | done |
+| D8 | Dataset (upload) | 5f0b092a-5404-45cf-9d6e-39781966fa3a | none | GV2 through the key-order fix (0 changed); 2,834 train rows | 0 | done |
+| M5 | SLM | 0c6f77cf-b2d5-4f3b-b297-9010586c7cca | D8 | Qwen3-0.6B, seed 123 | 0.78 | binary 0.806; local Q8_0 0.792 |
+| M6 | SLM | edf49041-f45d-478f-b2a3-3ea0259605a5 | D8 | Qwen3-0.6B, seed 7 (training noise) | 0.78 | binary 0.787 |
+| GW1 | Dataset (top-up 3 smoke) | 13293e7c-234c-4c71-a2ce-f1f2ec7d4b50 | D8 | look-alike businesses, reassurance, short police hand-overs, 96 → 163 rows | 1.76 | passed |
+| GW2 | Dataset (top-up 3, full) | f0df3ce0-c3fd-45d1-a94d-0bfd0256a6bf | D8 | top-up 3: 400 rows (`model/scripts/topup3.py`) | 7.31 | running |
 
 
 ## Ledger, test set model/dataset/test (216 rows)
@@ -79,6 +84,8 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
 | 1 | initial train set | 62 seeds + 1,596 generated | D6 (1,658 rows) | M1 Qwen3-0.6B | 0.676 | 0.902 | 0.652 / 0.703 | 0.67 | best | 0.46 | yes |
 | 1 | same data, bigger student | none | D6 | M2 Qwen3-1.7B | 0.718 | 0.921 | 0.687 / 0.752 | 0.75 | +0.042 (within 2 rows of noise; slower) | 1.14 | dropped (user) |
 | 2 | wrong where the teacher is right: officials other than tax/doctor, indirect police, mum/auntie/gran, logins and remote access, hand-over pickups | top-up 1, +651 rows | D7 (2,309 rows) | M3 Qwen3-0.6B | 0.764 | 0.933 | 0.765 / 0.762 | 0.79 | +0.088 | 0.64 + 10.98 | yes |
+| 3 | institutions speaking without naming themselves, "our officer" hand-overs, arrests implied by bail, mentions of the police that are not claims | top-up 2, +525 rows | D8 (2,834 rows) | M5 Qwen3-0.6B | 0.806 | 0.949 | 0.783 / 0.832 | 0.84 | +0.042 | 0.78 + 9.14 + 1.76 | yes |
+| 3 (seed 7) | training noise | none | D8 | M6 Qwen3-0.6B | 0.787 | 0.941 | | 0.82 | −0.019 vs M5 | 0.78 | noise run |
 
 ## Log
 
@@ -181,3 +188,12 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
 - 2026-11-28 · Latency: llama-server's `--spec-type ngram-simple` drafts the JSON keys from the
   prompt. On the iteration-2 model: p50 241 → 110 ms, p95 249 → 123 ms, all 216 outputs identical,
   per-tactic p("1") within 0.002, logprobs still returned. Now in `model/serve.sh` for both ports.
+- 2026-11-29 · Iteration 3 (M5, top-up 2): exact 0.764 → 0.806, micro-F1 0.933 → 0.949;
+  claims_official recall 0.72 → 0.91. Kept (training noise ±0.01). The same data with seed 7
+  (M6) scored 0.787. New failure mode, caused by top-up 2: claims_official added to ordinary
+  businesses with a bill (plumber, electrician, newspaper, garden service: 7 rows), against the
+  prompt's "shops are not officials". Still missed: very short noisy police hand-overs ("leave the
+  cash for our detective", "my offisa collects the gold tonight"); secrecy added to reassurance.
+  Top-up 3 (the one change of iteration 4): 400 rows, look-alike businesses weighted 12,
+  reassurance 8, short police hand-over fragments 8, every earlier value 1.
+- 2026-11-29 · :8001 now serves the iteration-3 model (Q8_0, local exact 0.792, p50 108 ms).
