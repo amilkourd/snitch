@@ -3,17 +3,48 @@
 Entry: C (a task, seed rows only, no real data)   ·   Backend: CLI (distil 0.43.0)
 Task type: question-answering, JSON answer (`output_is_json: true`)   ·   Teacher: zai.glm-5.3-low-thinking   ·   Test-row teacher: moonshotai.kimi-k3.1-pro-low-thinking   ·   Students: Qwen3-0.6B (Qwen3-1.7B dropped by the user after iteration 1)
 Metric: exact match of the 10-key JSON (`binary` on the platform) as primary, plus per-label P/R/F1 and micro-F1 computed by `model/scripts/score.py` from the predictions files · Secondary: `llm-as-a-judge` graded (matching keys / 10) · Judge: zai.glm-5.3-low-thinking, rubric in job_description.json
-Budget: unlimited Distil credits (coordinator brief); the account shows $200.00 and has not moved after the jobs below, so the prices are the dry-run estimates   ·   Spent (dry-run prices): $57.74
+Budget: unlimited Distil credits (coordinator brief); the account shows $200.00 and has not moved after the jobs below, so the prices are the dry-run estimates   ·   Spent (dry-run prices): $58.52
 Review thresholds: every test row read by hand (no team review available; the agent reviews for the coordinator) · smoke rows read by hand (blind review skipped for speed, distil-hackathon)
 Run sizes: smoke 128 rows (test smokes 32 to 64), first train set 1,500 rows, top-up 300 to 700 rows
 Scope: model/use-case.md · Coverage table: § Log, 2026-11-28 test set
 
-Phase status: 0 done · 1 done (from the contract) · 2 done · 3 done (test set and prompt frozen) · 4 iteration 1 · 5 -
+Phase status: 0 done · 1 done (from the contract) · 2 done · 3 done (test set and prompt frozen) · 4 done (stopped after iteration 4) · 5 local serving done (no hosted deployment)
 Root Dataset: e148ec91-d484-411e-ba72-40483bbf6572 (D5: frozen round-2 prompt, final test set, seeds v2, final train config) · D3 61749cbb holds the same prompt and test (teacher evals TE5, TE6)
 Test set: model/dataset/test/ (216 rows: 115 STT style, 101 clean; every tactic on 25+ rows; 18 rows with no tactic) · flagged rows: `debatable` field in model/dataset/test/test_labels.jsonl (9 rows)
 Target: the teacher's score (distil-hackathon) · Teacher score (frozen prompt, final test, 4 runs TE3-TE6): exact 0.940, 0.940, 0.921, 0.949 (mean 0.938), micro-F1 0.985, 0.984, 0.981, 0.987 (mean 0.984) · Noise: evaluation ±0.015 exact and ±0.003 micro-F1 on the frozen prompt (round 1 swung ±0.03); training ±0.01 exact (iteration 3 with seeds 123 and 7: 0.806 vs 0.787) · Base students (local llama-server, contract request): Qwen3-0.6B Q8_0 exact 0.130, micro-F1 0.225; Qwen3-1.7B Q4_K_M exact 0.204, micro-F1 0.521 (platform base 0.6B: binary 0.130)
 Production model: none
-Best model: M5 0c6f77cf (Qwen3-0.6B, exact 0.806) · Best Dataset: D8 5f0b092a
+Best model: M7 ba5ededa (Qwen3-0.6B, exact 0.843, served on :8001) · Best Dataset: D9 d01f7cf7
+
+## Result: teacher vs student vs base
+
+Internal test set (model/dataset/test, 216 rows, frozen prompt). Exact = all 10 values right.
+Unparseable output counts as all zeros; no model produced any.
+
+| Model | Where | Size | Exact | micro-F1 | macro-F1 | Exact STT / clean | Parse fail | Latency p50 / p95 per turn |
+|---|---|---|---|---|---|---|---|---|
+| Teacher zai.glm-5.3-low-thinking | Distil platform | cloud | 0.938 (4 runs 0.921–0.949) | 0.984 | 0.987 | 0.92 / 0.95 | 0–0.5% | - |
+| **Student Qwen3-0.6B, iteration 4 (M7)** | Distil platform (vLLM, bf16) | 0.6B | **0.843** | **0.959** | 0.958 | 0.800 / 0.891 | 0 | - |
+| **Student, same model, Q8_0 GGUF** | laptop, llama-server :8001 | 639 MB | **0.829** | **0.952** | 0.951 | 0.783 / 0.881 | 0 | **108 / 122 ms** |
+| Base Qwen3-0.6B | Distil platform | 0.6B | 0.130 | - | - | - | - | - |
+| Base Qwen3-0.6B, Q8_0 GGUF | laptop, llama-server :8002 | 805 MB | 0.130 | 0.225 | 0.180 | 0.113 / 0.149 | 0 | 97 / 116 ms |
+| Base Qwen3-1.7B, Q4_K_M (reference) | laptop | 1.3 GB | 0.204 | 0.521 | 0.455 | 0.148 / 0.267 | 0 | 309 ms (no spec. decoding) |
+
+Per-label F1 of the student (platform): claims_relative 0.99, claims_police 0.92, claims_bank
+1.00, claims_official 0.93, shock 0.95, urgency 0.93, secrecy 0.91, money_request 0.99,
+credential_request 0.98, pickup 0.97. closed = (0.843 − 0.130) / (0.938 − 0.130) = 0.88.
+Latency measured on an Apple M5 Max with the contract request (system prompt, temperature 0,
+logprobs, top_logprobs 5) and n-gram speculative decoding; the system prompt prefix is cached.
+
+## Run it on the laptop
+
+1. `distil slm download` → `model/scripts/merge.py` (peft merge into model/artifacts/base/Qwen3-0.6B)
+   → `llama.cpp-src/convert_hf_to_gguf.py` (f16) → `llama-quantize Q8_0`. One command:
+   `bash model/scripts/build_gguf.sh <slm-id> Qwen3-0.6B <name>`.
+2. `ln -sf <name>.gguf model/artifacts/gguf/snitch-tagger.gguf`, base: `base.gguf` →
+   `base-Qwen3-0.6B-Q8_0.gguf` (converted from Qwen/Qwen3-0.6B the same way).
+3. `bash model/serve.sh` (stop: `bash model/serve.sh stop`).
+4. Check: `.venv/bin/python model/scripts/local_eval.py --port 8001 --out preds.jsonl` then
+   `.venv/bin/python model/scripts/score.py preds.jsonl`.
 
 ## Rules
 
@@ -73,7 +104,9 @@ Best model: M5 0c6f77cf (Qwen3-0.6B, exact 0.806) · Best Dataset: D8 5f0b092a
 | M5 | SLM | 0c6f77cf-b2d5-4f3b-b297-9010586c7cca | D8 | Qwen3-0.6B, seed 123 | 0.78 | binary 0.806; local Q8_0 0.792 |
 | M6 | SLM | edf49041-f45d-478f-b2a3-3ea0259605a5 | D8 | Qwen3-0.6B, seed 7 (training noise) | 0.78 | binary 0.787 |
 | GW1 | Dataset (top-up 3 smoke) | 13293e7c-234c-4c71-a2ce-f1f2ec7d4b50 | D8 | look-alike businesses, reassurance, short police hand-overs, 96 → 163 rows | 1.76 | passed |
-| GW2 | Dataset (top-up 3, full) | f0df3ce0-c3fd-45d1-a94d-0bfd0256a6bf | D8 | top-up 3: 400 rows (`model/scripts/topup3.py`) | 7.31 | running |
+| GW2 | Dataset (top-up 3, full) | f0df3ce0-c3fd-45d1-a94d-0bfd0256a6bf | D8 | top-up 3: 400 target → 443 new rows (`model/scripts/topup3.py`) | 7.31 | done |
+| D9 | Dataset (upload) | d01f7cf7-b141-4129-95a1-6d71c488e587 | none | GW2 through the key-order fix (1 changed); 3,277 train rows | 0 | done |
+| M7 | SLM | ba5ededa-acd7-4d11-afcd-e997563324d8 | D9 | Qwen3-0.6B, seed 123 | 0.78 | **binary 0.843**; local Q8_0 0.829 |
 
 
 ## Ledger, test set model/dataset/test (216 rows)
@@ -86,6 +119,7 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
 | 2 | wrong where the teacher is right: officials other than tax/doctor, indirect police, mum/auntie/gran, logins and remote access, hand-over pickups | top-up 1, +651 rows | D7 (2,309 rows) | M3 Qwen3-0.6B | 0.764 | 0.933 | 0.765 / 0.762 | 0.79 | +0.088 | 0.64 + 10.98 | yes |
 | 3 | institutions speaking without naming themselves, "our officer" hand-overs, arrests implied by bail, mentions of the police that are not claims | top-up 2, +525 rows | D8 (2,834 rows) | M5 Qwen3-0.6B | 0.806 | 0.949 | 0.783 / 0.832 | 0.84 | +0.042 | 0.78 + 9.14 + 1.76 | yes |
 | 3 (seed 7) | training noise | none | D8 | M6 Qwen3-0.6B | 0.787 | 0.941 | | 0.82 | −0.019 vs M5 | 0.78 | noise run |
+| 4 | claims_official on ordinary businesses (caused by top-up 2), secrecy on reassurance, short police hand-overs | top-up 3, +443 rows | D9 (3,277 rows) | M7 Qwen3-0.6B | 0.843 | 0.959 | 0.800 / 0.891 | 0.88 | +0.037 | 0.78 + 7.31 + 1.76 | yes (best) |
 
 ## Log
 
@@ -197,3 +231,10 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
   Top-up 3 (the one change of iteration 4): 400 rows, look-alike businesses weighted 12,
   reassurance 8, short police hand-over fragments 8, every earlier value 1.
 - 2026-11-29 · :8001 now serves the iteration-3 model (Q8_0, local exact 0.792, p50 108 ms).
+- 2026-11-29 · Iteration 4 (M7, top-up 3): exact 0.806 → 0.843, micro-F1 0.949 → 0.959;
+  claims_official precision 0.85 → 0.95 (the false alarms on businesses are gone), pickup F1
+  0.91 → 0.97. Kept; served on :8001 (Q8_0 0.829 locally, 108 ms p50). **Loop stopped here**: the
+  user asked whether it was good enough; the remaining gap to the teacher is 0.095 exact (0.025
+  micro-F1), and the call-level eval (the benchmark agent's) matters more for the demo than a
+  few more turn-level rows. A next iteration would aim at STT rows (exact 0.800 vs 0.891 clean)
+  and the remaining police and secrecy misses.
