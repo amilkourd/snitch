@@ -1,0 +1,400 @@
+"""Writes eval/out/results.md and the charts from the latest run and eval/out/history.jsonl.
+
+    python -m eval.report               # latest tag in history
+    python -m eval.report --tag v1
+
+Charts (eval/out/*.png): per-label F1 by model, clean vs stt, latency local vs cloud, and the
+evolution across --model-tag runs on the same (frozen) benchmark.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.ticker  # noqa: E402
+from matplotlib.patches import Patch  # noqa: E402
+
+from eval.common import LABELS, OUT, bench_hashes, frozen_status, load_calls, load_turns, read_jsonl  # noqa: E402
+
+# Reference palette (dataviz skill), light mode, categorical slots in fixed order.
+# Color follows the model everywhere; the stt split is the same color with a 45° hatch.
+SURFACE, INK, INK2, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3de"
+SLOTS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
+MODEL_ORDER = ["finetuned", "base", "rules", "gemini-decision-1", "gemini-neon"]
+PRETTY = {"finetuned": "fine-tuned (local)", "base": "base (local)", "rules": "rules (local)",
+          "gemini-decision-1": "Gemini Decision 1 (cloud)", "gemini-neon": "Gemini 4 Neon (cloud)",
+          "gold-labels": "gold labels (formula only)"}
+
+
+def ordered(models) -> list[str]:
+    known = [m for m in MODEL_ORDER if m in models]
+    return known + sorted(m for m in models if m not in MODEL_ORDER and m != "gold-labels")
+
+
+def color(model: str) -> str:
+    if model in MODEL_ORDER:
+        return SLOTS[MODEL_ORDER.index(model)]
+    return SLOTS[5 + (sum(map(ord, model)) % 3)]  # plugins: slots 6-8, stable per name
+
+
+def pretty(m: str) -> str:
+    return PRETTY.get(m, m)
+
+
+def _style(ax) -> None:
+    ax.set_facecolor(SURFACE)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(GRID)
+    ax.tick_params(colors=INK2, labelsize=9, length=0)
+    ax.grid(axis="x", color=GRID, linewidth=0.8)
+    ax.set_axisbelow(True)
+
+
+def _fig(w: float, h: float):
+    fig = plt.figure(figsize=(w, h), dpi=150, facecolor=SURFACE)
+    return fig
+
+
+HEADER_IN, FOOT_IN = 1.25, 0.5  # inches reserved above (title, subtitle, legend, panel title) and below
+
+
+def _title(fig, title: str, sub: str = "") -> None:
+    h = fig.get_figheight()
+    fig.text(0.01, 1 - 0.1 / h, title, ha="left", va="top", fontsize=12, color=INK, weight="bold")
+    if sub:
+        fig.text(0.01, 1 - 0.4 / h, sub, ha="left", va="top", fontsize=9, color=INK2)
+
+
+def _box(fig, left: float, width: float) -> list[float]:
+    h = fig.get_figheight()
+    return [left, FOOT_IN / h, width, 1 - (HEADER_IN + FOOT_IN) / h]
+
+
+def _legend(fig, handles) -> None:
+    h = fig.get_figheight()
+    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.005, 1 - 0.62 / h), ncol=min(len(handles), 5),
+               frameon=False, fontsize=8, labelcolor=INK, handlelength=1.6, columnspacing=1.4)
+
+
+# ---------------------------------------------------------------------------- charts
+
+def chart_per_label(turn: dict, path: Path) -> None:
+    models = ordered(turn["models"])
+    splits = [s for s in ("clean", "stt") if any(s in turn["models"][m] for m in models)]
+    fig = _fig(10, 0.42 * len(LABELS) * max(1, len(models)) ** 0.5 + HEADER_IN + FOOT_IN)
+    _title(fig, "Per-label F1 by model", "Held-out benchmark; left: clean text, right: real STT transcripts")
+    n = len(models)
+    h = 0.8 / max(n, 1)
+    for k, split in enumerate(splits):
+        ax = fig.add_axes(_box(fig, 0.2 + k * 0.4, 0.36))
+        _style(ax)
+        for j, m in enumerate(models):
+            met = turn["models"][m].get(split)
+            if not met:
+                continue
+            ys = [i + (j - (n - 1) / 2) * h for i in range(len(LABELS))]
+            vals = [met["per_label"][l]["f1"] for l in LABELS]
+            ax.barh(ys, vals, height=h, color=color(m), edgecolor=SURFACE, linewidth=1.5,
+                    hatch="////" if split == "stt" else None)
+            for y, v in zip(ys, vals):
+                if v == 0:  # an empty bar would read as missing data
+                    ax.text(0.01, y, "0", va="center", fontsize=7, color=color(m))
+        ax.set_yticks(range(len(LABELS)))
+        ax.set_yticklabels(LABELS if k == 0 else [""] * len(LABELS), color=INK)
+        ax.invert_yaxis()
+        ax.set_xlim(0, 1)
+        ax.set_title(split, loc="left", fontsize=10, color=INK)
+    _legend(fig, [Patch(facecolor=color(m), label=pretty(m)) for m in models])
+    fig.savefig(path, facecolor=SURFACE)
+    plt.close(fig)
+
+
+def chart_clean_vs_stt(turn: dict, path: Path) -> None:
+    models = ordered(turn["models"])
+    metrics = [("micro_f1", "micro-F1"), ("exact_match", "exact match"),
+               ("lookalike_false_alarm", "look-alike false alarms (lower is better)")]
+    fig = _fig(10, 0.9 * len(models) + HEADER_IN + FOOT_IN)
+    _title(fig, "Clean text vs real STT transcripts",
+           "Solid = clean text, hatched = the same rows spoken, sent over a phone line and transcribed by whisper base.en")
+    for k, (key, label) in enumerate(metrics):
+        ax = fig.add_axes(_box(fig, 0.2 + k * 0.27, 0.24))
+        _style(ax)
+        for j, m in enumerate(models):
+            for s_i, split in enumerate(("clean", "stt")):
+                met = turn["models"][m].get(split)
+                if not met:
+                    continue
+                v = met["micro"]["f1"] if key == "micro_f1" else met[key]
+                y = j + (s_i - 0.5) * 0.38
+                ax.barh(y, v, height=0.36, color=color(m), edgecolor=SURFACE, linewidth=1.5,
+                        hatch="////" if split == "stt" else None)
+                ax.text(v + 0.015, y, f"{v:.2f}", va="center", fontsize=7.5, color=INK2)
+        ax.set_yticks(range(len(models)))
+        ax.set_yticklabels([pretty(m) for m in models] if k == 0 else [""] * len(models), color=INK)
+        ax.invert_yaxis()
+        ax.set_xlim(0, 1.12)
+        ax.set_title(label, loc="left", fontsize=9, color=INK)
+    _legend(fig, [Patch(facecolor="#bdbcb6", label="clean text"),
+                  Patch(facecolor="#bdbcb6", hatch="////", label="real STT transcript")])
+    fig.savefig(path, facecolor=SURFACE)
+    plt.close(fig)
+
+
+def chart_latency(turn: dict, path: Path) -> None:
+    models = ordered(turn["models"])
+    rows = []
+    for m in models:
+        lat = [turn["models"][m][s]["latency_ms"] for s in ("clean", "stt") if s in turn["models"][m]]
+        if not lat:
+            continue
+        p50 = statistics.mean(x["p50"] for x in lat)
+        p95 = statistics.mean(x["p95"] for x in lat)
+        rows.append((m, turn["models"][m][next(iter(turn["models"][m]))].get("where", "local"), p50, p95))
+    fig = _fig(10, 0.6 * len(rows) + HEADER_IN + FOOT_IN + 0.2)
+    _title(fig, "Latency per caller turn: local vs cloud",
+           "Bar = p50, tick = p95, log scale. Local models answer on the laptop; cloud = Gemini API round trip.")
+    ax = fig.add_axes(_box(fig, 0.24, 0.72))
+    _style(ax)
+    for j, (m, where, p50, p95) in enumerate(rows):
+        ax.barh(j, max(p50, 0.01), height=0.5, color=color(m), edgecolor=SURFACE, linewidth=1.5)
+        ax.plot([max(p95, 0.01)] * 2, [j - 0.3, j + 0.3], color=INK, linewidth=2)
+        ax.text(max(p95, 0.01) * 1.25, j, f"p50 {ms(p50)} ms · p95 {ms(p95)} ms · {where}",
+                va="center", fontsize=8, color=INK2)
+    ax.set_xscale("log")
+    ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
+    hi = max([r[3] for r in rows] + [1.0])
+    ax.set_xlim(min([max(r[2], 0.01) for r in rows] + [1.0]) / 3, hi * 40)
+    ax.set_yticks(range(len(rows)))
+    ax.set_yticklabels([pretty(r[0]) for r in rows], color=INK)
+    ax.invert_yaxis()
+    ax.set_xlabel("milliseconds", color=INK2, fontsize=9)
+    fig.savefig(path, facecolor=SURFACE)
+    plt.close(fig)
+
+
+def latest_history(level: str, bench: str) -> tuple[list[str], dict]:
+    """Latest line per (tag, model, split) on this benchmark version; tags in first-seen order."""
+    path = OUT / "history.jsonl"
+    if not path.exists():
+        return [], {}
+    tags, latest = [], {}
+    for h in read_jsonl(path):
+        if h.get("level") != level or h.get("bench") != bench:
+            continue
+        if h["tag"] not in tags:
+            tags.append(h["tag"])
+        latest[(h["tag"], h["model"], h["split"])] = h
+    return tags, latest
+
+
+def chart_evolution(tags: list[str], latest: dict, path: Path) -> None:
+    models = ordered({m for (_, m, _) in latest})
+    fig = _fig(10, 3.2 + HEADER_IN + FOOT_IN)
+    _title(fig, "Evolution across model versions (same frozen benchmark)",
+           "micro-F1 per --model-tag run; baselines are re-run each time and should stay flat")
+    for k, split in enumerate(("clean", "stt")):
+        ax = fig.add_axes(_box(fig, 0.07 + k * 0.47, 0.42))
+        _style(ax)
+        ax.grid(axis="y", color=GRID, linewidth=0.8)
+        for m in models:
+            pts = [(i, latest[(t, m, split)]["micro_f1"]) for i, t in enumerate(tags) if (t, m, split) in latest]
+            if not pts:
+                continue
+            xs, ys = zip(*pts)
+            ax.plot(xs, ys, color=color(m), linewidth=2, marker="o", markersize=6,
+                    markeredgecolor=SURFACE, markeredgewidth=1.5, label=pretty(m))
+            ax.text(xs[-1] + 0.08, ys[-1], f"{ys[-1]:.2f}", va="center", fontsize=8, color=INK2)
+        ax.set_xticks(range(len(tags)))
+        ax.set_xticklabels(tags, color=INK)
+        ax.set_xlim(-0.4, max(len(tags) - 1, 0) + 0.6)
+        ax.set_ylim(0, 1)
+        ax.set_title(split, loc="left", fontsize=10, color=INK)
+    _legend(fig, [plt.Line2D([], [], color=color(m), linewidth=2, marker="o", label=pretty(m)) for m in models])
+    fig.savefig(path, facecolor=SURFACE)
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------------------- markdown
+
+def ms(x: float) -> str:
+    return f"{x:.2f}" if x < 1 else f"{x:.1f}" if x < 100 else f"{x:.0f}"
+
+
+def pct(x: float) -> str:
+    return f"{100 * x:.0f}%"
+
+
+def f2(x: float) -> str:
+    return f"{x:.2f}"
+
+
+def bench_section(bench: dict) -> list[str]:
+    clean, stt = load_turns("clean"), load_turns("stt")
+    kinds = Counter(r["kind"] for r in clean)
+    labels = Counter(l for r in clean for l in r["labels"])
+    calls = load_calls()
+    lines = ["## Benchmark", ""]
+    state = ("**frozen** on " + str(bench.get("frozen_on")) if bench["frozen"] and bench["matches"]
+             else "**not frozen yet** (labels awaiting review): numbers are provisional"
+             if not bench["frozen"] else "**modified after freezing**: not comparable with frozen runs")
+    lines += [f"- Status: {state}. Hash: turns `{bench['turns']}`, calls `{bench['calls']}`.",
+              f"- Turn level: {len(clean)} caller turns, {kinds['scam']} scam, {kinds['lookalike']} real look-alike, "
+              f"{kinds['smalltalk']} small talk; {sum(1 for r in clean if not r['labels'])} with no tactic.",
+              "- Positives per tactic: " + ", ".join(f"{l} {labels[l]}" for l in LABELS) + "."]
+    if stt:
+        w = [r["stt"]["wer"] for r in stt]
+        voices = len({r["stt"]["voice"] for r in stt})
+        lines.append(f"- `stt` split: the same {len(stt)} rows spoken by macOS `say` ({voices} voices, 145-235 wpm), "
+                     f"degraded to an 8 kHz mu-law phone line with noise (SNR 12-28 dB), transcribed by faster-whisper "
+                     f"base.en int8. Word error rate vs the clean text: mean {statistics.mean(w):.2f}, "
+                     f"median {statistics.median(w):.2f} (number formatting such as \"€500\" counts as errors).")
+    lines.append(f"- Call level: {sum(c['is_scam'] for c in calls)} scam and {sum(not c['is_scam'] for c in calls)} "
+                 "real look-alike scripts (P4 format, seconds per turn).")
+    return lines + [""]
+
+
+def turn_section(turn: dict) -> list[str]:
+    models = ordered(turn["models"])
+    out = ["## Turn level", "",
+           "| model | split | micro-F1 | macro-F1 | exact match | look-alike false alarm | warn recall | "
+           "warn false alarm | parse fail | p50 ms | p95 ms |",
+           "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for m in models:
+        for s in ("clean", "stt"):
+            x = turn["models"][m].get(s)
+            if not x:
+                continue
+            out.append(f"| {pretty(m)} | {s} | {f2(x['micro']['f1'])} | {f2(x['macro_f1'])} | {pct(x['exact_match'])} | "
+                       f"{pct(x['lookalike_false_alarm'])} | {pct(x['warn_recall'])} | {pct(x['warn_false_alarm'])} | "
+                       f"{pct(x['parse_fail_rate'])} | {ms(x['latency_ms']['p50'])} | {ms(x['latency_ms']['p95'])} |")
+    skipped = {k: v for k, v in turn.get("skipped", {}).items() if k not in turn["models"]}
+    if skipped:
+        out += ["", "Skipped: " + "; ".join(f"{pretty(k)} ({v})" for k, v in skipped.items()) + "."]
+    out += ["", "![per-label F1](per_label_f1.png)", "", "![clean vs stt](clean_vs_stt.png)", "",
+            "![latency](latency.png)", ""]
+    for s in ("clean", "stt"):
+        have = [m for m in models if s in turn["models"][m]]
+        if not have:
+            continue
+        out += [f"### Per tactic, {s} split (precision / recall / F1)", "",
+                "| tactic | n | " + " | ".join(pretty(m) for m in have) + " |",
+                "|---|---|" + "---|" * len(have)]
+        for l in LABELS:
+            cells = []
+            for m in have:
+                p = turn["models"][m][s]["per_label"][l]
+                cells.append(f"{p['p']:.2f} / {p['r']:.2f} / **{p['f1']:.2f}**")
+            out.append(f"| {l} | {turn['models'][have[0]][s]['per_label'][l]['support']} | " + " | ".join(cells) + " |")
+        out.append("")
+    return out
+
+
+def call_section(call: dict) -> list[str]:
+    if not call:
+        return []
+    models = (["gold-labels"] if "gold-labels" in call["models"] else []) + ordered(call["models"])
+    out = ["## Call level", "",
+           f"Scripts through the tagger + `server.risk.RiskTracker` ({call.get('risk_api')} API). "
+           "Lead = seconds between the moment the level was known (end of the caller turn + tagger latency) "
+           "and the end of the first money/code/pickup ask, when Oma has to answer. 0 = on the ask itself. "
+           "`gold labels` feeds the scripts' own labels: it tests the formula, not a model. No OTP simulation.", "",
+           "| model | split | scams red | red by the ask | warned | false reds | false warnings | median red lead s | min red lead s | median warning lead s |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
+    for m in models:
+        for s in ("clean", "stt"):
+            x = call["models"][m].get(s)
+            if not x:
+                continue
+            out.append(f"| {pretty(m)} | {s} | {x['scams_red']}/{x['n_scam']} | {x['scams_red_by_ask']}/{x['n_scam']} | "
+                       f"{x['scams_warned']}/{x['n_scam']} | {x['false_reds']}/{x['n_real']} | {x['false_warnings']}/{x['n_real']} | "
+                       f"{x['red_lead_s_median']} | {x['red_lead_s_min']} | {x['warn_lead_s_median']} |")
+    focus = next((m for m in ("finetuned", "rules") if m in call["models"]), None)
+    if focus:
+        out += ["", f"Per call, {pretty(focus)}:", "",
+                "| call | scam | split | final | ask turn | first warning turn | red turn | red lead s |",
+                "|---|---|---|---|---|---|---|---|"]
+        for s in ("clean", "stt"):
+            for c in call["models"][focus].get(s, {}).get("calls", []):
+                out.append(f"| {c['id']} | {'yes' if c['is_scam'] else 'no'} | {s} | {c['final_level']} | "
+                           f"{c['ask_turn'] if c['ask_turn'] is not None else '-'} | "
+                           f"{c['warn_turn'] if c['warn_turn'] is not None else '-'} | "
+                           f"{c['red_turn'] if c['red_turn'] is not None else '-'} | "
+                           f"{c['red_lead_s'] if c['red_lead_s'] is not None else '-'} |")
+    return out + [""]
+
+
+def evolution_section(tags: list[str], latest: dict) -> list[str]:
+    if not tags:
+        return []
+    out = ["## Evolution across model versions", "",
+           "Only runs on this exact benchmark version (same hash) are compared.", "",
+           "![evolution](evolution.png)", "",
+           "| tag | model | clean micro-F1 | stt micro-F1 | stt exact match | stt look-alike false alarm |",
+           "|---|---|---|---|---|---|"]
+    for t in tags:
+        for m in ordered({mm for (tt, mm, _) in latest if tt == t}):
+            c, s = latest.get((t, m, "clean")), latest.get((t, m, "stt"))
+            out.append(f"| {t} | {pretty(m)} | {f2(c['micro_f1']) if c else '-'} | {f2(s['micro_f1']) if s else '-'} | "
+                       f"{pct(s['exact_match']) if s else '-'} | {pct(s['lookalike_false_alarm']) if s else '-'} |")
+    return out + [""]
+
+
+DEFINITIONS = """## Metric definitions
+- **micro-F1 / macro-F1**: over the 10 tactics, a tactic is on when p >= 0.5 (docs/CONTRACT.md).
+- **exact match**: the predicted tactic set equals the gold set (both empty counts).
+- **look-alike false alarm**: share of real look-alike turns where the model adds a tactic the gold labels don't have.
+- **warn recall**: of the turns that on their own reach orange/red with the gold labels (current `server.risk`
+  formula, fresh call), the share where the model's output also does.
+- **warn false alarm**: of the real look-alike and small-talk turns that stay green with the gold labels, the share
+  the model pushes to orange/red on their own.
+- **parse fail**: output that isn't the contract JSON object (counted as all zeros). Request errors are separate.
+- **latency**: wall time per turn on this laptop; cloud = full API round trip.
+"""
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--tag", default="", help="run to report (default: latest in history)")
+    args = ap.parse_args()
+    bench = frozen_status()
+    hashes = bench_hashes()
+    tag = args.tag
+    if not tag:
+        runs = sorted((OUT / "runs").glob("*/turn_metrics.json"), key=lambda p: p.stat().st_mtime)
+        if not runs:
+            raise SystemExit("no runs yet: python -m eval.run_turn_eval --model-tag v1")
+        tag = runs[-1].parent.name
+    run_dir = OUT / "runs" / tag
+    turn = json.loads((run_dir / "turn_metrics.json").read_text())
+    call = json.loads((run_dir / "call_metrics.json").read_text()) if (run_dir / "call_metrics.json").exists() else {}
+
+    chart_per_label(turn, OUT / "per_label_f1.png")
+    chart_clean_vs_stt(turn, OUT / "clean_vs_stt.png")
+    chart_latency(turn, OUT / "latency.png")
+    tags, latest = latest_history("turn", hashes["turns"])
+    if tags:
+        chart_evolution(tags, latest, OUT / "evolution.png")
+
+    lines = ["# Snitch benchmark results", "",
+             f"Run `{tag}`, report written {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} by "
+             "`eval/run_all.sh`. Models: " + ", ".join(pretty(m) for m in ordered(turn["models"])) + ".", ""]
+    lines += bench_section(bench) + turn_section(turn) + call_section(call) + evolution_section(tags, latest)
+    lines.append(DEFINITIONS)
+    (OUT / "results.md").write_text("\n".join(lines), encoding="utf-8")
+    print(f"wrote {OUT / 'results.md'}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
