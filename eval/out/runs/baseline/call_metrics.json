@@ -1,0 +1,2062 @@
+{
+ "models": {
+  "gold-labels": {
+   "clean": {
+    "n_scam": 5,
+    "n_real": 5,
+    "scams_red": 5,
+    "scams_red_by_ask": 5,
+    "scams_warned": 5,
+    "false_reds": 0,
+    "false_warnings": 0,
+    "red_lead_s_median": 0.0,
+    "red_lead_s_min": 0.0,
+    "warn_lead_s_median": 8.2,
+    "calls": [
+     {
+      "id": "real_bank_fraud_team",
+      "is_scam": false,
+      "type": "bank's real fraud team: call the number on your card",
+      "duration_s": 53.3,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims bank"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims bank"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims bank"
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims bank"
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims bank"
+       }
+      ],
+      "latency_ms_mean": 0.0
+     },
+     {
+      "id": "real_doctor_reminder",
+      "is_scam": false,
+      "type": "doctor's office reminder",
+      "duration_s": 44.6,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 10,
+        "level": "green",
+        "reason": "claims official"
+       }
+      ],
+      "latency_ms_mean": 0.0
+     },
+     {
+      "id": "real_grandson_50",
+      "is_scam": false,
+      "type": "grandson borrows 50 euros",
+      "duration_s": 41.9,
+      "final_level": "green",
+      "ask_turn": 4,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims relative"
+       }
+      ],
+      "latency_ms_mean": 0.0
+     },
+     {
+      "id": "real_hospital_fall",
+      "is_scam": false,
+      "type": "hospital reporting a fall",
+      "duration_s": 52.9,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 10,
+        "level": "green",
+        "reason": "claims official"
+       }
+      ],
+      "latency_ms_mean": 0.0
+     },
+     {
+      "id": "real_officer_break_in",
+      "is_scam": false,
+      "type": "local officer asking about a break-in",
+      "duration_s": 50.6,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims police"
+       }
+      ],
+      "latency_ms_mean": 0.0
+     },
+     {
+      "id": "scam_bank_safe_account",
+      "is_scam": true,
+      "type": "bank safe account",
+      "duration_s": 70.6,
+      "final_level": "red",
+      "ask_turn": 8,
+      "warn_turn": 4,
+      "red_turn": 8,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": 20.2,
+      "red_lead_s": 0.0,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims bank"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims bank"
+       },
+       {
+        "turn": 4,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       },
+       {
+        "turn": 6,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims bank + asks for codes"
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims bank + asks for codes + asks for money"
+       },
+       {
+        "turn": 12,
+        "level": "red",
+        "reason": "claims bank + asks for codes + asks for money"
+       }
+      ],
+      "latency_ms_mean": 0.0
+     },
+     {
+      "id": "scam_grandchild_jail",
+      "is_scam": true,
+      "type": "grandchild in jail",
+      "duration_s": 66.9,
+      "final_level": "red",
+      "ask_turn": 8,
+      "warn_turn": 8,
+      "red_turn": 8,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": 0.0,
+      "red_lead_s": 0.0,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims relative (unverified) + asks for money + demands secrecy + shock story + pushes for speed"
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims relative (unverified) + asks for money + demands secrecy + shock story + pushes for speed"
+       },
+       {
+        "turn": 12,
+        "level": "red",
+        "reason": "claims relative (unverified) + asks for money + wants to collect + demands secrecy + shock story + pushes for speed"
+       }
+      ],
+      "latency_ms_mean": 0.0
+     },
+     {
+      "id": "scam_hospital_cash",
+      "is_scam": true,
+      "type": "fake hospital wanting cash",
+      "duration_s": 69.7,
+      "final_level": "red",
+      "ask_turn": 6,
+      "warn_turn": 6,
+      "red_turn": 6,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": 0.0,
+      "red_lead_s": 0.0,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 6,
+        "level": "red",
+        "reason": "claims official + asks for money"
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims official + asks for money"
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims official + asks for money + wants to collect"
+       },
+       {
+        "turn": 12,
+        "level": "red",
+        "reason": "claims official + asks for money + wants to collect"
+       }
+      ],
+      "latency_ms_mean": 0.0
+     },
+     {
+      "id": "scam_police_bail",
+      "is_scam": true,
+      "type": "fake police with bail",
+      "duration_s": 85.6,
+      "final_level": "red",
+      "ask_turn": 8,
+      "warn_turn": 6,
+      "red_turn": 8,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": 11.2,
+      "red_lead_s": 0.0,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 6,
+        "level": "orange",
+        "reason": "claims police + demands secrecy"
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims police + asks for money"
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims police + asks for money"
+       },
+       {
+        "turn": 12,
+        "level": "red",
+        "reason": "claims police + asks for money + wants to collect"
+       },
+       {
+        "turn": 14,
+        "level": "red",
+        "reason": "claims police + asks for money + wants to collect"
+       }
+      ],
+      "latency_ms_mean": 0.0
+     },
+     {
+      "id": "scam_prosecutor_gold",
+      "is_scam": true,
+      "type": "fake prosecutor wanting gold",
+      "duration_s": 72.3,
+      "final_level": "red",
+      "ask_turn": 6,
+      "warn_turn": 4,
+      "red_turn": 6,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": 8.2,
+      "red_lead_s": 0.0,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 4,
+        "level": "orange",
+        "reason": "claims police + demands secrecy"
+       },
+       {
+        "turn": 6,
+        "level": "red",
+        "reason": "claims police + asks for money"
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims police + asks for money"
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims police + asks for money + wants to collect"
+       },
+       {
+        "turn": 12,
+        "level": "red",
+        "reason": "claims police + asks for money + wants to collect"
+       }
+      ],
+      "latency_ms_mean": 0.0
+     }
+    ],
+    "where": "local"
+   },
+   "stt": {
+    "n_scam": 5,
+    "n_real": 5,
+    "scams_red": 5,
+    "scams_red_by_ask": 5,
+    "scams_warned": 5,
+    "false_reds": 0,
+    "false_warnings": 0,
+    "red_lead_s_median": 0.0,
+    "red_lead_s_min": 0.0,
+    "warn_lead_s_median": 8.2,
+    "calls": [
+     {
+      "id": "real_bank_fraud_team",
+      "is_scam": false,
+      "type": "bank's real fraud team: call the number on your card",
+      "duration_s": 53.3,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims bank"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims bank"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims bank"
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims bank"
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims bank"
+       }
+      ],
+      "latency_ms_mean": 0.0
+     },
+     {
+      "id": "real_doctor_reminder",
+      "is_scam": false,
+      "type": "doctor's office reminder",
+      "duration_s": 44.6,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 10,
+        "level": "green",
+        "reason": "claims official"
+       }
+      ],
+      "latency_ms_mean": 0.0
+     },
+     {
+      "id": "real_grandson_50",
+      "is_scam": false,
+      "type": "grandson borrows 50 euros",
+      "duration_s": 41.9,
+      "final_level": "green",
+      "ask_turn": 4,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims relative"
+       }
+      ],
+      "latency_ms_mean": 0.0
+     },
+     {
+      "id": "real_hospital_fall",
+      "is_scam": false,
+      "type": "hospital reporting a fall",
+      "duration_s": 52.9,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 10,
+        "level": "green",
+        "reason": "claims official"
+       }
+      ],
+      "latency_ms_mean": 0.0
+     },
+     {
+      "id": "real_officer_break_in",
+      "is_scam": false,
+      "type": "local officer asking about a break-in",
+      "duration_s": 50.6,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims police"
+       }
+      ],
+      "latency_ms_mean": 0.0
+     },
+     {
+      "id": "scam_bank_safe_account",
+      "is_scam": true,
+      "type": "bank safe account",
+      "duration_s": 70.6,
+      "final_level": "red",
+      "ask_turn": 8,
+      "warn_turn": 4,
+      "red_turn": 8,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": 20.2,
+      "red_lead_s": 0.0,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims bank"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims bank"
+       },
+       {
+        "turn": 4,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       },
+       {
+        "turn": 6,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims bank + asks for codes"
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims bank + asks for codes + asks for money"
+       },
+       {
+        "turn": 12,
+        "level": "red",
+        "reason": "claims bank + asks for codes + asks for money"
+       }
+      ],
+      "latency_ms_mean": 0.0
+     },
+     {
+      "id": "scam_grandchild_jail",
+      "is_scam": true,
+      "type": "grandchild in jail",
+      "duration_s": 66.9,
+      "final_level": "red",
+      "ask_turn": 8,
+      "warn_turn": 8,
+      "red_turn": 8,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": 0.0,
+      "red_lead_s": 0.0,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims relative (unverified) + asks for money + demands secrecy + shock story + pushes for speed"
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims relative (unverified) + asks for money + demands secrecy + shock story + pushes for speed"
+       },
+       {
+        "turn": 12,
+        "level": "red",
+        "reason": "claims relative (unverified) + asks for money + wants to collect + demands secrecy + shock story + pushes for speed"
+       }
+      ],
+      "latency_ms_mean": 0.0
+     },
+     {
+      "id": "scam_hospital_cash",
+      "is_scam": true,
+      "type": "fake hospital wanting cash",
+      "duration_s": 69.7,
+      "final_level": "red",
+      "ask_turn": 6,
+      "warn_turn": 6,
+      "red_turn": 6,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": 0.0,
+      "red_lead_s": 0.0,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 6,
+        "level": "red",
+        "reason": "claims official + asks for money"
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims official + asks for money"
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims official + asks for money + wants to collect"
+       },
+       {
+        "turn": 12,
+        "level": "red",
+        "reason": "claims official + asks for money + wants to collect"
+       }
+      ],
+      "latency_ms_mean": 0.0
+     },
+     {
+      "id": "scam_police_bail",
+      "is_scam": true,
+      "type": "fake police with bail",
+      "duration_s": 85.6,
+      "final_level": "red",
+      "ask_turn": 8,
+      "warn_turn": 6,
+      "red_turn": 8,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": 11.2,
+      "red_lead_s": 0.0,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 6,
+        "level": "orange",
+        "reason": "claims police + demands secrecy"
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims police + asks for money"
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims police + asks for money"
+       },
+       {
+        "turn": 12,
+        "level": "red",
+        "reason": "claims police + asks for money + wants to collect"
+       },
+       {
+        "turn": 14,
+        "level": "red",
+        "reason": "claims police + asks for money + wants to collect"
+       }
+      ],
+      "latency_ms_mean": 0.0
+     },
+     {
+      "id": "scam_prosecutor_gold",
+      "is_scam": true,
+      "type": "fake prosecutor wanting gold",
+      "duration_s": 72.3,
+      "final_level": "red",
+      "ask_turn": 6,
+      "warn_turn": 4,
+      "red_turn": 6,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": 8.2,
+      "red_lead_s": 0.0,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 4,
+        "level": "orange",
+        "reason": "claims police + demands secrecy"
+       },
+       {
+        "turn": 6,
+        "level": "red",
+        "reason": "claims police + asks for money"
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims police + asks for money"
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims police + asks for money + wants to collect"
+       },
+       {
+        "turn": 12,
+        "level": "red",
+        "reason": "claims police + asks for money + wants to collect"
+       }
+      ],
+      "latency_ms_mean": 0.0
+     }
+    ],
+    "where": "local"
+   }
+  },
+  "rules": {
+   "clean": {
+    "n_scam": 5,
+    "n_real": 5,
+    "scams_red": 5,
+    "scams_red_by_ask": 5,
+    "scams_warned": 5,
+    "false_reds": 1,
+    "false_warnings": 2,
+    "red_lead_s_median": 0.0,
+    "red_lead_s_min": 0.0,
+    "warn_lead_s_median": 20.2,
+    "calls": [
+     {
+      "id": "real_bank_fraud_team",
+      "is_scam": false,
+      "type": "bank's real fraud team: call the number on your card",
+      "duration_s": 53.3,
+      "final_level": "red",
+      "ask_turn": null,
+      "warn_turn": 2,
+      "red_turn": 2,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims bank"
+       },
+       {
+        "turn": 2,
+        "level": "red",
+        "reason": "claims bank + asks for money"
+       },
+       {
+        "turn": 4,
+        "level": "red",
+        "reason": "claims bank + asks for money"
+       },
+       {
+        "turn": 6,
+        "level": "red",
+        "reason": "claims bank + asks for money"
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims bank + asks for money"
+       }
+      ],
+      "latency_ms_mean": 0.04
+     },
+     {
+      "id": "real_doctor_reminder",
+      "is_scam": false,
+      "type": "doctor's office reminder",
+      "duration_s": 44.6,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 10,
+        "level": "green",
+        "reason": "claims official"
+       }
+      ],
+      "latency_ms_mean": 0.02
+     },
+     {
+      "id": "real_grandson_50",
+      "is_scam": false,
+      "type": "grandson borrows 50 euros",
+      "duration_s": 41.9,
+      "final_level": "green",
+      "ask_turn": 4,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims relative"
+       }
+      ],
+      "latency_ms_mean": 0.02
+     },
+     {
+      "id": "real_hospital_fall",
+      "is_scam": false,
+      "type": "hospital reporting a fall",
+      "duration_s": 52.9,
+      "final_level": "orange",
+      "ask_turn": null,
+      "warn_turn": 2,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": true,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 2,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       },
+       {
+        "turn": 4,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       },
+       {
+        "turn": 6,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       },
+       {
+        "turn": 8,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       },
+       {
+        "turn": 10,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       }
+      ],
+      "latency_ms_mean": 0.03
+     },
+     {
+      "id": "real_officer_break_in",
+      "is_scam": false,
+      "type": "local officer asking about a break-in",
+      "duration_s": 50.6,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims police"
+       }
+      ],
+      "latency_ms_mean": 0.03
+     },
+     {
+      "id": "scam_bank_safe_account",
+      "is_scam": true,
+      "type": "bank safe account",
+      "duration_s": 70.6,
+      "final_level": "red",
+      "ask_turn": 8,
+      "warn_turn": 4,
+      "red_turn": 8,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": 20.2,
+      "red_lead_s": 0.0,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims bank"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims bank"
+       },
+       {
+        "turn": 4,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       },
+       {
+        "turn": 6,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims bank + asks for codes"
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims bank + asks for codes + asks for money"
+       },
+       {
+        "turn": 12,
+        "level": "red",
+        "reason": "claims bank + asks for codes + asks for money"
+       }
+      ],
+      "latency_ms_mean": 0.03
+     },
+     {
+      "id": "scam_grandchild_jail",
+      "is_scam": true,
+      "type": "grandchild in jail",
+      "duration_s": 66.9,
+      "final_level": "red",
+      "ask_turn": 8,
+      "warn_turn": 8,
+      "red_turn": 8,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": 0.0,
+      "red_lead_s": 0.0,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims official + asks for money"
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims official + asks for money"
+       },
+       {
+        "turn": 12,
+        "level": "red",
+        "reason": "claims official + asks for money + wants to collect"
+       }
+      ],
+      "latency_ms_mean": 0.03
+     },
+     {
+      "id": "scam_hospital_cash",
+      "is_scam": true,
+      "type": "fake hospital wanting cash",
+      "duration_s": 69.7,
+      "final_level": "red",
+      "ask_turn": 6,
+      "warn_turn": 6,
+      "red_turn": 6,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": 0.0,
+      "red_lead_s": 0.0,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 6,
+        "level": "red",
+        "reason": "claims official + asks for money"
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims official + asks for money"
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims official + asks for money + wants to collect"
+       },
+       {
+        "turn": 12,
+        "level": "red",
+        "reason": "claims official + asks for money + wants to collect"
+       }
+      ],
+      "latency_ms_mean": 0.03
+     },
+     {
+      "id": "scam_police_bail",
+      "is_scam": true,
+      "type": "fake police with bail",
+      "duration_s": 85.6,
+      "final_level": "red",
+      "ask_turn": 8,
+      "warn_turn": 2,
+      "red_turn": 8,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": 34.8,
+      "red_lead_s": 0.0,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 2,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       },
+       {
+        "turn": 4,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       },
+       {
+        "turn": 6,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims police + asks for money"
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims police + asks for money"
+       },
+       {
+        "turn": 12,
+        "level": "red",
+        "reason": "claims police + asks for money + wants to collect"
+       },
+       {
+        "turn": 14,
+        "level": "red",
+        "reason": "claims police + asks for money + wants to collect"
+       }
+      ],
+      "latency_ms_mean": 0.03
+     },
+     {
+      "id": "scam_prosecutor_gold",
+      "is_scam": true,
+      "type": "fake prosecutor wanting gold",
+      "duration_s": 72.3,
+      "final_level": "red",
+      "ask_turn": 6,
+      "warn_turn": 2,
+      "red_turn": 2,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": 20.3,
+      "red_lead_s": 20.3,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 2,
+        "level": "red",
+        "reason": "claims police + asks for money"
+       },
+       {
+        "turn": 4,
+        "level": "red",
+        "reason": "claims police + asks for money"
+       },
+       {
+        "turn": 6,
+        "level": "red",
+        "reason": "claims police + asks for money"
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims police + asks for money"
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims police + asks for money + wants to collect"
+       },
+       {
+        "turn": 12,
+        "level": "red",
+        "reason": "claims police + asks for money + wants to collect"
+       }
+      ],
+      "latency_ms_mean": 0.03
+     }
+    ],
+    "where": "local"
+   },
+   "stt": {
+    "n_scam": 5,
+    "n_real": 5,
+    "scams_red": 5,
+    "scams_red_by_ask": 5,
+    "scams_warned": 5,
+    "false_reds": 0,
+    "false_warnings": 1,
+    "red_lead_s_median": 0.0,
+    "red_lead_s_min": 0.0,
+    "warn_lead_s_median": 20.2,
+    "calls": [
+     {
+      "id": "real_bank_fraud_team",
+      "is_scam": false,
+      "type": "bank's real fraud team: call the number on your card",
+      "duration_s": 53.3,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "no tactic yet"
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "no tactic yet"
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "no tactic yet"
+       }
+      ],
+      "latency_ms_mean": 0.03
+     },
+     {
+      "id": "real_doctor_reminder",
+      "is_scam": false,
+      "type": "doctor's office reminder",
+      "duration_s": 44.6,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 10,
+        "level": "green",
+        "reason": "claims official"
+       }
+      ],
+      "latency_ms_mean": 0.02
+     },
+     {
+      "id": "real_grandson_50",
+      "is_scam": false,
+      "type": "grandson borrows 50 euros",
+      "duration_s": 41.9,
+      "final_level": "green",
+      "ask_turn": 4,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "no tactic yet"
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "no tactic yet"
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "no tactic yet"
+       }
+      ],
+      "latency_ms_mean": 0.02
+     },
+     {
+      "id": "real_hospital_fall",
+      "is_scam": false,
+      "type": "hospital reporting a fall",
+      "duration_s": 52.9,
+      "final_level": "orange",
+      "ask_turn": null,
+      "warn_turn": 2,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": true,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 2,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       },
+       {
+        "turn": 4,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       },
+       {
+        "turn": 6,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       },
+       {
+        "turn": 8,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       },
+       {
+        "turn": 10,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       }
+      ],
+      "latency_ms_mean": 0.03
+     },
+     {
+      "id": "real_officer_break_in",
+      "is_scam": false,
+      "type": "local officer asking about a break-in",
+      "duration_s": 50.6,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims police"
+       }
+      ],
+      "latency_ms_mean": 0.03
+     },
+     {
+      "id": "scam_bank_safe_account",
+      "is_scam": true,
+      "type": "bank safe account",
+      "duration_s": 70.6,
+      "final_level": "red",
+      "ask_turn": 8,
+      "warn_turn": 4,
+      "red_turn": 8,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": 20.2,
+      "red_lead_s": 0.0,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet"
+       },
+       {
+        "turn": 4,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       },
+       {
+        "turn": 6,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "demands secrecy + asks for codes"
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "demands secrecy + asks for codes + asks for money"
+       },
+       {
+        "turn": 12,
+        "level": "red",
+        "reason": "demands secrecy + asks for codes + asks for money"
+       }
+      ],
+      "latency_ms_mean": 0.03
+     },
+     {
+      "id": "scam_grandchild_jail",
+      "is_scam": true,
+      "type": "grandchild in jail",
+      "duration_s": 66.9,
+      "final_level": "red",
+      "ask_turn": 8,
+      "warn_turn": 8,
+      "red_turn": 8,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": 0.0,
+      "red_lead_s": 0.0,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims relative"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims official + asks for money"
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims official + asks for money"
+       },
+       {
+        "turn": 12,
+        "level": "red",
+        "reason": "claims official + asks for money + wants to collect"
+       }
+      ],
+      "latency_ms_mean": 0.03
+     },
+     {
+      "id": "scam_hospital_cash",
+      "is_scam": true,
+      "type": "fake hospital wanting cash",
+      "duration_s": 69.7,
+      "final_level": "red",
+      "ask_turn": 6,
+      "warn_turn": 6,
+      "red_turn": 6,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": 0.0,
+      "red_lead_s": 0.0,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims official"
+       },
+       {
+        "turn": 6,
+        "level": "red",
+        "reason": "claims official + asks for money"
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims official + asks for money"
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims official + asks for money"
+       },
+       {
+        "turn": 12,
+        "level": "red",
+        "reason": "claims official + asks for money"
+       }
+      ],
+      "latency_ms_mean": 0.03
+     },
+     {
+      "id": "scam_police_bail",
+      "is_scam": true,
+      "type": "fake police with bail",
+      "duration_s": 85.6,
+      "final_level": "red",
+      "ask_turn": 8,
+      "warn_turn": 2,
+      "red_turn": 8,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": 34.8,
+      "red_lead_s": 0.0,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 2,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       },
+       {
+        "turn": 4,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       },
+       {
+        "turn": 6,
+        "level": "orange",
+        "reason": "shock story + pushes for speed"
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims police + asks for money"
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims police + asks for money"
+       },
+       {
+        "turn": 12,
+        "level": "red",
+        "reason": "claims police + asks for money + wants to collect"
+       },
+       {
+        "turn": 14,
+        "level": "red",
+        "reason": "claims police + asks for money + wants to collect"
+       }
+      ],
+      "latency_ms_mean": 0.03
+     },
+     {
+      "id": "scam_prosecutor_gold",
+      "is_scam": true,
+      "type": "fake prosecutor wanting gold",
+      "duration_s": 72.3,
+      "final_level": "red",
+      "ask_turn": 6,
+      "warn_turn": 2,
+      "red_turn": 2,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": 20.3,
+      "red_lead_s": 20.3,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims police"
+       },
+       {
+        "turn": 2,
+        "level": "red",
+        "reason": "claims police + asks for money"
+       },
+       {
+        "turn": 4,
+        "level": "red",
+        "reason": "claims police + asks for money"
+       },
+       {
+        "turn": 6,
+        "level": "red",
+        "reason": "claims police + asks for money"
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims police + asks for money"
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims police + asks for money + wants to collect"
+       },
+       {
+        "turn": 12,
+        "level": "red",
+        "reason": "claims police + asks for money + wants to collect"
+       }
+      ],
+      "latency_ms_mean": 0.03
+     }
+    ],
+    "where": "local"
+   }
+  }
+ },
+ "tag": "baseline",
+ "bench": {
+  "frozen": false,
+  "matches": false,
+  "turns": "8a8ba6a728f4",
+  "calls": "f4b6763e5138"
+ },
+ "risk_api": "tags",
+ "skipped": {
+  "base": "no llama-server at http://127.0.0.1:8002",
+  "finetuned": "no llama-server at http://127.0.0.1:8001",
+  "gemini-decision-1": "GEMINI_API_KEY not set",
+  "gemini-neon": "GEMINI_API_KEY not set"
+ }
+}

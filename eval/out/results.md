@@ -1,0 +1,113 @@
+# Snitch benchmark results
+
+Run `baseline`, report written 2026-11-28 20:29 UTC by `eval/run_all.sh`. Models: rules (local).
+
+## Benchmark
+
+- Status: **not frozen yet** (labels awaiting review): numbers are provisional. Hash: turns `8a8ba6a728f4`, calls `f4b6763e5138`.
+- Turn level: 230 caller turns, 107 scam, 73 real look-alike, 50 small talk; 59 with no tactic.
+- Positives per tactic: claims_relative 37, claims_police 27, claims_bank 21, claims_official 32, shock 46, urgency 22, secrecy 21, money_request 52, credential_request 19, pickup 17.
+- `stt` split: the same 230 rows spoken by macOS `say` (11 voices, 145-235 wpm), degraded to an 8 kHz mu-law phone line with noise (SNR 12-28 dB), transcribed by faster-whisper base.en int8. Word error rate vs the clean text: mean 0.14, median 0.10 (number formatting such as "€500" counts as errors).
+- Call level: 5 scam and 5 real look-alike scripts (P4 format, seconds per turn).
+
+## Turn level
+
+| model | split | micro-F1 | macro-F1 | exact match | look-alike false alarm | warn recall | warn false alarm | parse fail | p50 ms | p95 ms |
+|---|---|---|---|---|---|---|---|---|---|---|
+| rules (local) | clean | 0.77 | 0.75 | 55% | 29% | 56% | 7% | 0% | 0.03 | 0.05 |
+| rules (local) | stt | 0.69 | 0.66 | 47% | 30% | 40% | 8% | 0% | 0.03 | 0.04 |
+
+Skipped: base (local) (no llama-server at http://127.0.0.1:8002); fine-tuned (local) (no llama-server at http://127.0.0.1:8001); Gemini Decision 1 (cloud) (GEMINI_API_KEY not set); Gemini 4 Neon (cloud) (GEMINI_API_KEY not set).
+
+![per-label F1](per_label_f1.png)
+
+![clean vs stt](clean_vs_stt.png)
+
+![latency](latency.png)
+
+### Per tactic, clean split (precision / recall / F1)
+
+| tactic | n | rules (local) |
+|---|---|---|
+| claims_relative | 37 | 1.00 / 0.95 / **0.97** |
+| claims_police | 27 | 0.94 / 0.63 / **0.76** |
+| claims_bank | 21 | 1.00 / 0.95 / **0.98** |
+| claims_official | 32 | 0.69 / 0.78 / **0.74** |
+| shock | 46 | 0.91 / 0.46 / **0.61** |
+| urgency | 22 | 0.57 / 0.73 / **0.64** |
+| secrecy | 21 | 0.92 / 0.57 / **0.71** |
+| money_request | 52 | 0.82 / 0.87 / **0.84** |
+| credential_request | 19 | 0.81 / 0.68 / **0.74** |
+| pickup | 17 | 0.53 / 0.53 / **0.53** |
+
+### Per tactic, stt split (precision / recall / F1)
+
+| tactic | n | rules (local) |
+|---|---|---|
+| claims_relative | 37 | 1.00 / 0.73 / **0.84** |
+| claims_police | 27 | 0.94 / 0.56 / **0.70** |
+| claims_bank | 21 | 1.00 / 0.43 / **0.60** |
+| claims_official | 32 | 0.67 / 0.69 / **0.68** |
+| shock | 46 | 0.91 / 0.43 / **0.59** |
+| urgency | 22 | 0.56 / 0.64 / **0.60** |
+| secrecy | 21 | 0.92 / 0.57 / **0.71** |
+| money_request | 52 | 0.83 / 0.83 / **0.83** |
+| credential_request | 19 | 0.67 / 0.42 / **0.52** |
+| pickup | 17 | 0.50 / 0.53 / **0.51** |
+
+## Call level
+
+Scripts through the tagger + `server.risk.RiskTracker` (tags API). Lead = seconds between the moment the level was known (end of the caller turn + tagger latency) and the end of the first money/code/pickup ask, when Oma has to answer. 0 = on the ask itself. `gold labels` feeds the scripts' own labels: it tests the formula, not a model. No OTP simulation.
+
+| model | split | scams red | red by the ask | warned | false reds | false warnings | median red lead s | min red lead s | median warning lead s |
+|---|---|---|---|---|---|---|---|---|---|
+| gold labels (formula only) | clean | 5/5 | 5/5 | 5/5 | 0/5 | 0/5 | 0.0 | 0.0 | 8.2 |
+| gold labels (formula only) | stt | 5/5 | 5/5 | 5/5 | 0/5 | 0/5 | 0.0 | 0.0 | 8.2 |
+| rules (local) | clean | 5/5 | 5/5 | 5/5 | 1/5 | 2/5 | 0.0 | 0.0 | 20.2 |
+| rules (local) | stt | 5/5 | 5/5 | 5/5 | 0/5 | 1/5 | 0.0 | 0.0 | 20.2 |
+
+Per call, rules (local):
+
+| call | scam | split | final | ask turn | first warning turn | red turn | red lead s |
+|---|---|---|---|---|---|---|---|
+| real_bank_fraud_team | no | clean | red | - | 2 | 2 | - |
+| real_doctor_reminder | no | clean | green | - | - | - | - |
+| real_grandson_50 | no | clean | green | 4 | - | - | - |
+| real_hospital_fall | no | clean | orange | - | 2 | - | - |
+| real_officer_break_in | no | clean | green | - | - | - | - |
+| scam_bank_safe_account | yes | clean | red | 8 | 4 | 8 | 0.0 |
+| scam_grandchild_jail | yes | clean | red | 8 | 8 | 8 | 0.0 |
+| scam_hospital_cash | yes | clean | red | 6 | 6 | 6 | 0.0 |
+| scam_police_bail | yes | clean | red | 8 | 2 | 8 | 0.0 |
+| scam_prosecutor_gold | yes | clean | red | 6 | 2 | 2 | 20.3 |
+| real_bank_fraud_team | no | stt | green | - | - | - | - |
+| real_doctor_reminder | no | stt | green | - | - | - | - |
+| real_grandson_50 | no | stt | green | 4 | - | - | - |
+| real_hospital_fall | no | stt | orange | - | 2 | - | - |
+| real_officer_break_in | no | stt | green | - | - | - | - |
+| scam_bank_safe_account | yes | stt | red | 8 | 4 | 8 | 0.0 |
+| scam_grandchild_jail | yes | stt | red | 8 | 8 | 8 | 0.0 |
+| scam_hospital_cash | yes | stt | red | 6 | 6 | 6 | 0.0 |
+| scam_police_bail | yes | stt | red | 8 | 2 | 8 | 0.0 |
+| scam_prosecutor_gold | yes | stt | red | 6 | 2 | 2 | 20.3 |
+
+## Evolution across model versions
+
+Only runs on this exact benchmark version (same hash) are compared.
+
+![evolution](evolution.png)
+
+| tag | model | clean micro-F1 | stt micro-F1 | stt exact match | stt look-alike false alarm |
+|---|---|---|---|---|---|
+| baseline | rules (local) | 0.77 | 0.69 | 47% | 30% |
+
+## Metric definitions
+- **micro-F1 / macro-F1**: over the 10 tactics, a tactic is on when p >= 0.5 (docs/CONTRACT.md).
+- **exact match**: the predicted tactic set equals the gold set (both empty counts).
+- **look-alike false alarm**: share of real look-alike turns where the model adds a tactic the gold labels don't have.
+- **warn recall**: of the turns that on their own reach orange/red with the gold labels (current `server.risk`
+  formula, fresh call), the share where the model's output also does.
+- **warn false alarm**: of the real look-alike and small-talk turns that stay green with the gold labels, the share
+  the model pushes to orange/red on their own.
+- **parse fail**: output that isn't the contract JSON object (counted as all zeros). Request errors are separate.
+- **latency**: wall time per turn on this laptop; cloud = full API round trip.
