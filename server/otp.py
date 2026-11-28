@@ -153,20 +153,34 @@ class OtpSession:
         return max(0, OTP_MAX_ATTEMPTS - self.attempts)
 
 
-def find_relative(text: str, relatives: dict[str, str]) -> str | None:
-    """Name of a saved relative the caller mentions ("hey oma it's lukas")."""
-    words = set(_tokens(text))
-    for name in relatives:
-        if name.lower() in words:
-            return name
-    return None
+_SOUND_RULES = (("ph", "f"), ("ck", "k"), ("c", "k"), ("q", "k"), ("z", "s"), ("y", "i"),
+                ("j", "i"), ("w", "v"), ("th", "t"))
+
+
+def name_key(name: str) -> str:
+    """Spelling-tolerant key, so STT spellings still match: Lucas/Lukas, Sofie/Sophie,
+    Jannik/Yannick, Max/Maxx."""
+    key = re.sub(r"[^a-z]", "", name.lower())
+    for a, b in _SOUND_RULES:
+        key = key.replace(a, b)
+    return re.sub(r"(.)\1+", r"\1", key)
 
 
 def find_relative_in_words(words: set[str], relatives: dict[str, str]) -> str | None:
+    """Name of a saved relative among the caller's words, exact first, then by sound."""
     for name in relatives:
         if name.lower() in words:
             return name
+    keys = {name_key(w) for w in words if len(w) >= 3}
+    for name in relatives:
+        if len(name) >= 3 and name_key(name) in keys:
+            return name
     return None
+
+
+def find_relative(text: str, relatives: dict[str, str]) -> str | None:
+    """Name of a saved relative the caller mentions ("hey oma it's lukas")."""
+    return find_relative_in_words(set(_tokens(text)), relatives)
 
 
 def words_of(text: str) -> set[str]:

@@ -80,6 +80,19 @@ def test_find_relative_by_name():
     assert find_relative("hi grandma it's me", rel) is None
 
 
+@pytest.mark.parametrize("heard, saved", [
+    ("Hi, grandma. It's me, Lucas.", "Lukas"),
+    ("it's sophie", "Sofie"),
+    ("hi it's yannick", "Jannik"),
+])
+def test_find_relative_tolerates_stt_spelling(heard, saved):
+    assert find_relative(heard, {saved: "+491", "Lena": "+492"}) == saved
+
+
+def test_find_relative_does_not_match_unrelated_words():
+    assert find_relative("i need to clean the house", {"Lena": "+492", "Lukas": "+491"}) is None
+
+
 def test_sms_text_has_context_and_code():
     assert sms_text("4829", "Lukas") == (
         "Snitch: Oma is on a call with someone claiming to be you. "
