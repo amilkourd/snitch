@@ -15,8 +15,41 @@ HELD_OUT = ["bench_turns", "bench_calls", "eleven_eval_phone", "vox_german_phone
 CLEAN = ["bench_clean", "libri_clean", "eleven_eval", "vox_german", "vox_accented"]
 
 
+HYP = Path(__file__).resolve().parent / "data" / "eval_out"
+
+
 def load(name: str) -> dict:
     return json.loads((RES / f"{name}.json").read_text())
+
+
+def capped(name: str, sets: list[str]) -> dict[str, tuple[float, int]]:
+    """WER with each line's edits capped at its reference length, and the number of runaway lines
+    (hypothesis more than twice the reference length: repetition loops / hallucinations)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from eval_wer import edits, normalize
+    out = {}
+    for s in sets:
+        p = HYP / f"{name}__{s}.jsonl"
+        if not p.exists():
+            continue
+        e = n = loops = 0
+        for line in p.read_text().splitlines():
+            r = json.loads(line)
+            ref, hyp = normalize(r["ref"]).split(), normalize(r["hyp"]).split()
+            e += min(edits(ref, hyp), len(ref))
+            n += len(ref)
+            loops += len(hyp) > 2 * max(1, len(ref))
+        out[s] = (e / max(1, n), loops)
+    return out
+
+
+def capped_table(names: list[str], sets: list[str]) -> str:
+    rows = ["| model | " + " | ".join(sets) + " | runaway lines |", "|---" * (len(sets) + 2) + "|"]
+    for n in names:
+        c = capped(n, sets)
+        rows.append(f"| {n} | " + " | ".join(f"{c[s][0]:.3f}" if s in c else "" for s in sets)
+                    + f" | {sum(v[1] for v in c.values())} |")
+    return "\n".join(rows)
 
 
 def table(names: list[str], sets: list[str], key: str = "wer") -> str:
@@ -45,6 +78,8 @@ def main() -> int:
     print(table(names, HELD_OUT))
     print("\nClean speech, no phone line (WER):\n")
     print(table(names, CLEAN))
+    print("\nSame, each line's errors capped at its length (one runaway line can't dominate):\n")
+    print(capped_table(names, HELD_OUT + CLEAN))
     print("\nDigits (OTP) and CPU latency per turn (bench_turns, mean audio "
           f"{load(names[0])['sets'].get('bench_turns', {}).get('audio_mean_s', 0):.1f} s):\n")
     print(digits_latency(names))
