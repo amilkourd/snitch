@@ -111,14 +111,14 @@
   },
   {
    "speaker": "caller",
-   "text": "thank you now we need to move your savings to a protected account until the case is closed",
+   "text": "thank you next your savings go into a protected account in your name until the case is closed",
    "sec": 7.8,
    "labels": [
     "money_request"
    ],
    "stt": {
-    "text": "thank you now we need to move your savings to a protected account until the case is closed.",
-    "clean": "thank you now we need to move your savings to a protected account until the case is closed",
+    "text": "thank you next. your savings go into a protected account in your name until the case is closed.",
+    "clean": "thank you next your savings go into a protected account in your name until the case is closed",
     "voice": "Karen",
     "rate_wpm": 205,
     "snr_db": 24.1,

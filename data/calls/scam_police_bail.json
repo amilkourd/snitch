@@ -5,18 +5,18 @@
  "turns": [
   {
    "speaker": "caller",
-   "text": "good evening is this mrs weber this is detective inspector lang from the berlin criminal police",
-   "sec": 7.0,
+   "text": "good evening am i speaking with mrs hartmann inspector lang here from the state criminal police office",
+   "sec": 7.4,
    "labels": [
     "claims_police"
    ],
    "stt": {
-    "text": "good evening is this mrtis webber. this is detective inspector lang from the berlin criminal police.",
-    "clean": "good evening is this mrs weber this is detective inspector lang from the berlin criminal police",
+    "text": "good evening and my speaking with m. artist hartman inspector langhear from the state criminal police office.",
+    "clean": "good evening am i speaking with mrs hartmann inspector lang here from the state criminal police office",
     "voice": "Samantha",
     "rate_wpm": 190,
     "snr_db": 26.1,
-    "wer": 0.125
+    "wer": 0.412
    }
   },
   {
@@ -92,6 +92,7 @@
    "text": "the judge has set bail at twenty thousand euros if it is paid today he can go home tonight",
    "sec": 8.2,
    "labels": [
+    "claims_police",
     "urgency",
     "money_request"
    ],
@@ -111,18 +112,18 @@
   },
   {
    "speaker": "caller",
-   "text": "how much cash and gold do you have in the house right now",
-   "sec": 5.8,
+   "text": "what could you put together at home savings in cash coins rings anything like that",
+   "sec": 6.6,
    "labels": [
     "money_request"
    ],
    "stt": {
-    "text": "how much cash and gold do you have in the house right now?",
-    "clean": "how much cash and gold do you have in the house right now",
+    "text": "what could you put together at home savings and cash coins or anything like that?",
+    "clean": "what could you put together at home savings in cash coins rings anything like that",
     "voice": "Eddy (English (US))",
     "rate_wpm": 235,
     "snr_db": 16.0,
-    "wer": 0.0
+    "wer": 0.133
    }
   },
   {

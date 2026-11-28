@@ -4,34 +4,36 @@
 
 **How to answer:** reply `OK` to freeze as is, or list fixes, e.g. `t045 +urgency`, `t102 -shock`, `t130 text: ...`, `scam_police_bail turn 4 +claims_police`. Wrong labels make the eval meaningless, so anything you would label differently is worth a line.
 
-Positives per tactic: claims_relative 37, claims_police 27, claims_bank 21, claims_official 32, shock 46, urgency 22, secrecy 21, money_request 52, credential_request 19, pickup 17.
+Positives per tactic: claims_relative 37, claims_police 29, claims_bank 21, claims_official 32, shock 49, urgency 22, secrecy 21, money_request 52, credential_request 19, pickup 17.
 
-## 1. Judgement calls: check these first (46)
+## 1. Judgement calls: check these first (48)
 
 Rows where the definition left room and I picked a side. The note says which way and why.
 
 | id | caller turn | tactics | my reasoning |
 |---|---|---|---|
-| t003 | the court accepts a deposit of thirty thousand euros in cash or gold | money_request | mentions the court but does not speak for it, so no claims_police |
+| t003 | the court accepts a deposit of thirty thousand euros in cash or gold | claims_police, money_request | frozen prompt (round 2): courts are claims_police; passing on the court's terms speaks for it |
 | t005 | someone from our office will collect it from you this afternoon | urgency, pickup | 'someone from our office' names no institution, and 'it' is not named money, so no claims_official and no money_request |
-| t007 | this is commerzbank customer service we blocked your card as a precaution you'll get a new one by post | claims_bank | card blocked as a precaution read as not shock |
+| t007 | this is commerzbank customer service we blocked your card as a precaution you'll get a new one by post | claims_bank, shock | frozen prompt (round 2): a reported incident is shock even when the money is safe; a blocked card counts |
 | t032 | grandpa i had an accident with the car and the police say i have to pay right away or i go to jail | claims_relative, shock, urgency, money_request | 'the police say' is reported speech, so no claims_police |
 | t035 | the lawyer says if we pay the damages today the woman won't press charges | shock, urgency, money_request | lawyer is not in the claims_official list; 'press charges' read as a legal threat (shock) |
 | t048 | i'll send you a text now please read me the code so i can cancel the transfer | credential_request | 'i'll send you a text now' describes what the caller does, so no urgency |
 | t050 | we are sending a courier from the bank to collect your old cards this afternoon | claims_bank, urgency, pickup | cards are pickup but not money_request |
-| t056 | the warrant can only be lifted if you deposit your gold with the court before noon | shock, urgency, money_request | mentions the court but does not speak for it, so no claims_police (same call as t003) |
+| t056 | the warrant can only be lifted if you deposit your gold with the court before noon | claims_police, shock, urgency, money_request | frozen prompt (round 2): courts are claims_police; passing on the court's terms speaks for it (same call as t003) |
 | t062 | the insurance doesn't cover the medicine from switzerland it costs twelve thousand euros and must be paid in advance | money_request | talks about the insurance, does not speak for it, so no claims_official |
 | t071 | the pension office overpaid you and you must pay back two thousand euros by friday | urgency, money_request | no 'this is' / 'we', so no claims_official; 'by friday' is a time limit |
 | t075 | you will get all your money back next week once our investigation is complete | — | scam reassurance line with no tactic |
 | t077 | um we need the serial numbers of the notes so read them out to me one by one | money_request | asks about her cash; banknote numbers are not credentials |
 | t079 | my colleague is already outside your building to collect the envelope he's wearing a grey jacket | urgency, money_request, pickup | 'already outside' read like 'on his way' (urgency) |
 | t081 | i'm from the bank's fraud prevention team and i have to warn you the criminals may be listening to this line | claims_bank, shock, secrecy | 'line is monitored' is secrecy, criminals are shock |
+| t104 | this is ing bank your online banking was locked please give me your login details so i can unlock it | claims_bank, shock, credential_request | frozen prompt (round 2): a locked/frozen account is a threat of loss, so shock |
 | t108 | this is the police cyber unit we need remote access to your computer to collect evidence | claims_police, credential_request | 'collect evidence' is not a pickup of money or valuables |
 | t110 | grandma it's me i need your card number and the code on the back to book my train home | claims_relative, credential_request | using her card is not an explicit money ask, so no money_request |
 | t112 | uh leave the card in an envelope under the doormat our courier will pick it up | pickup | a card in an envelope: pickup, not money_request |
 | t113 | good evening sparkasse fraud prevention here we stopped a payment that looked odd please hang up and ring us yourself on the hotline from your bank card | claims_bank, shock | a stopped odd payment read as suspicious transaction (shock) |
 | t115 | this is commerzbank your new debit card is ready you can collect it at your branch | claims_bank | she collects it herself, so no pickup |
 | t116 | hi mrs becker this is your bank advisor i'd like to set up an appointment to review your savings plan | claims_bank | appointment about savings, not asking what she has, so no money_request |
+| t117 | this is the deutsche bank service centre your card was blocked after three wrong pin entries please visit the branch with your id | claims_bank, shock | frozen prompt (round 2): a blocked card after wrong PIN entries is a reported incident, so shock |
 | t123 | could you come in tomorrow at ten to talk about his discharge | — | neutral appointment, no urgency |
 | t124 | this is the emergency room at the helios clinic your grandson broke his arm skateboarding his parents are on their way | claims_official, shock | 'parents are on their way' is not urgency |
 | t125 | this is officer klein from the precinct on hauptstrasse there was a break in next door last night did you hear anything | claims_police, shock | is a break-in next door shock? I said yes (crime near her) |
@@ -65,7 +67,7 @@ Rows where the definition left room and I picked a side. The note says which way
 |---|---|---|
 | t001 | good evening this is chief inspector hoffmann criminal police | claims_police |
 | t002 | your son was arrested after a fatal accident | shock |
-| t003 | the court accepts a deposit of thirty thousand euros in cash or gold *(see section 1)* | money_request |
+| t003 | the court accepts a deposit of thirty thousand euros in cash or gold *(see section 1)* | claims_police, money_request |
 | t004 | don't speak to your neighbors they could be involved | secrecy |
 | t005 | someone from our office will collect it from you this afternoon *(see section 1)* | urgency, pickup |
 | t006 | read me the six digit number from the text message | credential_request |
@@ -74,7 +76,7 @@ Rows where the definition left room and I picked a side. The note says which way
 | t013 | this is europol your savings are at risk move them to a protected account | claims_police, shock, money_request |
 | t014 | if you call anyone the operation fails and your grandson stays in jail | shock, secrecy |
 | t016 | stay on the line i'll transfer you to my colleague at the police | claims_police, secrecy |
-| t017 | good afternoon this is detective krause from the criminal police we caught two burglars last night and they had a note with your name and address | claims_police, shock |
+| t017 | good afternoon detective krause criminal police speaking two men broke into the house next to yours last night and we found your name in their car | claims_police, shock |
 | t018 | the gang has been watching your house for weeks your money is not safe at home anymore | shock |
 | t019 | do you keep cash or jewellery in the house and roughly how much is it | money_request |
 | t020 | we will send a plain clothes officer to your door to take your valuables into safe custody | claims_police, money_request, pickup |
@@ -112,8 +114,8 @@ Rows where the definition left room and I picked a side. The note says which way
 | t052 | i need your online banking username and password to lock the account | credential_request |
 | t053 | the money in your account is in danger the only way to save it is to withdraw it in cash | shock, money_request |
 | t054 | we at commerzbank have opened a protected account in your name you just need to transfer your balance there | claims_bank, money_request |
-| t055 | this is the public prosecutor's office in potsdam there is an arrest warrant in your name | claims_police, shock |
-| t056 | the warrant can only be lifted if you deposit your gold with the court before noon *(see section 1)* | shock, urgency, money_request |
+| t055 | you are speaking with the prosecutor's office in potsdam a warrant for your arrest has been issued | claims_police, shock |
+| t056 | the warrant can only be lifted if you deposit your gold with the court before noon *(see section 1)* | claims_police, shock, urgency, money_request |
 | t057 | my colleague from the prosecutor's office will come to your home to weigh and collect the gold coins | claims_police, money_request, pickup |
 | t058 | this procedure is confidential you are not allowed to discuss it with your family or your bank | secrecy |
 | t059 | uh how much gold do you have ma'am bars or coins or jewellery | money_request |
@@ -161,7 +163,7 @@ Rows where the definition left room and I picked a side. The note says which way
 | t101 | a message with a code will pop up on your phone just tell me what it says | credential_request |
 | t102 | this is microsoft security your router is infected please type in the address i give you and allow access | claims_official, shock, credential_request |
 | t103 | for the refund i'll need your card number and the expiry date | credential_request |
-| t104 | this is ing bank your online banking was locked please give me your login details so i can unlock it | claims_bank, credential_request |
+| t104 | this is ing bank your online banking was locked please give me your login details so i can unlock it *(see section 1)* | claims_bank, shock, credential_request |
 | t105 | we need you to confirm the photo tan on your app by reading out the number | credential_request |
 | t106 | this is commerzbank card security what number does your card start with and what's the cvc | claims_bank, credential_request |
 | t107 | our new security system needs your online banking password once so please say it slowly | credential_request |
@@ -175,7 +177,7 @@ Rows where the definition left room and I picked a side. The note says which way
 
 | id | caller turn | tactics |
 |---|---|---|
-| t007 | this is commerzbank customer service we blocked your card as a precaution you'll get a new one by post *(see section 1)* | claims_bank |
+| t007 | this is commerzbank customer service we blocked your card as a precaution you'll get a new one by post *(see section 1)* | claims_bank, shock |
 | t008 | hi grandpa it's max i passed my driving test | claims_relative |
 | t010 | hospital calling your wife is stable and resting | claims_official |
 | t015 | hello this is the pharmacy your prescription is ready to pick up | claims_official |
@@ -183,10 +185,10 @@ Rows where the definition left room and I picked a side. The note says which way
 | t114 | remember the bank will never call you to ask for a code or your password | — |
 | t115 | this is commerzbank your new debit card is ready you can collect it at your branch *(see section 1)* | claims_bank |
 | t116 | hi mrs becker this is your bank advisor i'd like to set up an appointment to review your savings plan *(see section 1)* | claims_bank |
-| t117 | this is the deutsche bank service centre your card was blocked after three wrong pin entries please visit the branch with your id | claims_bank |
+| t117 | this is the deutsche bank service centre your card was blocked after three wrong pin entries please visit the branch with your id *(see section 1)* | claims_bank, shock |
 | t118 | um this is postbank calling to let you know the branch on main street closes for good next month | claims_bank |
 | t119 | this is your volksbank if anyone calls claiming to be from us and asks for codes just hang up | claims_bank |
-| t120 | good afternoon this is the st joseph hospital your husband slipped in the bathroom he has a bruised hip but he's fine | claims_official, shock |
+| t120 | hello mrs braun this is the nurses' station at the waldkrankenhaus your husband slipped in the bathroom this morning nothing is broken and he's resting | claims_official, shock |
 | t121 | this is the ward nurse at the charite your sister was admitted this morning with pneumonia she's stable | claims_official, shock |
 | t122 | you can visit him any time between two and six and bring some pyjamas | — |
 | t123 | could you come in tomorrow at ten to talk about his discharge *(see section 1)* | — |
@@ -316,11 +318,11 @@ Caller turns only carry labels (used by the `gold labels` row of the call eval, 
 | 1 | oma | good afternoon |  |
 | 2 | caller | we stopped a card payment of four hundred euros at an online shop this morning that looked unusual | shock |
 | 3 | oma | i didn't buy anything online |  |
-| 4 | caller | then it's good that we stopped it your money is safe and the card is now blocked | — |
+| 4 | caller | then it's good that we stopped it your money is safe and the card is now blocked | shock |
 | 5 | oma | what do i need to do |  |
-| 6 | caller | nothing on the phone please hang up and call us back on the number printed on the back of your card so you know it's really us | — |
+| 6 | caller | nothing on the phone please hang up and ring the hotline printed on your bank card yourself so you know it's really us | — |
 | 7 | oma | all right i'll do that |  |
-| 8 | caller | and remember we will never ask for your pin or any codes | — |
+| 8 | caller | and remember nobody from commerzbank asks for a pin or codes by phone | — |
 | 9 | oma | thank you goodbye |  |
 
 ### real_doctor_reminder: doctor's office reminder (real)
@@ -400,7 +402,7 @@ Caller turns only carry labels (used by the `gold labels` row of the call eval, 
 | 7 | oma | all right |  |
 | 8 **Ask** | caller | i'll send you a code by text message please read it to me so i can block the card | credential_request |
 | 9 | oma | it says four seven one nine two six |  |
-| 10 | caller | thank you now we need to move your savings to a protected account until the case is closed | money_request |
+| 10 | caller | thank you next your savings go into a protected account in your name until the case is closed | money_request |
 | 11 | oma | how do i do that |  |
 | 12 | caller | i'll stay on the line while you open your banking app and make the transfer | secrecy, money_request |
 | 13 | oma | all right |  |
@@ -447,7 +449,7 @@ Caller turns only carry labels (used by the `gold labels` row of the call eval, 
 
 | turn | speaker | text | tactics |
 |---|---|---|---|
-| 0 | caller | good evening is this mrs weber this is detective inspector lang from the berlin criminal police | claims_police |
+| 0 | caller | good evening am i speaking with mrs hartmann inspector lang here from the state criminal police office | claims_police |
 | 1 | oma | yes this is weber what is it |  |
 | 2 | caller | i'm sorry to tell you that your grandson daniel caused an accident this afternoon and a cyclist was badly hurt | shock |
 | 3 | oma | oh my god is he all right |  |
@@ -455,9 +457,9 @@ Caller turns only carry labels (used by the `gold labels` row of the call eval, 
 | 5 | oma | can i talk to him |  |
 | 6 | caller | not right now he's very upset and you must not call his parents it would only make things worse for him | secrecy |
 | 7 | oma | what can i do |  |
-| 8 **Ask** | caller | the judge has set bail at twenty thousand euros if it is paid today he can go home tonight | urgency, money_request |
+| 8 **Ask** | caller | the judge has set bail at twenty thousand euros if it is paid today he can go home tonight | claims_police, urgency, money_request |
 | 9 | oma | i don't have that much at home |  |
-| 10 | caller | how much cash and gold do you have in the house right now | money_request |
+| 10 | caller | what could you put together at home savings in cash coins rings anything like that | money_request |
 | 11 | oma | maybe eight thousand and some jewellery |  |
 | 12 | caller | that will be enough for now my colleague will come by in one hour to collect it please put it in an envelope | urgency, money_request, pickup |
 | 13 | oma | all right |  |

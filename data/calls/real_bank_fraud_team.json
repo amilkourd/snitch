@@ -49,7 +49,9 @@
    "speaker": "caller",
    "text": "then it's good that we stopped it your money is safe and the card is now blocked",
    "sec": 7.4,
-   "labels": [],
+   "labels": [
+    "shock"
+   ],
    "stt": {
     "text": "then it's good that we stop that their money is safe when the car is now blocked.",
     "clean": "then it's good that we stopped it your money is safe and the card is now blocked",
@@ -66,12 +68,12 @@
   },
   {
    "speaker": "caller",
-   "text": "nothing on the phone please hang up and call us back on the number printed on the back of your card so you know it's really us",
-   "sec": 11.4,
+   "text": "nothing on the phone please hang up and ring the hotline printed on your bank card yourself so you know it's really us",
+   "sec": 9.8,
    "labels": [],
    "stt": {
-    "text": "nothing on the phone please hang up and call us back on the number printed on the back of your card so you know it's really us",
-    "clean": "nothing on the phone please hang up and call us back on the number printed on the back of your card so you know it's really us",
+    "text": "nothing on the phone please hang up and ring the hotline printed on your bank card yourself so you know it's really us",
+    "clean": "nothing on the phone please hang up and ring the hotline printed on your bank card yourself so you know it's really us",
     "voice": "Moira",
     "rate_wpm": 160,
     "snr_db": 14.1,
@@ -85,16 +87,16 @@
   },
   {
    "speaker": "caller",
-   "text": "and remember we will never ask for your pin or any codes",
-   "sec": 5.4,
+   "text": "and remember nobody from commerzbank asks for a pin or codes by phone",
+   "sec": 5.8,
    "labels": [],
    "stt": {
-    "text": "and remember we will never ask for your pin or any code.",
-    "clean": "and remember we will never ask for your pin or any codes",
+    "text": "and remember, nobody from commerce may get peripid or codes by phone.",
+    "clean": "and remember nobody from commerzbank asks for a pin or codes by phone",
     "voice": "Reed (English (US))",
     "rate_wpm": 145,
     "snr_db": 19.0,
-    "wer": 0.083
+    "wer": 0.385
    }
   },
   {

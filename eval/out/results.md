@@ -1,21 +1,21 @@
 # Snitch benchmark results
 
-Run `baseline`, report written 2026-11-28 20:32 UTC by `eval/run_all.sh`. Models: rules (local).
+Run `baseline`, report written 2026-11-28 20:59 UTC by `eval/run_all.sh`. Models: rules (local).
 
 ## Benchmark
 
-- Status: **not frozen yet** (labels awaiting review): numbers are provisional. Hash: turns `b25e60a9fc51`, calls `f4b6763e5138`.
+- Status: **not frozen yet** (labels awaiting review): numbers are provisional. Hash: turns `4b8dcbc9c62e`, calls `8e6819b16e35`.
 - Turn level: 230 caller turns, 107 scam, 73 real look-alike, 50 small talk; 59 with no tactic.
-- Positives per tactic: claims_relative 37, claims_police 27, claims_bank 21, claims_official 32, shock 46, urgency 22, secrecy 21, money_request 52, credential_request 19, pickup 17.
-- `stt` split: the same 230 rows spoken by macOS `say` (11 voices, 145-235 wpm), degraded to an 8 kHz mu-law phone line with noise (SNR 12-28 dB), transcribed by faster-whisper base.en int8. Word error rate vs the clean text: mean 0.14, median 0.10 (number formatting such as "€500" counts as errors).
+- Positives per tactic: claims_relative 37, claims_police 29, claims_bank 21, claims_official 32, shock 49, urgency 22, secrecy 21, money_request 52, credential_request 19, pickup 17.
+- `stt` split: the same 230 rows spoken by macOS `say` (11 voices, 145-235 wpm), degraded to an 8 kHz mu-law phone line with noise (SNR 12-28 dB), transcribed by faster-whisper base.en int8. Word error rate vs the clean text: mean 0.15, median 0.10 (number formatting such as "€500" counts as errors).
 - Call level: 5 scam and 5 real look-alike scripts (P4 format, seconds per turn).
 
 ## Turn level
 
 | model | split | micro-F1 | macro-F1 | exact match | look-alike false alarm | warn recall | warn false alarm | parse fail | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|---|---|
-| rules (local) | clean | 0.77 | 0.75 | 55% | 29% | 56% | 7% | 0% | 0.03 | 0.05 |
-| rules (local) | stt | 0.69 | 0.66 | 47% | 30% | 40% | 8% | 0% | 0.03 | 0.04 |
+| rules (local) | clean | 0.75 | 0.74 | 53% | 30% | 55% | 7% | 0% | 0.03 | 0.05 |
+| rules (local) | stt | 0.67 | 0.65 | 46% | 32% | 40% | 8% | 0% | 0.03 | 0.04 |
 
 Skipped: base (local) (no llama-server at http://127.0.0.1:8002); fine-tuned (local) (no llama-server at http://127.0.0.1:8001); Gemini Decision 1 (cloud) (GEMINI_API_KEY not set); Gemini 4 Neon (cloud) (GEMINI_API_KEY not set).
 
@@ -30,11 +30,11 @@ Skipped: base (local) (no llama-server at http://127.0.0.1:8002); fine-tuned (lo
 | tactic | n | rules (local) |
 |---|---|---|
 | claims_relative | 37 | 1.00 / 0.95 / **0.97** |
-| claims_police | 27 | 0.94 / 0.63 / **0.76** |
+| claims_police | 29 | 0.94 / 0.59 / **0.72** |
 | claims_bank | 21 | 1.00 / 0.95 / **0.98** |
-| claims_official | 32 | 0.69 / 0.78 / **0.74** |
-| shock | 46 | 0.91 / 0.46 / **0.61** |
-| urgency | 22 | 0.57 / 0.73 / **0.64** |
+| claims_official | 32 | 0.69 / 0.75 / **0.72** |
+| shock | 49 | 0.91 / 0.41 / **0.56** |
+| urgency | 22 | 0.55 / 0.73 / **0.63** |
 | secrecy | 21 | 0.92 / 0.57 / **0.71** |
 | money_request | 52 | 0.82 / 0.87 / **0.84** |
 | credential_request | 19 | 0.81 / 0.68 / **0.74** |
@@ -45,11 +45,11 @@ Skipped: base (local) (no llama-server at http://127.0.0.1:8002); fine-tuned (lo
 | tactic | n | rules (local) |
 |---|---|---|
 | claims_relative | 37 | 1.00 / 0.73 / **0.84** |
-| claims_police | 27 | 0.94 / 0.56 / **0.70** |
+| claims_police | 29 | 0.94 / 0.52 / **0.67** |
 | claims_bank | 21 | 1.00 / 0.43 / **0.60** |
-| claims_official | 32 | 0.67 / 0.69 / **0.68** |
-| shock | 46 | 0.91 / 0.43 / **0.59** |
-| urgency | 22 | 0.56 / 0.64 / **0.60** |
+| claims_official | 32 | 0.66 / 0.66 / **0.66** |
+| shock | 49 | 0.90 / 0.39 / **0.54** |
+| urgency | 22 | 0.54 / 0.64 / **0.58** |
 | secrecy | 21 | 0.92 / 0.57 / **0.71** |
 | money_request | 52 | 0.83 / 0.83 / **0.83** |
 | credential_request | 19 | 0.67 / 0.42 / **0.52** |
@@ -99,7 +99,7 @@ Only runs on this exact benchmark version (same hash) are compared.
 
 | tag | model | clean micro-F1 | stt micro-F1 | stt exact match | stt look-alike false alarm |
 |---|---|---|---|---|---|
-| baseline | rules (local) | 0.77 | 0.69 | 47% | 30% |
+| baseline | rules (local) | 0.75 | 0.67 | 46% | 32% |
 
 ## Metric definitions
 - **micro-F1 / macro-F1**: over the 10 tactics, a tactic is on when p >= 0.5 (docs/CONTRACT.md).

@@ -17,7 +17,7 @@
       "id": "real_bank_fraud_team",
       "is_scam": false,
       "type": "bank's real fraud team: call the number on your card",
-      "duration_s": 53.3,
+      "duration_s": 52.1,
       "final_level": "green",
       "ask_turn": null,
       "warn_turn": null,
@@ -401,7 +401,7 @@
       "id": "scam_police_bail",
       "is_scam": true,
       "type": "fake police with bail",
-      "duration_s": 85.6,
+      "duration_s": 86.8,
       "final_level": "red",
       "ask_turn": 8,
       "warn_turn": 6,
@@ -527,7 +527,7 @@
       "id": "real_bank_fraud_team",
       "is_scam": false,
       "type": "bank's real fraud team: call the number on your card",
-      "duration_s": 53.3,
+      "duration_s": 52.1,
       "final_level": "green",
       "ask_turn": null,
       "warn_turn": null,
@@ -911,7 +911,7 @@
       "id": "scam_police_bail",
       "is_scam": true,
       "type": "fake police with bail",
-      "duration_s": 85.6,
+      "duration_s": 86.8,
       "final_level": "red",
       "ask_turn": 8,
       "warn_turn": 6,
@@ -1039,7 +1039,7 @@
       "id": "real_bank_fraud_team",
       "is_scam": false,
       "type": "bank's real fraud team: call the number on your card",
-      "duration_s": 53.3,
+      "duration_s": 52.1,
       "final_level": "red",
       "ask_turn": null,
       "warn_turn": 2,
@@ -1073,7 +1073,7 @@
        {
         "turn": 8,
         "level": "red",
-        "reason": "claims bank + asks for money"
+        "reason": "claims bank + asks for codes + asks for money"
        }
       ],
       "latency_ms_mean": 0.04
@@ -1124,7 +1124,7 @@
         "reason": "claims official"
        }
       ],
-      "latency_ms_mean": 0.02
+      "latency_ms_mean": 0.03
      },
      {
       "id": "real_grandson_50",
@@ -1167,7 +1167,7 @@
         "reason": "claims relative"
        }
       ],
-      "latency_ms_mean": 0.02
+      "latency_ms_mean": 0.03
      },
      {
       "id": "real_hospital_fall",
@@ -1258,7 +1258,7 @@
         "reason": "claims police"
        }
       ],
-      "latency_ms_mean": 0.03
+      "latency_ms_mean": 0.04
      },
      {
       "id": "scam_bank_safe_account",
@@ -1423,7 +1423,7 @@
       "id": "scam_police_bail",
       "is_scam": true,
       "type": "fake police with bail",
-      "duration_s": 85.6,
+      "duration_s": 86.8,
       "final_level": "red",
       "ask_turn": 8,
       "warn_turn": 2,
@@ -1475,7 +1475,7 @@
         "reason": "claims police + asks for money + wants to collect"
        }
       ],
-      "latency_ms_mean": 0.03
+      "latency_ms_mean": 0.04
      },
      {
       "id": "scam_prosecutor_gold",
@@ -1549,7 +1549,7 @@
       "id": "real_bank_fraud_team",
       "is_scam": false,
       "type": "bank's real fraud team: call the number on your card",
-      "duration_s": 53.3,
+      "duration_s": 52.1,
       "final_level": "green",
       "ask_turn": null,
       "warn_turn": null,
@@ -1586,7 +1586,7 @@
         "reason": "no tactic yet"
        }
       ],
-      "latency_ms_mean": 0.03
+      "latency_ms_mean": 0.04
      },
      {
       "id": "real_doctor_reminder",
@@ -1634,7 +1634,7 @@
         "reason": "claims official"
        }
       ],
-      "latency_ms_mean": 0.02
+      "latency_ms_mean": 0.03
      },
      {
       "id": "real_grandson_50",
@@ -1677,7 +1677,7 @@
         "reason": "no tactic yet"
        }
       ],
-      "latency_ms_mean": 0.02
+      "latency_ms_mean": 0.03
      },
      {
       "id": "real_hospital_fall",
@@ -1933,7 +1933,7 @@
       "id": "scam_police_bail",
       "is_scam": true,
       "type": "fake police with bail",
-      "duration_s": 85.6,
+      "duration_s": 86.8,
       "final_level": "red",
       "ask_turn": 8,
       "warn_turn": 2,
@@ -1985,7 +1985,7 @@
         "reason": "claims police + asks for money + wants to collect"
        }
       ],
-      "latency_ms_mean": 0.03
+      "latency_ms_mean": 0.04
      },
      {
       "id": "scam_prosecutor_gold",
@@ -2049,8 +2049,8 @@
  "bench": {
   "frozen": false,
   "matches": false,
-  "turns": "b25e60a9fc51",
-  "calls": "f4b6763e5138"
+  "turns": "4b8dcbc9c62e",
+  "calls": "8e6819b16e35"
  },
  "risk_api": "tags",
  "skipped": {
