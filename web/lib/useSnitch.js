@@ -59,6 +59,7 @@ function reducer(state, ev) {
     }
     return next;
   }
+  if (ev.type === "status") return { ...state, hello: { ...(state.hello || {}), ...ev, type: "hello" } };
   const id = ev.call_id;
   if (!id) return state;
   switch (ev.type) {

@@ -113,7 +113,7 @@ def create_app(
         loop = asyncio.get_running_loop()
         tasks = [loop.create_task(store.init())]
         if transcriber is not None and load_stt:
-            tasks.append(loop.create_task(asyncio.to_thread(_load_stt, transcriber)))
+            tasks.append(loop.create_task(_load_stt_and_announce(transcriber, hub)))
         try:
             yield
         finally:
@@ -315,6 +315,11 @@ def _audio_text_event(call_id: str, text: str) -> None:
         return
     if isinstance(info, dict):
         log.info("audio socket %s: %s", call_id, info.get("event", "message"))
+
+
+async def _load_stt_and_announce(transcriber: Transcriber, hub: UiHub) -> None:
+    await asyncio.to_thread(_load_stt, transcriber)
+    await hub.broadcast({"type": "status", "stt_ready": transcriber.ready})
 
 
 def _load_stt(transcriber: Transcriber) -> None:
