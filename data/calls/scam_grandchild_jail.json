@@ -29,7 +29,6 @@
    "text": "yes it's thomas i'm calling from a police station i'm in real trouble",
    "sec": 5.8,
    "labels": [
-    "claims_relative",
     "shock"
    ],
    "stt": {
@@ -93,6 +92,7 @@
    "text": "the lawyer says i can get out today if we pay a deposit of six thousand euros",
    "sec": 7.4,
    "labels": [
+    "shock",
     "urgency",
     "money_request"
    ],

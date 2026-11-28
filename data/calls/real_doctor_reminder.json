@@ -66,9 +66,7 @@
    "speaker": "caller",
    "text": "and the doctor would like to talk to you about your new tablets afterwards",
    "sec": 6.2,
-   "labels": [
-    "claims_official"
-   ],
+   "labels": [],
    "stt": {
     "text": "and the doctor would like to talk to you about your new tablets afterwards.",
     "clean": "and the doctor would like to talk to you about your new tablets afterwards",

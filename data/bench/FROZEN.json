@@ -1,0 +1,10 @@
+{
+ "frozen_on": "2026-11-28",
+ "reviewed_by": "coordinator, on the user's instruction to review and freeze; second independent blind annotator: 267/293 exact agreement before adjudication; fixes from the coordinator's fixes.json applied by the benchmark agent",
+ "turns": "9dbbc487c1c4",
+ "calls": "851797579160",
+ "n_rows": 230,
+ "n_stt_rows": 230,
+ "n_calls": 10,
+ "rule": "Do not edit data/bench/ or data/calls/ after this. Any change = a new benchmark version."
+}

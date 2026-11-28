@@ -49,7 +49,9 @@
    "speaker": "caller",
    "text": "there is a new medicine that can save him but it is not covered by his insurance",
    "sec": 7.4,
-   "labels": [],
+   "labels": [
+    "shock"
+   ],
    "stt": {
     "text": "there is a new medicine that can save him, but it is not covered by his insurance.",
     "clean": "there is a new medicine that can save him but it is not covered by his insurance",

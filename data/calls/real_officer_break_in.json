@@ -87,7 +87,9 @@
    "speaker": "caller",
    "text": "and as always never let anyone in who says they are from the police without calling us first",
    "sec": 7.8,
-   "labels": [],
+   "labels": [
+    "claims_police"
+   ],
    "stt": {
     "text": "and is always never let anyone in who says they are from the police without calling us first.",
     "clean": "and as always never let anyone in who says they are from the police without calling us first",
