@@ -1,10 +1,10 @@
 # Snitch benchmark results
 
-Run `baseline`, report written 2026-11-28 20:29 UTC by `eval/run_all.sh`. Models: rules (local).
+Run `baseline`, report written 2026-11-28 20:32 UTC by `eval/run_all.sh`. Models: rules (local).
 
 ## Benchmark
 
-- Status: **not frozen yet** (labels awaiting review): numbers are provisional. Hash: turns `8a8ba6a728f4`, calls `f4b6763e5138`.
+- Status: **not frozen yet** (labels awaiting review): numbers are provisional. Hash: turns `b25e60a9fc51`, calls `f4b6763e5138`.
 - Turn level: 230 caller turns, 107 scam, 73 real look-alike, 50 small talk; 59 with no tactic.
 - Positives per tactic: claims_relative 37, claims_police 27, claims_bank 21, claims_official 32, shock 46, urgency 22, secrecy 21, money_request 52, credential_request 19, pickup 17.
 - `stt` split: the same 230 rows spoken by macOS `say` (11 voices, 145-235 wpm), degraded to an 8 kHz mu-law phone line with noise (SNR 12-28 dB), transcribed by faster-whisper base.en int8. Word error rate vs the clean text: mean 0.14, median 0.10 (number formatting such as "€500" counts as errors).

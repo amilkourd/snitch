@@ -111,9 +111,9 @@
     "parse_fail_rate": 0.0,
     "error_rate": 0.0,
     "latency_ms": {
-     "p50": 0.03179149643983692,
-     "p95": 0.04512324740062467,
-     "mean": 0.03194624315137449
+     "p50": 0.031853996915742755,
+     "p95": 0.04532295351964421,
+     "mean": 0.032115039420719055
     },
     "where": "local",
     "source": "server.tagger.RulesTagger"
@@ -228,9 +228,9 @@
     "parse_fail_rate": 0.0,
     "error_rate": 0.0,
     "latency_ms": {
-     "p50": 0.03181250212946907,
-     "p95": 0.0448603015684057,
-     "mean": 0.03209074746574397
+     "p50": 0.03202100197086111,
+     "p95": 0.04465229649213143,
+     "mean": 0.03220320390739843
     },
     "where": "local",
     "source": "server.tagger.RulesTagger"
@@ -241,7 +241,7 @@
  "bench": {
   "frozen": false,
   "matches": false,
-  "turns": "8a8ba6a728f4",
+  "turns": "b25e60a9fc51",
   "calls": "f4b6763e5138"
  },
  "skipped": {
