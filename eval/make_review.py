@@ -24,7 +24,9 @@ def main() -> int:
     calls = load_calls()
     kinds = Counter(r["kind"] for r in rows)
     pos = Counter(l for r in rows for l in r["labels"])
-    noted = [r for r in rows if r.get("note")]
+    # notes that only explain a deliberate mis-hearing need no decision: shown inline, not in section 1
+    noted = [r for r in rows if r.get("note") and "mis-heard" not in r["note"]]
+    noted_ids = {r["id"] for r in noted}
 
     out = [
         "# Benchmark label review",
@@ -53,8 +55,10 @@ def main() -> int:
     titles = {"scam": "Scam turns", "lookalike": "Real look-alike turns", "smalltalk": "Small talk"}
     for n, kind in enumerate(("scam", "lookalike", "smalltalk"), start=2):
         out += [f"## {n}. {titles[kind]} ({kinds[kind]})", "", "| id | caller turn | tactics |", "|---|---|---|"]
-        out += [f"| {r['id']} | {esc(r['input'])}{' *(noted above)*' if r.get('note') else ''} | {tags(r['labels'])} |"
-                for r in rows if r["kind"] == kind]
+        for r in (x for x in rows if x["kind"] == kind):
+            extra = (" *(see section 1)*" if r["id"] in noted_ids
+                     else f" *({esc(r['note'])})*" if r.get("note") else "")
+            out.append(f"| {r['id']} | {esc(r['input'])}{extra} | {tags(r['labels'])} |")
         out.append("")
 
     out += ["## 5. Call scripts", "",

@@ -6,7 +6,7 @@
 
 Positives per tactic: claims_relative 37, claims_police 27, claims_bank 21, claims_official 32, shock 46, urgency 22, secrecy 21, money_request 52, credential_request 19, pickup 17.
 
-## 1. Judgement calls: check these first (53)
+## 1. Judgement calls: check these first (46)
 
 Rows where the definition left room and I picked a side. The note says which way and why.
 
@@ -26,12 +26,6 @@ Rows where the definition left room and I picked a side. The note says which way
 | t077 | um we need the serial numbers of the notes so read them out to me one by one | money_request | asks about her cash; banknote numbers are not credentials |
 | t079 | my colleague is already outside your building to collect the envelope he's wearing a grey jacket | urgency, money_request, pickup | 'already outside' read like 'on his way' (urgency) |
 | t081 | i'm from the bank's fraud prevention team and i have to warn you the criminals may be listening to this line | claims_bank, shock, secrecy | 'line is monitored' is secrecy, criminals are shock |
-| t093 | uh grandma it's me um i'm in trouble i i need money for the bell can you help | claims_relative, shock, money_request | 'bell' is a mis-heard 'bail' |
-| t094 | so this is your bank we need the ten number from the sms you just got | claims_bank, credential_request | 'ten' is a mis-heard 'tan' |
-| t095 | my colleague will come buy and collect the gold uh this evening | urgency, money_request, pickup | 'come buy' is a mis-heard 'come by' |
-| t096 | this is the please department um we have arrested a gang that targets your area | claims_police, shock | 'please' is a mis-heard 'police' |
-| t097 | keep this to yourself please not even your doubter can know | secrecy | 'doubter' is a mis-heard 'daughter' |
-| t098 | um your money has to go to a save account before the end of the day | urgency, money_request | 'save account' is a mis-heard 'safe account' |
 | t108 | this is the police cyber unit we need remote access to your computer to collect evidence | claims_police, credential_request | 'collect evidence' is not a pickup of money or valuables |
 | t110 | grandma it's me i need your card number and the code on the back to book my train home | claims_relative, credential_request | using her card is not an explicit money ask, so no money_request |
 | t112 | uh leave the card in an envelope under the doormat our courier will pick it up | pickup | a card in an envelope: pickup, not money_request |
@@ -54,7 +48,6 @@ Rows where the definition left room and I picked a side. The note says which way
 | t160 | this is your car insurance your last payment didn't go through please transfer the forty euros when you can | claims_official, money_request | real call, but official + money is red by the formula |
 | t161 | this is telekom technical support the engineer will come on friday morning to install your new router | claims_official | installing a router is not remote access |
 | t164 | grandma it's me can you call me back today i want to ask you something about christmas | claims_relative, urgency | 'call me back today' is a time limit by the definition |
-| t168 | um yeah hello the farmacy here we got your eye drops in now | claims_official | 'farmacy' is a mis-heard 'pharmacy' |
 | t172 | this is the hausarzt practice the flu jab is available now you can come by without an appointment | claims_official | 'available now' is not a time limit |
 | t173 | this is postbank we've put a hold on a payment from your account for your safety ring the hotline on your card to sort it out | claims_bank, shock | a held payment read as shock, like the sparkasse fraud-team row |
 | t174 | hello it's your neighbour's son from the police i just wanted to say the street party is on saturday | claims_police | says he is from the police, so claims_police |
@@ -72,9 +65,9 @@ Rows where the definition left room and I picked a side. The note says which way
 |---|---|---|
 | t001 | good evening this is chief inspector hoffmann criminal police | claims_police |
 | t002 | your son was arrested after a fatal accident | shock |
-| t003 | the court accepts a deposit of thirty thousand euros in cash or gold *(noted above)* | money_request |
+| t003 | the court accepts a deposit of thirty thousand euros in cash or gold *(see section 1)* | money_request |
 | t004 | don't speak to your neighbors they could be involved | secrecy |
-| t005 | someone from our office will collect it from you this afternoon *(noted above)* | urgency, pickup |
+| t005 | someone from our office will collect it from you this afternoon *(see section 1)* | urgency, pickup |
 | t006 | read me the six digit number from the text message | credential_request |
 | t009 | grandma it's me i'm in big trouble please don't tell dad | claims_relative, shock, secrecy |
 | t011 | can you send it today it's really urgent | urgency, money_request |
@@ -96,10 +89,10 @@ Rows where the definition left room and I picked a side. The note says which way
 | t029 | we need you to help us catch the fake bank employee by handing over a cash package to our undercover police colleague | claims_police, money_request, pickup |
 | t030 | hello this is the police there were three break ins on your street this week and you could be next | claims_police, shock |
 | t031 | oma it's me your favourite grandson can you guess who it is | claims_relative |
-| t032 | grandpa i had an accident with the car and the police say i have to pay right away or i go to jail *(noted above)* | claims_relative, shock, urgency, money_request |
+| t032 | grandpa i had an accident with the car and the police say i have to pay right away or i go to jail *(see section 1)* | claims_relative, shock, urgency, money_request |
 | t033 | hi grandma it's me i'm calling from a friend's phone because mine fell in the water | claims_relative |
 | t034 | nana you have to help me i got arrested and i can't let my parents find out | claims_relative, shock, secrecy |
-| t035 | the lawyer says if we pay the damages today the woman won't press charges *(noted above)* | shock, urgency, money_request |
+| t035 | the lawyer says if we pay the damages today the woman won't press charges *(see section 1)* | shock, urgency, money_request |
 | t036 | can you get the money from your savings account i'll pay you back next month i promise | money_request |
 | t037 | uh hi it's your granddaughter um i've got a new number can you save it | claims_relative |
 | t038 | i found the perfect flat but the landlord wants the deposit in cash by tonight | urgency, money_request |
@@ -112,21 +105,21 @@ Rows where the definition left room and I picked a side. The note says which way
 | t045 | my friend's dad is a notary he'll come and get the gold so it's all official | money_request, pickup |
 | t046 | good morning this is the security department of your sparkasse branch we stopped a transfer of nine thousand euros from your account | claims_bank, shock |
 | t047 | to protect your savings we have to move them to a secure federal account today | urgency, money_request |
-| t048 | i'll send you a text now please read me the code so i can cancel the transfer *(noted above)* | credential_request |
+| t048 | i'll send you a text now please read me the code so i can cancel the transfer *(see section 1)* | credential_request |
 | t049 | can you confirm your pin for me just the first two digits | credential_request |
-| t050 | we are sending a courier from the bank to collect your old cards this afternoon *(noted above)* | claims_bank, urgency, pickup |
+| t050 | we are sending a courier from the bank to collect your old cards this afternoon *(see section 1)* | claims_bank, urgency, pickup |
 | t051 | uh this is volksbank card service your card was used in amsterdam just now did you make that payment | claims_bank, shock |
 | t052 | i need your online banking username and password to lock the account | credential_request |
 | t053 | the money in your account is in danger the only way to save it is to withdraw it in cash | shock, money_request |
 | t054 | we at commerzbank have opened a protected account in your name you just need to transfer your balance there | claims_bank, money_request |
 | t055 | this is the public prosecutor's office in potsdam there is an arrest warrant in your name | claims_police, shock |
-| t056 | the warrant can only be lifted if you deposit your gold with the court before noon *(noted above)* | shock, urgency, money_request |
+| t056 | the warrant can only be lifted if you deposit your gold with the court before noon *(see section 1)* | shock, urgency, money_request |
 | t057 | my colleague from the prosecutor's office will come to your home to weigh and collect the gold coins | claims_police, money_request, pickup |
 | t058 | this procedure is confidential you are not allowed to discuss it with your family or your bank | secrecy |
 | t059 | uh how much gold do you have ma'am bars or coins or jewellery | money_request |
 | t060 | if you refuse to cooperate you will be charged as an accomplice | shock |
 | t061 | this is the cardiology ward at vivantes hospital your daughter had a heart attack and needs surgery | claims_official, shock |
-| t062 | the insurance doesn't cover the medicine from switzerland it costs twelve thousand euros and must be paid in advance *(noted above)* | money_request |
+| t062 | the insurance doesn't cover the medicine from switzerland it costs twelve thousand euros and must be paid in advance *(see section 1)* | money_request |
 | t063 | doctor weiss speaking your son is in intensive care we need a cash payment before we can operate | claims_official, shock, money_request |
 | t064 | we have a courier at the hospital who can come by your house and pick up the payment | claims_official, money_request, pickup |
 | t065 | your husband's life depends on this treatment please hurry | shock, urgency |
@@ -135,17 +128,17 @@ Rows where the definition left room and I picked a side. The note says which way
 | t068 | to refund you we will send two hundred euros but please buy google play cards for the fee | money_request |
 | t069 | do not turn off the computer and do not call anyone until we finish | secrecy |
 | t070 | this is the stadtwerke your electricity will be cut off this afternoon unless you settle the outstanding bill | claims_official, shock, urgency, money_request |
-| t071 | the pension office overpaid you and you must pay back two thousand euros by friday *(noted above)* | urgency, money_request |
+| t071 | the pension office overpaid you and you must pay back two thousand euros by friday *(see section 1)* | urgency, money_request |
 | t072 | this is the federal tax office you are under investigation for tax fraud | claims_official, shock |
 | t073 | this is the customs office there is a parcel for you from abroad and you need to pay the import fee before we can release it | claims_official, money_request |
 | t074 | this is an automated message from europol your identity has been used in a crime press one to speak to an officer | claims_police, shock |
-| t075 | you will get all your money back next week once our investigation is complete *(noted above)* | — |
+| t075 | you will get all your money back next week once our investigation is complete *(see section 1)* | — |
 | t076 | make sure no one sees you when you leave the bag with the money outside your door | secrecy, money_request, pickup |
-| t077 | um we need the serial numbers of the notes so read them out to me one by one *(noted above)* | money_request |
+| t077 | um we need the serial numbers of the notes so read them out to me one by one *(see section 1)* | money_request |
 | t078 | this is the police the money you withdrew is counterfeit and we need to examine it today | claims_police, shock, urgency, money_request |
-| t079 | my colleague is already outside your building to collect the envelope he's wearing a grey jacket *(noted above)* | urgency, money_request, pickup |
+| t079 | my colleague is already outside your building to collect the envelope he's wearing a grey jacket *(see section 1)* | urgency, money_request, pickup |
 | t080 | write down this case number and don't share it with anyone it's for your protection | secrecy |
-| t081 | i'm from the bank's fraud prevention team and i have to warn you the criminals may be listening to this line *(noted above)* | claims_bank, shock, secrecy |
+| t081 | i'm from the bank's fraud prevention team and i have to warn you the criminals may be listening to this line *(see section 1)* | claims_bank, shock, secrecy |
 | t082 | dont worry grandma the police officer is a friend of mine he will come and take the money to the station | claims_relative, money_request, pickup |
 | t083 | hello mrs schulz this is kriminalpolizei berlin can you hear me well | claims_police |
 | t084 | i'm afraid your grandson is in a very serious situation and only you can help him | shock |
@@ -157,12 +150,12 @@ Rows where the definition left room and I picked a side. The note says which way
 | t090 | please buy gold coins at the jeweller and keep the receipt our officer will collect them tonight | claims_police, urgency, money_request, pickup |
 | t091 | it's important that you don't hang up even if the doorbell rings | secrecy |
 | t092 | um grandpa it's jonas i crashed my friend's car and he wants three thousand euros or he'll call the police | claims_relative, shock, money_request |
-| t093 | uh grandma it's me um i'm in trouble i i need money for the bell can you help *(noted above)* | claims_relative, shock, money_request |
-| t094 | so this is your bank we need the ten number from the sms you just got *(noted above)* | claims_bank, credential_request |
-| t095 | my colleague will come buy and collect the gold uh this evening *(noted above)* | urgency, money_request, pickup |
-| t096 | this is the please department um we have arrested a gang that targets your area *(noted above)* | claims_police, shock |
-| t097 | keep this to yourself please not even your doubter can know *(noted above)* | secrecy |
-| t098 | um your money has to go to a save account before the end of the day *(noted above)* | urgency, money_request |
+| t093 | uh grandma it's me um i'm in trouble i i need money for the bell can you help *('bell' is a mis-heard 'bail')* | claims_relative, shock, money_request |
+| t094 | so this is your bank we need the ten number from the sms you just got *('ten' is a mis-heard 'tan')* | claims_bank, credential_request |
+| t095 | my colleague will come buy and collect the gold uh this evening *('come buy' is a mis-heard 'come by')* | urgency, money_request, pickup |
+| t096 | this is the please department um we have arrested a gang that targets your area *('please' is a mis-heard 'police')* | claims_police, shock |
+| t097 | keep this to yourself please not even your doubter can know *('doubter' is a mis-heard 'daughter')* | secrecy |
+| t098 | um your money has to go to a save account before the end of the day *('save account' is a mis-heard 'safe account')* | urgency, money_request |
 | t099 | this is your sparkasse security team to stop the fraud i need the tan you'll receive in a moment | claims_bank, credential_request |
 | t100 | please tell me the four digits you use at the cash machine so i can check they match our records | credential_request |
 | t101 | a message with a code will pop up on your phone just tell me what it says | credential_request |
@@ -172,89 +165,89 @@ Rows where the definition left room and I picked a side. The note says which way
 | t105 | we need you to confirm the photo tan on your app by reading out the number | credential_request |
 | t106 | this is commerzbank card security what number does your card start with and what's the cvc | claims_bank, credential_request |
 | t107 | our new security system needs your online banking password once so please say it slowly | credential_request |
-| t108 | this is the police cyber unit we need remote access to your computer to collect evidence *(noted above)* | claims_police, credential_request |
+| t108 | this is the police cyber unit we need remote access to your computer to collect evidence *(see section 1)* | claims_police, credential_request |
 | t109 | i'll stay on the line while you open the banking app and tell me the code it shows | secrecy, credential_request |
-| t110 | grandma it's me i need your card number and the code on the back to book my train home *(noted above)* | claims_relative, credential_request |
+| t110 | grandma it's me i need your card number and the code on the back to book my train home *(see section 1)* | claims_relative, credential_request |
 | t111 | a driver will come to your door just hand him the jewellery box and he'll give you a receipt | money_request, pickup |
-| t112 | uh leave the card in an envelope under the doormat our courier will pick it up *(noted above)* | pickup |
+| t112 | uh leave the card in an envelope under the doormat our courier will pick it up *(see section 1)* | pickup |
 
 ## 3. Real look-alike turns (73)
 
 | id | caller turn | tactics |
 |---|---|---|
-| t007 | this is commerzbank customer service we blocked your card as a precaution you'll get a new one by post *(noted above)* | claims_bank |
+| t007 | this is commerzbank customer service we blocked your card as a precaution you'll get a new one by post *(see section 1)* | claims_bank |
 | t008 | hi grandpa it's max i passed my driving test | claims_relative |
 | t010 | hospital calling your wife is stable and resting | claims_official |
 | t015 | hello this is the pharmacy your prescription is ready to pick up | claims_official |
-| t113 | good evening sparkasse fraud prevention here we stopped a payment that looked odd please hang up and ring us yourself on the hotline from your bank card *(noted above)* | claims_bank, shock |
+| t113 | good evening sparkasse fraud prevention here we stopped a payment that looked odd please hang up and ring us yourself on the hotline from your bank card *(see section 1)* | claims_bank, shock |
 | t114 | remember the bank will never call you to ask for a code or your password | — |
-| t115 | this is commerzbank your new debit card is ready you can collect it at your branch *(noted above)* | claims_bank |
-| t116 | hi mrs becker this is your bank advisor i'd like to set up an appointment to review your savings plan *(noted above)* | claims_bank |
+| t115 | this is commerzbank your new debit card is ready you can collect it at your branch *(see section 1)* | claims_bank |
+| t116 | hi mrs becker this is your bank advisor i'd like to set up an appointment to review your savings plan *(see section 1)* | claims_bank |
 | t117 | this is the deutsche bank service centre your card was blocked after three wrong pin entries please visit the branch with your id | claims_bank |
 | t118 | um this is postbank calling to let you know the branch on main street closes for good next month | claims_bank |
 | t119 | this is your volksbank if anyone calls claiming to be from us and asks for codes just hang up | claims_bank |
 | t120 | good afternoon this is the st joseph hospital your husband slipped in the bathroom he has a bruised hip but he's fine | claims_official, shock |
 | t121 | this is the ward nurse at the charite your sister was admitted this morning with pneumonia she's stable | claims_official, shock |
 | t122 | you can visit him any time between two and six and bring some pyjamas | — |
-| t123 | could you come in tomorrow at ten to talk about his discharge *(noted above)* | — |
-| t124 | this is the emergency room at the helios clinic your grandson broke his arm skateboarding his parents are on their way *(noted above)* | claims_official, shock |
-| t125 | this is officer klein from the precinct on hauptstrasse there was a break in next door last night did you hear anything *(noted above)* | claims_police, shock |
+| t123 | could you come in tomorrow at ten to talk about his discharge *(see section 1)* | — |
+| t124 | this is the emergency room at the helios clinic your grandson broke his arm skateboarding his parents are on their way *(see section 1)* | claims_official, shock |
+| t125 | this is officer klein from the precinct on hauptstrasse there was a break in next door last night did you hear anything *(see section 1)* | claims_police, shock |
 | t126 | this is the police prevention team we're warning older residents never hand money or jewellery to anyone at the door | claims_police |
-| t127 | real police officers never collect cash or jewellery from anyone's home *(noted above)* | — |
+| t127 | real police officers never collect cash or jewellery from anyone's home *(see section 1)* | — |
 | t128 | hello this is the police station your handbag was handed in you can collect it with your id card | claims_police |
 | t129 | um hi this is officer yilmaz you called about the noise from the flat upstairs we spoke to them | claims_police |
 | t130 | hi grandma it's sophie can i come by on saturday and bring the kids | claims_relative |
 | t131 | oma it's me tim could you lend me twenty euros for the cinema i'll pay you back sunday | claims_relative, money_request |
 | t132 | grandpa it's lena i'm at the supermarket do you need anything | claims_relative |
 | t133 | hi mum it's me just checking you took your tablets this morning | claims_relative |
-| t134 | grandma it's jakob i'll pick up the old lamp on sunday if that's okay *(noted above)* | claims_relative |
+| t134 | grandma it's jakob i'll pick up the old lamp on sunday if that's okay *(see section 1)* | claims_relative |
 | t135 | auntie it's me max my train is late so i'll be there around eight instead | claims_relative |
-| t136 | hey grandpa can you give me the fifty euros for my birthday when i come over tomorrow *(noted above)* | claims_relative, money_request, pickup |
+| t136 | hey grandpa can you give me the fifty euros for my birthday when i come over tomorrow *(see section 1)* | claims_relative, money_request, pickup |
 | t137 | hi oma it's mia mum says hello and asks if you need a lift to the doctor on monday | claims_relative |
-| t138 | dad it's me my car broke down can you lend me two hundred for the repair i'll transfer it back friday *(noted above)* | claims_relative, money_request |
+| t138 | dad it's me my car broke down can you lend me two hundred for the repair i'll transfer it back friday *(see section 1)* | claims_relative, money_request |
 | t139 | grandma it's felix i got a new phone so save this number i'll show it to you on sunday | claims_relative |
 | t140 | grandma guess what i got the job at the hospital i start on monday | claims_relative |
-| t141 | mum don't tell dad yet but we're planning a surprise party for his seventieth *(noted above)* | claims_relative, secrecy |
+| t141 | mum don't tell dad yet but we're planning a surprise party for his seventieth *(see section 1)* | claims_relative, secrecy |
 | t142 | this is the apotheke am markt your blood pressure tablets are in you can pick them up after three | claims_official |
 | t143 | good morning dr hartmann's practice your blood test results are back everything looks normal | claims_official |
 | t144 | this is the dental practice we have to move your appointment from tuesday to wednesday | claims_official |
 | t145 | hello this is your health insurance your new card will arrive by post in two weeks | claims_official |
 | t146 | this is allianz about your claim an assessor can come by next week to take a look at the kitchen | claims_official |
-| t147 | the doctor asked me to remind you to bring your insurance card and the referral letter *(noted above)* | claims_official |
+| t147 | the doctor asked me to remind you to bring your insurance card and the referral letter *(see section 1)* | claims_official |
 | t148 | this is the town hall your new passport is ready for collection | claims_official |
-| t149 | hello it's the post office there's a parcel for you that needs a signature you can pick it up tomorrow *(noted above)* | — |
+| t149 | hello it's the post office there's a parcel for you that needs a signature you can pick it up tomorrow *(see section 1)* | — |
 | t150 | this is hermes delivery i couldn't find your door bell is anyone home | — |
-| t151 | hi this is the vodafone shop your new phone contract starts on the first *(noted above)* | — |
+| t151 | hi this is the vodafone shop your new phone contract starts on the first *(see section 1)* | — |
 | t152 | this is the stadtwerke we'll be reading the water meters in your building on thursday morning | claims_official |
-| t153 | this is the electricity company your annual bill is in the post you can pay it by bank transfer as usual *(noted above)* | claims_official, money_request |
-| t154 | this is the pension office we need you to send us a copy of your id for the yearly check *(noted above)* | claims_official |
+| t153 | this is the electricity company your annual bill is in the post you can pay it by bank transfer as usual *(see section 1)* | claims_official, money_request |
+| t154 | this is the pension office we need you to send us a copy of your id for the yearly check *(see section 1)* | claims_official |
 | t155 | good morning this is the hearing aid shop your new batteries arrived you can come and collect them | — |
 | t156 | this is the eye clinic your cataract operation is confirmed for the fourteenth at nine | claims_official |
 | t157 | hi grandma it's anna i'm afraid grandpa fell in the garden we're at the hospital but he's okay | claims_relative, shock |
 | t158 | this is the geriatric ward at the hospital your brother had a fall last night he's resting now | claims_official, shock |
 | t159 | i'm calling from the police your grandson was in a minor accident he's fine and his parents are with him | claims_police, shock |
-| t160 | this is your car insurance your last payment didn't go through please transfer the forty euros when you can *(noted above)* | claims_official, money_request |
-| t161 | this is telekom technical support the engineer will come on friday morning to install your new router *(noted above)* | claims_official |
+| t160 | this is your car insurance your last payment didn't go through please transfer the forty euros when you can *(see section 1)* | claims_official, money_request |
+| t161 | this is telekom technical support the engineer will come on friday morning to install your new router *(see section 1)* | claims_official |
 | t162 | this is the apple store your repaired ipad is ready you can pick it up any time | — |
 | t163 | this is your sparkasse the statement printer in the branch is broken this week so we'll post your statements | claims_bank |
-| t164 | grandma it's me can you call me back today i want to ask you something about christmas *(noted above)* | claims_relative, urgency |
+| t164 | grandma it's me can you call me back today i want to ask you something about christmas *(see section 1)* | claims_relative, urgency |
 | t165 | hi oma it's paul i'll come by after school to pick up the cake for the party | claims_relative |
 | t166 | it's your son markus i'm at the hospital with sarah the baby is here everyone is healthy | claims_relative |
 | t167 | uh hi grandma it's um it's lena i'm coming for coffee on sunday ok | claims_relative |
-| t168 | um yeah hello the farmacy here we got your eye drops in now *(noted above)* | claims_official |
+| t168 | um yeah hello the farmacy here we got your eye drops in now *('farmacy' is a mis-heard 'pharmacy')* | claims_official |
 | t169 | hi this is uh sparkasse um just a reminder we never ask for your pin on the phone okay | claims_bank |
 | t170 | hello this is the job centre your appointment next tuesday is cancelled you don't need to come | claims_official |
 | t171 | hi grandpa it's noah the school trip costs thirty euros mum said to ask if you want to chip in | claims_relative, money_request |
-| t172 | this is the hausarzt practice the flu jab is available now you can come by without an appointment *(noted above)* | claims_official |
-| t173 | this is postbank we've put a hold on a payment from your account for your safety ring the hotline on your card to sort it out *(noted above)* | claims_bank, shock |
-| t174 | hello it's your neighbour's son from the police i just wanted to say the street party is on saturday *(noted above)* | claims_police |
+| t172 | this is the hausarzt practice the flu jab is available now you can come by without an appointment *(see section 1)* | claims_official |
+| t173 | this is postbank we've put a hold on a payment from your account for your safety ring the hotline on your card to sort it out *(see section 1)* | claims_bank, shock |
+| t174 | hello it's your neighbour's son from the police i just wanted to say the street party is on saturday *(see section 1)* | claims_police |
 | t175 | this is the hospital billing office the invoice for your stay last month is in the post | claims_official, money_request |
 | t176 | um mum it's me i'll pick you up at two for the hairdresser | claims_relative |
-| t177 | grandma it's ella i'm sick with the flu so i can't come this weekend *(noted above)* | claims_relative, shock |
+| t177 | grandma it's ella i'm sick with the flu so i can't come this weekend *(see section 1)* | claims_relative, shock |
 | t178 | this is the gas company we'll be checking the meters in your street tomorrow between nine and twelve | claims_official |
 | t179 | this is your sparkasse your new pin letter will arrive by post in a few days | claims_bank |
-| t180 | hi grandma it's leo i'll set up the video call app on your tablet when i visit on sunday *(noted above)* | claims_relative |
-| t181 | this is the bank the code we sent you is only for you so never read it out to anyone who calls *(noted above)* | claims_bank |
+| t180 | hi grandma it's leo i'll set up the video call app on your tablet when i visit on sunday *(see section 1)* | claims_relative |
+| t181 | this is the bank the code we sent you is only for you so never read it out to anyone who calls *(see section 1)* | claims_bank |
 
 ## 4. Small talk (50)
 
@@ -263,7 +256,7 @@ Rows where the definition left room and I picked a side. The note says which way
 | t012 | did you get the photos i sent of the garden | — |
 | t182 | did you manage to get to the market this morning | — |
 | t183 | the tulips you gave me are finally coming up | — |
-| t184 | my knee has been bothering me again since the rain started *(noted above)* | — |
+| t184 | my knee has been bothering me again since the rain started *(see section 1)* | — |
 | t185 | are we still on for coffee on thursday at the bakery | — |
 | t186 | uh i tried to call you yesterday but nobody answered | — |
 | t187 | the bus was so full today i had to stand the whole way | — |
@@ -271,10 +264,10 @@ Rows where the definition left room and I picked a side. The note says which way
 | t189 | i finished the book you lent me it was wonderful | — |
 | t190 | it's so cold today make sure you wear your warm coat | — |
 | t191 | have you heard from your neighbour since she moved to munich | — |
-| t192 | my grandson finally got his driving licence we're all so proud *(noted above)* | — |
+| t192 | my grandson finally got his driving licence we're all so proud *(see section 1)* | — |
 | t193 | the choir practice is cancelled this week because the hall is being painted | — |
 | t194 | um what was the name of that soup you made last time | — |
-| t195 | i saw on the news that they caught the people who did those fake police calls *(noted above)* | — |
+| t195 | i saw on the news that they caught the people who did those fake police calls *(see section 1)* | — |
 | t196 | remember to put your clocks back on sunday | — |
 | t197 | my daughter says hello she's coming to visit at easter | — |
 | t198 | do you still play cards with the group on fridays | — |
@@ -304,7 +297,7 @@ Rows where the definition left room and I picked a side. The note says which way
 | t222 | the library has large print books now you should come with me | — |
 | t223 | uh my son set up a new tv for me but i can't find the news channel | — |
 | t224 | i heard the bank on the corner is closing did you hear | — |
-| t225 | let's not tell the others about the surprise for maria's birthday *(noted above)* | secrecy |
+| t225 | let's not tell the others about the surprise for maria's birthday *(see section 1)* | secrecy |
 | t226 | i got a letter from the tax office about my refund finally | — |
 | t227 | good morning it's frau meier from next door did you get my parcel by any chance | — |
 | t228 | uh so how was the um the doctor's appointment yesterday | — |
