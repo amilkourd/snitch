@@ -3,15 +3,15 @@
 Entry: C (a task, seed rows only, no real data)   ·   Backend: CLI (distil 0.43.0)
 Task type: question-answering, JSON answer (`output_is_json: true`)   ·   Teacher: zai.glm-5.3-low-thinking   ·   Test-row teacher: moonshotai.kimi-k3.1-pro-low-thinking   ·   Students: Qwen3-0.6B, Qwen3-1.7B
 Metric: exact match of the 10-key JSON (`binary` on the platform) as primary, plus per-label P/R/F1 and micro-F1 computed by `model/scripts/score.py` from the predictions files · Secondary: `llm-as-a-judge` graded (matching keys / 10) · Judge: zai.glm-5.3-low-thinking, rubric in job_description.json
-Budget: unlimited Distil credits (coordinator brief); the account shows $200.00 and has not moved after the jobs below, so the prices are the dry-run estimates   ·   Spent (dry-run prices): $10.47
+Budget: unlimited Distil credits (coordinator brief); the account shows $200.00 and has not moved after the jobs below, so the prices are the dry-run estimates   ·   Spent (dry-run prices): $20.21
 Review thresholds: every test row read by hand (no team review available; the agent reviews for the coordinator) · smoke rows read by hand (blind review skipped for speed, distil-hackathon)
 Run sizes: smoke 128 rows (test smokes 32 to 64), first train set 1,500 rows, top-up 300 to 700 rows
 Scope: model/use-case.md · Coverage table: § Log, 2026-11-28 test set
 
 Phase status: 0 done · 1 done (from the contract) · 2 done · 3 done (test set and prompt frozen) · 4 iteration 1 · 5 -
-Root Dataset: 61749cbb-2fe6-4c6c-8710-f6a98fbe948e (D3: frozen round-2 prompt, final test set, final config)
+Root Dataset: e148ec91-d484-411e-ba72-40483bbf6572 (D5: frozen round-2 prompt, final test set, seeds v2, final train config) · D3 61749cbb holds the same prompt and test (teacher evals TE5, TE6)
 Test set: model/dataset/test/ (216 rows: 115 STT style, 101 clean; every tactic on 25+ rows; 18 rows with no tactic) · flagged rows: `debatable` field in model/dataset/test/test_labels.jsonl (9 rows)
-Target: the teacher's score (distil-hackathon) · Teacher score (round 2, local, final test labels): exact 0.940 and 0.940, micro-F1 0.985 and 0.984 · Noise: evaluation ±0.03 exact (round-1 runs 0.926 vs 0.861), ±0.01 micro-F1 · Base student: -
+Target: the teacher's score (distil-hackathon) · Teacher score (frozen prompt, final test, 4 runs TE3-TE6): exact 0.940, 0.940, 0.921, 0.949 (mean 0.938), micro-F1 0.985, 0.984, 0.981, 0.987 (mean 0.984) · Noise: evaluation ±0.015 exact and ±0.003 micro-F1 on the frozen prompt (round 1 swung ±0.03) · Base student (local llama-server, Q8_0): Qwen3-0.6B exact 0.130, micro-F1 0.225
 Production model: none
 Best model: - · Best Dataset: -
 
@@ -50,11 +50,26 @@ Best model: - · Best Dataset: -
 | TE3 | TeacherEvaluation | 4bf8dc10-6878-4021-93fb-b746c000315e | D2 | round 2, run 1 | 1.45 | binary 0.935; local 0.940 / micro-F1 0.985 |
 | TE4 | TeacherEvaluation | 63adcf7f-2c93-4ead-98d1-b0ca048281b1 | D2 | round 2, run 2 | 1.45 | binary 0.935; local 0.940 / micro-F1 0.984 |
 | D3 | Dataset (upload) | 61749cbb-2fe6-4c6c-8710-f6a98fbe948e | none | **root**: frozen round-2 prompt, final test (216), names mutator reworded | 0 | done |
-| TE5 | TeacherEvaluation | 3a700667-3e89-450e-86d5-154ea0f5e2e6 | D3 | final prompt and test, run 1 | 1.45 | running |
-| TE6 | TeacherEvaluation | ad6dcddb-02ef-413a-8bcc-3b15585735a3 | D3 | final prompt and test, run 2 | 1.45 | running |
-| GS5 | Dataset (smoke-5) | 75d728c1-055f-45c2-a12e-cc7146c48a1a | D3 | final train settings, 128 rows | 0.24 | running |
+| TE5 | TeacherEvaluation | 3a700667-3e89-450e-86d5-154ea0f5e2e6 | D3 | final prompt and test, run 1 | 1.45 | binary 0.921; micro-F1 0.981 |
+| TE6 | TeacherEvaluation | ad6dcddb-02ef-413a-8bcc-3b15585735a3 | D3 | final prompt and test, run 2 | 1.45 | binary 0.949; micro-F1 0.987 |
+| GS5 | Dataset (smoke-5) | 75d728c1-055f-45c2-a12e-cc7146c48a1a | D3 | round-2 prompt, names reworded, 128 → 232 rows | 0.24 | passed; round-2 rules visible in labels |
+| D4 | Dataset (upload) | b43de6b1-e7d7-48db-b818-d0cbe23da638 | none | seeds v2 (2 labels fixed) + whisper-style transcript value | 0 | done |
+| GS6 | Dataset (smoke-6) | 9db3372c-590e-440d-b74a-336b63f42e6f | D4 | whisper style weighted 7/10 → 112 rows | 0.12 | failed: the value's example numbers (€4,800, 2:30) copied into most rows |
+| D5 | Dataset (upload) | e148ec91-d484-411e-ba72-40483bbf6572 | none | **root**: whisper value without example numbers | 0 | done |
+| GS7 | Dataset (smoke-7) | 991db419-023b-4433-9267-838eba255105 | D5 | whisper style weighted 7/10 → 114 rows | 0.12 | passed |
+| GF1 | Dataset (synthgen train, full-1) | aea5cd8e-7d2b-43a6-a446-1493ff71fd25 | D5 | 1,500 target → 1,596 new rows (validator 1,596 of 1,772) | 2.80 | 2 rows with keys out of order |
+| D6 | Dataset (upload) | 8b814797-2f64-42c1-89bd-3011bd1d78e4 | none | GF1 with every answer's keys put in contract order (`model/scripts/fix_key_order.py`, 2 rows changed); 1,658 train rows | 0 | done |
+| M1 | SLM | c3c94b8d-3a54-4ae8-96ae-5c7467271bd4 | D6 | Qwen3-0.6B, 3 epochs, batch 16, lr 2e-4 | 0.46 | training |
+| M2 | SLM | 0ba0a377-ed73-4b57-b172-36e23a120bda | D6 | Qwen3-1.7B, 3 epochs, batch 16, lr 2e-4 | 1.14 | training |
 
-## Ledger
+
+## Ledger, test set model/dataset/test (216 rows)
+Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact, training not measured · Base 0.130 exact / 0.225 micro-F1 (Qwen3-0.6B) · closed = (score − base) / (target − base), on exact match
+
+| Iteration | Hypothesis | Change | Trained on | SLM | Exact | micro-F1 | By group (exact stt / clean) | closed | vs best | Cost $ | Kept |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | initial train set | 62 seeds + 1,596 generated | D6 (1,658 rows) | M1 Qwen3-0.6B | | | | | | 0.46 | |
+| 1 | same data, bigger student | | D6 | M2 Qwen3-1.7B | | | | | | 1.14 | |
 
 ## Log
 
@@ -106,3 +121,19 @@ Best model: - · Best Dataset: -
   up, as STT cuts turns), and a names-and-places mutator that leaves labels alone (smoke-3 used
   "Mrs. Brandt" in a third of the rows). Smoke-4's labels were right; its names went into the
   wrong roles ("your grandson emma"), so the values now say who is who.
+- 2026-11-28 · Seeds v2 (after reading the benchmark agent's hand-over note in the shared notes
+  folder): "the doctor says the medicine is very expensive..." loses claims_official (reported
+  speech is not speaking for the doctor); "sparkasse ... a card payment we couldn't verify" gains
+  shock (an unverified payment is a suspicious transaction). The same note says the live path
+  feeds whisper output lowercased with its punctuation and digits, a style the train mutators
+  lacked, so a fourth transcript value adds it with the most weight. Smoke-6 copied the value's
+  example numbers into most rows; smoke-7 with the numbers removed passed.
+- 2026-11-28 · Train set 1 (GF1): 1,596 generated rows, validator kept 1,596 of 1,772. Labels in
+  a random sample of 36 read right. Mix: shock 687, money 570, urgency 511, claims_relative 366,
+  claims_police 357, claims_bank 319, claims_official 285, secrecy 172, pickup 149,
+  **credential_request 37** (2%; 15% of the test set), no tactic 128. Styles: lowercase without
+  punctuation 952, whisper-style 444, clean 200. Words per turn p10/p50/p90 15/24/40: short
+  fragments are rare. Both are coverage gaps for the top-up if the error analysis confirms them.
+- 2026-11-28 · Base model on the laptop: Qwen3-0.6B Q8_0 via llama-server (`model/serve.sh`,
+  contract request, no JSON mode): exact 0.130, micro-F1 0.225, 0 parse failures, latency p50
+  242 ms. It mostly answers all zeros.

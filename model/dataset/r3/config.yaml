@@ -61,7 +61,7 @@ synthgen:
     - written cleanly, with normal capitals and punctuation
     - 'written as speech-to-text output: all lowercase, no punctuation, with a filler word or two (uh, um, so, like, you know)'
     - 'written as noisy speech-to-text output: all lowercase, no punctuation, fillers, a repeated or cut-off word, and one or two mis-heard words (for example pollice for police, sparkassen for sparkasse, ten code for tan code)'
-    - 'written as whisper speech-to-text output made lowercase: commas, full stops and question marks kept, numbers and amounts as digits (€4,800, 110, 2:30), maybe one filler or mis-heard word'
+    - 'written as whisper speech-to-text output made lowercase: commas, full stops and question marks kept, and any amount, phone number or time written in digits the way whisper writes them (a euro sign, a clock time), maybe one filler or mis-heard word'
     target_distribution:
     - 1
     - 1
