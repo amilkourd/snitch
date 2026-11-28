@@ -342,7 +342,8 @@ def prep(real: bool = True, evalsets: bool = True, qc: bool = True):
 def train(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs: float = 3.0,
           lr: float = 2.5e-5, batch: int = 64, eleven_rep: int = 2, real_frac: float = 1.0,
           say_max_wer: float = 0.4, eleven_max_wer: float = 0.3, warmup: int = 300,
-          eval_every: int = 300, seed: int = 17, max_steps: int = 0, val_max: int = 700) -> dict:
+          eval_every: int = 300, seed: int = 17, max_steps: int = 0, val_max: int = 700,
+          tts_clean: float = 0.12, real_clean: float = 0.12) -> dict:
     import random
     import shutil
     import subprocess
@@ -442,7 +443,8 @@ def train(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs:
             it = self.rows[i]
             a = audio[it["key"]].astype(np.float32) / 32768.0
             r = np.random.default_rng() if self.train_mode else np.random.default_rng(1000 + i)
-            a = degrade(a, r, pool)[: 30 * SR]
+            clean_p = real_clean if it["source"] in ("libri", "vox") else tts_clean
+            a = degrade(a, r, pool, clean_prob=clean_p if self.train_mode else 0.12)[: 30 * SR]
             feats = fe(a, sampling_rate=SR, return_tensors="np").input_features[0]
             return {"input_features": feats, "labels": tok(it["text"]).input_ids}
 
@@ -494,6 +496,7 @@ def train(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs:
     fe.save_pretrained(str(best))
     shutil.rmtree(run_dir / "ckpt", ignore_errors=True)
     out = {"run": run, "base": base, "steps": steps, "epochs": epochs, "lr": lr, "batch": batch,
+           "tts_clean": tts_clean, "real_clean": real_clean, "eleven_rep": eleven_rep,
            "train_counts": counts, "val_n": len(val_items), "qc_dropped": dropped,
            "val_wer_base": base_eval.get("eval_wer"), "val_wer_final": final_eval.get("eval_wer"),
            "log": trainer.state.log_history, "minutes": round((time.time() - t_start) / 60, 1),
@@ -519,6 +522,50 @@ def convert(run: str) -> str:
     return str(ct2)
 
 
+@app.function(image=image, gpu="H100", cpu=8, memory=65536, timeout=3600, volumes={"/vol": vol, "/hf": hf_vol})
+def eval_gpu(model_ref: str, sets: list[str]) -> dict:
+    """Quick comparison on the GPU (HF fp16, greedy). /vol/heldout/ holds the eval audio, which the
+    training function never reads. Final numbers come from stt/eval_wer.py on the laptop (CPU int8)."""
+    import numpy as np
+    import torch
+    from transformers import WhisperFeatureExtractor, WhisperForConditionalGeneration, WhisperTokenizerFast
+    vol.reload()
+    path = f"/vol/runs/{model_ref}/best" if not model_ref.startswith("openai/") else model_ref
+    fe = WhisperFeatureExtractor.from_pretrained(path)
+    tok = WhisperTokenizerFast.from_pretrained(path)
+    model = WhisperForConditionalGeneration.from_pretrained(path, torch_dtype=torch.float16).cuda().eval()
+    norm = _normalizer()
+    out = {}
+    for name in sets:
+        meta = [json.loads(l) for l in Path(f"/vol/heldout/{name}.jsonl").read_text().splitlines() if l.strip()]
+        with np.load(f"/vol/heldout/{name}.npz") as z:
+            audio = {k: z[k].astype(np.float32) / 32768 for k in z.files}
+        e = n = 0
+        for s in range(0, len(meta), 32):
+            chunk = meta[s:s + 32]
+            feats = fe([audio[m["id"]][: 30 * SR] for m in chunk], sampling_rate=SR, return_tensors="pt").input_features
+            with torch.no_grad():
+                ids = model.generate(feats.cuda().half(), max_new_tokens=200, num_beams=1)
+            hyps = tok.batch_decode(ids, skip_special_tokens=True)
+            for m, h in zip(chunk, hyps):
+                r = norm(m["ref"]).split()
+                e += _edits(r, norm(h).split())
+                n += len(r)
+        out[name] = round(e / max(1, n), 4)
+    return out
+
+
+@app.local_entrypoint()
+def compare(models: str = "openai/whisper-base.en,ft-base-v1",
+            sets: str = "bench_turns,bench_calls,bench_clean,digits,eleven_eval_phone,vox_german_phone,libri_clean"):
+    names, set_list = models.split(","), sets.split(",")
+    calls = {m: eval_gpu.spawn(m, set_list) for m in names}
+    res = {m: c.get() for m, c in calls.items()}
+    print("model".ljust(28) + "".join(s[:14].rjust(15) for s in set_list))
+    for m, r in res.items():
+        print(m.ljust(28) + "".join(f"{r[s]:15.3f}" for s in set_list))
+
+
 @app.local_entrypoint()
 def convert_run(run: str = "ft-base-v1"):
     print(convert.remote(run))
@@ -534,9 +581,11 @@ def _group(rows: list[dict]):
 @app.local_entrypoint()
 def train_run(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs: float = 3.0,
               lr: float = 2.5e-5, batch: int = 64, eleven_rep: int = 2, max_steps: int = 0,
-              eval_every: int = 300, val_max: int = 700, warmup: int = 300):
+              eval_every: int = 300, val_max: int = 700, warmup: int = 300, tts_clean: float = 0.12,
+              real_clean: float = 0.12):
     res = train.remote(base=base, run=run, epochs=epochs, lr=lr, batch=batch, eleven_rep=eleven_rep,
-                       max_steps=max_steps, eval_every=eval_every, val_max=val_max, warmup=warmup)
+                       max_steps=max_steps, eval_every=eval_every, val_max=val_max, warmup=warmup,
+                       tts_clean=tts_clean, real_clean=real_clean)
     res["ct2"] = convert.remote(run)
     print(json.dumps(res, indent=1))
     out = HERE / "results" / f"train_{run}.json"

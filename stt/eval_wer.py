@@ -35,7 +35,8 @@ EVAL = STT / "data" / "eval"
 HYP_DIR = STT / "data" / "eval_out"
 RESULTS = STT / "results"
 
-DEFAULT_SETS = "bench_turns,bench_calls,bench_clean,digits,accent_tts"
+DEFAULT_SETS = ("bench_turns,bench_calls,bench_clean,digits,eleven_eval,eleven_eval_phone,libri_clean,"
+                "libri_clean_phone,vox_german,vox_german_phone,vox_accented,vox_accented_phone")
 
 # Domain words for the stock model's decoder prompt (picked from the scam domain, not from the
 # benchmark's failures): German banks, authorities, codes, remote-access tools, family words.
