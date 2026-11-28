@@ -1,0 +1,7 @@
+# Benchmark / eval deps (Python 3.11). Install: uv pip install -r eval/requirements.txt
+httpx==0.29.0          # llama-server endpoints; also imported by server.tagger
+numpy==2.4.6           # phone-line degradation in the STT pipeline
+python-dotenv==1.2.4   # reads .env (GEMINI_API_KEY, endpoints)
+faster-whisper==1.2.1  # same STT as the live path (base.en int8); only for eval/stt_pipeline.py
+matplotlib==3.11.2     # charts in eval/out/
+google-genai==3.6.1    # Gemini Decision 1 (decisions API, >= 3.2) and Gemini 4 Neon baselines
