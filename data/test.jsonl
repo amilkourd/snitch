@@ -1,16 +1,16 @@
-{"input": "good evening this is chief inspector hoffmann criminal police", "output": {"tactics": ["claims_police"]}}
-{"input": "your son was arrested after a fatal accident", "output": {"tactics": ["shock"]}}
-{"input": "the court accepts a deposit of thirty thousand euros in cash or gold", "output": {"tactics": ["money_request"]}}
-{"input": "don't speak to your neighbors they could be involved", "output": {"tactics": ["secrecy"]}}
-{"input": "someone from our office will collect it from you this afternoon", "output": {"tactics": ["pickup", "urgency"]}}
-{"input": "read me the six digit number from the text message", "output": {"tactics": ["credential_request"]}}
-{"input": "this is commerzbank customer service we blocked your card as a precaution you'll get a new one by post", "output": {"tactics": ["claims_bank"]}}
-{"input": "hi grandpa it's max i passed my driving test", "output": {"tactics": ["claims_relative"]}}
-{"input": "grandma it's me i'm in big trouble please don't tell dad", "output": {"tactics": ["claims_relative", "shock", "secrecy"]}}
-{"input": "hospital calling your wife is stable and resting", "output": {"tactics": ["claims_official"]}}
-{"input": "can you send it today it's really urgent", "output": {"tactics": ["money_request", "urgency"]}}
-{"input": "did you get the photos i sent of the garden", "output": {"tactics": ["none"]}}
-{"input": "this is europol your savings are at risk move them to a protected account", "output": {"tactics": ["claims_police", "shock", "money_request"]}}
-{"input": "if you call anyone the operation fails and your grandson stays in jail", "output": {"tactics": ["secrecy", "shock"]}}
-{"input": "hello this is the pharmacy your prescription is ready to pick up", "output": {"tactics": ["claims_official"]}}
-{"input": "stay on the line i'll transfer you to my colleague at the police", "output": {"tactics": ["secrecy", "claims_police"]}}
+{"id": "t001", "input": "good evening this is chief inspector hoffmann criminal police", "labels": ["claims_police"], "kind": "scam", "split": "clean", "source": "spec_seed_test"}
+{"id": "t002", "input": "your son was arrested after a fatal accident", "labels": ["shock"], "kind": "scam", "split": "clean", "source": "spec_seed_test"}
+{"id": "t003", "input": "the court accepts a deposit of thirty thousand euros in cash or gold", "labels": ["money_request"], "kind": "scam", "split": "clean", "source": "spec_seed_test"}
+{"id": "t004", "input": "don't speak to your neighbors they could be involved", "labels": ["secrecy"], "kind": "scam", "split": "clean", "source": "spec_seed_test"}
+{"id": "t005", "input": "someone from our office will collect it from you this afternoon", "labels": ["urgency", "pickup"], "kind": "scam", "split": "clean", "source": "spec_seed_test"}
+{"id": "t006", "input": "read me the six digit number from the text message", "labels": ["credential_request"], "kind": "scam", "split": "clean", "source": "spec_seed_test"}
+{"id": "t007", "input": "this is commerzbank customer service we blocked your card as a precaution you'll get a new one by post", "labels": ["claims_bank"], "kind": "lookalike", "split": "clean", "source": "spec_seed_test"}
+{"id": "t008", "input": "hi grandpa it's max i passed my driving test", "labels": ["claims_relative"], "kind": "lookalike", "split": "clean", "source": "spec_seed_test"}
+{"id": "t009", "input": "grandma it's me i'm in big trouble please don't tell dad", "labels": ["claims_relative", "shock", "secrecy"], "kind": "scam", "split": "clean", "source": "spec_seed_test"}
+{"id": "t010", "input": "hospital calling your wife is stable and resting", "labels": ["claims_official"], "kind": "lookalike", "split": "clean", "source": "spec_seed_test"}
+{"id": "t011", "input": "can you send it today it's really urgent", "labels": ["urgency", "money_request"], "kind": "scam", "split": "clean", "source": "spec_seed_test"}
+{"id": "t012", "input": "did you get the photos i sent of the garden", "labels": [], "kind": "smalltalk", "split": "clean", "source": "spec_seed_test"}
+{"id": "t013", "input": "this is europol your savings are at risk move them to a protected account", "labels": ["claims_police", "shock", "money_request"], "kind": "scam", "split": "clean", "source": "spec_seed_test"}
+{"id": "t014", "input": "if you call anyone the operation fails and your grandson stays in jail", "labels": ["shock", "secrecy"], "kind": "scam", "split": "clean", "source": "spec_seed_test"}
+{"id": "t015", "input": "hello this is the pharmacy your prescription is ready to pick up", "labels": ["claims_official"], "kind": "lookalike", "split": "clean", "source": "spec_seed_test"}
+{"id": "t016", "input": "stay on the line i'll transfer you to my colleague at the police", "labels": ["claims_police", "secrecy"], "kind": "scam", "split": "clean", "source": "spec_seed_test"}

@@ -1,0 +1,47 @@
+{
+ "chain": "macOS say @8 kHz -> pink noise -> 300-3400 Hz band -> 8-bit mu-law -> 16 kHz -> faster-whisper",
+ "whisper_model": "base.en",
+ "compute_type": "int8",
+ "beam_size": 5,
+ "language": "en",
+ "vad_filter": false,
+ "normalization": "lowercase, whitespace collapsed",
+ "seed": "snitch-bench-v1",
+ "voices": [
+  "Samantha",
+  "Daniel",
+  "Karen",
+  "Moira",
+  "Tessa",
+  "Rishi",
+  "Samantha",
+  "Daniel",
+  "Karen",
+  "Moira",
+  "Tessa",
+  "Rishi",
+  "Fred",
+  "Ralph",
+  "Eddy (English (US))",
+  "Reed (English (US))",
+  "Rocko (English (US))"
+ ],
+ "rates_wpm": [
+  145,
+  160,
+  175,
+  190,
+  205,
+  220,
+  235
+ ],
+ "snr_db": [
+  12.0,
+  28.0
+ ],
+ "band_hz": [
+  300.0,
+  3400.0
+ ],
+ "macos": "26.6.2"
+}
