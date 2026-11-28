@@ -62,11 +62,49 @@ FIX_2 = {
          "after teacher round 1: 'we must reach his wife immediately' sets her no time limit (both teacher runs agree)"),
 }
 
+# Contract 85a61f9 adjudication rules (claims need the institution named with the caller on its
+# side; passing on its terms, mentioning it or implying it by an action is not a claim; bail,
+# release and attempted fraud are shock). Applied after FIX_1/FIX_2. A caller who sends an
+# officer or courier of X to her ("the officer will ring your doorbell ... give him the envelope",
+# the contract table) still claims X; those rows are flagged debatable below.
+FIX_CONTRACT = {
+    ("full-1", 11): ([], "appointment confirmed with no institution named as the caller"),
+    ("full-1", 30): ([], "'your prescription is ready' names no institution"),
+    ("full-1", 31): ([], "'your cardiology appointment is thursday' names no institution"),
+    ("full-1", 51): (["claims_police", "shock", "urgency", "money_request", "pickup"], "bail presupposes custody: shock"),
+    ("full-1", 95): (["shock", "money_request"], "'before the prosecutor can release him' talks about the prosecutor"),
+    ("full-1", 96): (["claims_police", "shock", "urgency", "money_request", "pickup"], "bail presupposes custody: shock"),
+    ("full-1", 168): (["money_request"], "'the hospital needs 900 euros' talks about the hospital"),
+    ("full-1", 169): (["credential_request"], "'so we can fix your computer' implies identity by an action"),
+    ("full-1", 170): (["shock", "urgency", "money_request"], "'your power gets cut off' names no utility"),
+    ("full-2", 3): (["shock", "urgency", "credential_request"], "'the bank security team needs' talks about the bank"),
+    ("full-2", 5): (["shock", "urgency", "money_request"], "'the clinic requires a deposit' passes on the clinic's terms"),
+    ("full-2", 15): ([], "'come to the station for a statement' names no police"),
+    ("full-2", 30): (["money_request"], "'your energy provider requires' talks about the provider"),
+    ("full-2", 37): (["credential_request"], "'tech support must verify' talks about tech support"),
+    ("full-2", 46): (["shock", "urgency", "secrecy", "money_request"], "'my colleague says' with no institution named"),
+    ("full-2", 47): (["shock", "urgency", "credential_request"], "'we need ... so the operation can go ahead' implies the hospital by an action"),
+    ("full-2", 58): (["credential_request"], "'your health insurance has flagged' talks about the insurer"),
+    ("full-2", 80): (["shock", "urgency", "credential_request"], "'your volksbank card has been blocked' talks about the bank"),
+    ("full-2", 88): (["shock", "urgency", "money_request"], "'we need bail before the duty officer leaves' names no police as the caller"),
+    ("full-2", 89): (["shock", "urgency"], "'doctor weber says' passes on the doctor's terms"),
+    ("full-2", 95): (["pickup"], "'the prosecutor says hand over your card' passes on the prosecutor's terms"),
+    ("full-2", 99): (["claims_bank", "shock", "urgency", "credential_request"], "'to stop the transfer' is attempted fraud: shock"),
+}
+
 DEBATABLE = {
+    ("full-1", 15): "caller sends her to 'officer klein': claim kept by the contract table's doorbell row",
+    ("full-1", 42): "'a courier from deutsche bank will collect your card': claim kept (caller sends the courier)",
+    ("full-1", 51): "'a court courier will come': claim kept (caller sends the courier)",
+    ("full-1", 96): "'a court courier will come': claim kept (caller sends the courier)",
+    ("full-1", 146): "'a courier from sparkasse will collect': claim kept (caller sends the courier)",
+    ("full-2", 18): "'give the prosecutor your card and pin': claim kept (caller sends her to the prosecutor)",
+    ("full-2", 94): "'energy company just read me the code': fragment read as 'energy company here'",
+    ("full-2", 97): "'leave your gold for the detective outside': claim kept (caller sends the detective)",
+    ("full-2", 108): "'an officer is on his way, have the gold ready': claim kept (caller sends the officer)",
     ("full-1", 131): "pickup 'around four' read as urgency and the envelope as money (agent's fix)",
     ("full-1", 99): "'move your savings to our safe account today': claims_bank only implied by 'our'",
     ("full-1", 31): "'your cardiology appointment is thursday at ten': speaker implied, not named",
-    ("full-1", 168): "'the hospital needs 900 euros for your husband': implies illness, so shock? teacher runs split 1:1",
     ("full-2", 89): "'her surgery cannot wait until tomorrow': urgency 1 by the teacher",
     ("full-2", 55): "a bill 'due tomorrow' from a real newspaper: urgency 1 by the teacher",
     ("full-2", 110): "'the officer is outside' with no time words: urgency 0 by the teacher",
@@ -104,6 +142,10 @@ def main() -> None:
             if i in fix:
                 new, why = fix[i]
                 fixes.append({"run": run, "index": i, "from": labels, "to": new, "why": why})
+                labels = [label for label in LABELS if label in new]
+            if (run, i) in FIX_CONTRACT:
+                new, why = FIX_CONTRACT[(run, i)]
+                fixes.append({"run": run, "index": i, "from": labels, "to": new, "why": "contract 85a61f9: " + why})
                 labels = [label for label in LABELS if label in new]
             answer = json.dumps({label: int(label in labels) for label in LABELS})
             distil_rows.append({"messages": [{"role": "user", "content": text},

@@ -1,0 +1,209 @@
+{
+  "all": {
+    "n": 216,
+    "parse_fail": 0.09722222222222222,
+    "exact": 0.10185185185185185,
+    "per_label": {
+      "claims_relative": {
+        "p": 1.0,
+        "r": 0.023809523809523808,
+        "f1": 0.046511627906976744,
+        "support": 42
+      },
+      "claims_police": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 37
+      },
+      "claims_bank": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 39
+      },
+      "claims_official": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 31
+      },
+      "shock": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 84
+      },
+      "urgency": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 69
+      },
+      "secrecy": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 25
+      },
+      "money_request": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 71
+      },
+      "credential_request": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 32
+      },
+      "pickup": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 29
+      }
+    },
+    "micro_f1": 0.004338394793926247,
+    "macro_f1": 0.004651162790697674
+  },
+  "stt": {
+    "n": 115,
+    "parse_fail": 0.11304347826086956,
+    "exact": 0.09565217391304348,
+    "per_label": {
+      "claims_relative": {
+        "p": 1.0,
+        "r": 0.03571428571428571,
+        "f1": 0.0689655172413793,
+        "support": 28
+      },
+      "claims_police": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 21
+      },
+      "claims_bank": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 14
+      },
+      "claims_official": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 19
+      },
+      "shock": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 46
+      },
+      "urgency": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 44
+      },
+      "secrecy": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 14
+      },
+      "money_request": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 44
+      },
+      "credential_request": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 16
+      },
+      "pickup": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 20
+      }
+    },
+    "micro_f1": 0.00749063670411985,
+    "macro_f1": 0.006896551724137929
+  },
+  "clean": {
+    "n": 101,
+    "parse_fail": 0.07920792079207921,
+    "exact": 0.10891089108910891,
+    "per_label": {
+      "claims_relative": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 14
+      },
+      "claims_police": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 16
+      },
+      "claims_bank": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 25
+      },
+      "claims_official": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 12
+      },
+      "shock": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 38
+      },
+      "urgency": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 25
+      },
+      "secrecy": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 11
+      },
+      "money_request": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 27
+      },
+      "credential_request": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 16
+      },
+      "pickup": {
+        "p": 0.0,
+        "r": 0.0,
+        "f1": 0.0,
+        "support": 9
+      }
+    },
+    "micro_f1": 0.0,
+    "macro_f1": 0.0
+  }
+}

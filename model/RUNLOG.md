@@ -1,14 +1,14 @@
 # snitch-tagger
 
 Entry: C (a task, seed rows only, no real data)   ·   Backend: CLI (distil 0.43.0)
-Task type: question-answering, JSON answer (`output_is_json: true`)   ·   Teacher: zai.glm-5.3-low-thinking   ·   Test-row teacher: moonshotai.kimi-k3.1-pro-low-thinking   ·   Students: Qwen3-0.6B (Qwen3-1.7B dropped by the user after iteration 1)
+Task type: question-answering, JSON answer (`output_is_json: true`)   ·   Teacher: zai.glm-5.3-low-thinking   ·   Test-row teacher: moonshotai.kimi-k3.1-pro-low-thinking   ·   Students: Qwen3-0.6B, LFM2.5-350M (added by the coordinator); Qwen3-1.7B dropped by the user after iteration 1 (the coordinator later relayed "hard train all of them"; asked to confirm)
 Metric: exact match of the 10-key JSON (`binary` on the platform) as primary, plus per-label P/R/F1 and micro-F1 computed by `model/scripts/score.py` from the predictions files · Secondary: `llm-as-a-judge` graded (matching keys / 10) · Judge: zai.glm-5.3-low-thinking, rubric in job_description.json
-Budget: unlimited Distil credits (coordinator brief); the account shows $200.00 and has not moved after the jobs below, so the prices are the dry-run estimates   ·   Spent (dry-run prices): $58.52
+Budget: unlimited Distil credits (coordinator brief); the account shows $200.00 and has not moved after the jobs below, so the prices are the dry-run estimates   ·   Spent (dry-run prices): $67.33 · balance $195.31 at 2026-11-29 00:45 (charges do post)
 Review thresholds: every test row read by hand (no team review available; the agent reviews for the coordinator) · smoke rows read by hand (blind review skipped for speed, distil-hackathon)
 Run sizes: smoke 128 rows (test smokes 32 to 64), first train set 1,500 rows, top-up 300 to 700 rows
 Scope: model/use-case.md · Coverage table: § Log, 2026-11-28 test set
 
-Phase status: 0 done · 1 done (from the contract) · 2 done · 3 done (test set and prompt frozen) · 4 done (stopped after iteration 4) · 5 local serving done (no hosted deployment)
+Phase status: 0 done · 1 done · 2 done · 3 done; test set v2 (contract 85a61f9 rules) · 4 cycle 2 in progress (train set v2 under the rules, two students) · 5 local serving done
 Root Dataset: e148ec91-d484-411e-ba72-40483bbf6572 (D5: frozen round-2 prompt, final test set, seeds v2, final train config) · D3 61749cbb holds the same prompt and test (teacher evals TE5, TE6)
 Test set: model/dataset/test/ (216 rows: 115 STT style, 101 clean; every tactic on 25+ rows; 18 rows with no tactic) · flagged rows: `debatable` field in model/dataset/test/test_labels.jsonl (9 rows)
 Target: the teacher's score (distil-hackathon) · Teacher score (frozen prompt, final test, 4 runs TE3-TE6): exact 0.940, 0.940, 0.921, 0.949 (mean 0.938), micro-F1 0.985, 0.984, 0.981, 0.987 (mean 0.984) · Noise: evaluation ±0.015 exact and ±0.003 micro-F1 on the frozen prompt (round 1 swung ±0.03); training ±0.01 exact (iteration 3 with seeds 123 and 7: 0.806 vs 0.787) · Base students (local llama-server, contract request): Qwen3-0.6B Q8_0 exact 0.130, micro-F1 0.225; Qwen3-1.7B Q4_K_M exact 0.204, micro-F1 0.521 (platform base 0.6B: binary 0.130)
@@ -109,7 +109,23 @@ logprobs, top_logprobs 5) and n-gram speculative decoding; the system prompt pre
 | M7 | SLM | ba5ededa-acd7-4d11-afcd-e997563324d8 | D9 | Qwen3-0.6B, seed 123 | 0.78 | **binary 0.843**; local Q8_0 0.829 |
 
 
-## Ledger, test set model/dataset/test (216 rows)
+## Ledger, test set v2 (model/dataset/test after the contract 85a61f9 fixes, 216 rows)
+Target 0.848 exact / 0.962 micro-F1 (teacher, mean of 6 runs: TE3–TE6 re-scored 0.847, 0.866, 0.847, 0.861; TE7 0.824, TE8 0.843) · Noise: evaluation ±0.02 exact, training ±0.015 · Base Qwen3-0.6B 0.148 / 0.225 (local), LFM2.5-350M 0.102 / 0.004 (local, 9.7% unparseable)
+
+Cycle-1 models re-scored on test v2 (same predictions files):
+
+| Iteration | SLM | Exact | micro-F1 |
+|---|---|---|---|
+| 1 | M1 Qwen3-0.6B | 0.694 | 0.900 |
+| 1 | M2 Qwen3-1.7B | 0.699 | 0.913 |
+| 2 | M3 Qwen3-0.6B | 0.750 | 0.930 |
+| 3 | M5 Qwen3-0.6B (seed 7: M6 0.736) | 0.769 | 0.938 |
+| 4 | M7 Qwen3-0.6B (local Q8_0: 0.806 / 0.942) | 0.806 | 0.947 |
+
+| Iteration | Hypothesis | Change | Trained on | SLM | Exact | micro-F1 | By group (exact stt / clean) | closed | vs best | Cost $ | Kept |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+
+## Ledger, test set v1 (model/dataset/test before the contract 85a61f9 fixes, 216 rows)
 Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact, training not measured · Base 0.130 exact / 0.225 micro-F1 (Qwen3-0.6B) · closed = (score − base) / (target − base), on exact match
 
 | Iteration | Hypothesis | Change | Trained on | SLM | Exact | micro-F1 | By group (exact stt / clean) | closed | vs best | Cost $ | Kept |
@@ -238,3 +254,29 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
   micro-F1), and the call-level eval (the benchmark agent's) matters more for the demo than a
   few more turn-level rows. A next iteration would aim at STT rows (exact 0.800 vs 0.891 clean)
   and the remaining police and secrecy misses.
+- 2026-11-29 · Coordinator messages (relayed from the user): add LFM2.5-350M as a third
+  student; "hard train all of them" until each student matches the teacher or plateaus; use the
+  benchmark agent's 315 STT-noised seed variants; follow the contract's new adjudication rules
+  (commit 85a61f9 on main) in the data, with the prompt frozen. The user had told this session
+  directly to drop the 1.7B, so it stays dropped until the user confirms; asked the coordinator.
+- 2026-11-29 · Test set v2: the contract rules applied as a logged local fix
+  (`curate_test.py` FIX_CONTRACT, 22 rows): claims removed where the caller only talks about the
+  institution, passes on its terms or implies it by an action; shock added for bail and for
+  "stop the transfer". The contract's own table keeps "the officer will ring your doorbell ...
+  give him the envelope" as claims_police, so a caller who sends an officer or courier of X still
+  claims X (9 such rows flagged debatable). The teacher, zero-shot on the frozen prompt, reads
+  claims more loosely: 0.848 mean exact on v2 (0.938 on v1). Every cycle-1 model re-scored above.
+- 2026-11-29 · Seeds v3: the 62 seeds already follow the rules. Added 270 of the benchmark
+  agent's STT variants of them (`model/dataset/stt_aug/seeds_stt.jsonl`: WER ≤ 0.4, labels
+  taken from the current seed version, 11 relabelled from the fbca781 copy); 309 unique seed rows.
+- 2026-11-29 · Train settings v2 (`model/scripts/settings_v2.py`): the rules in the generation
+  instructions and the validator; 34 situation values holding every slice of cycle 1, with
+  top-up 2's "institution that does not name itself" values turned into no-claim look-alikes,
+  plus look-alikes for each rule (third-person terms, identity implied by an action, bare first
+  names, precautionary blocks, attempted fraud). Smoke (234 of 253 kept) followed the rules except
+  one officer-dispatch row; the contract's doorbell example was added to the rules. A fresh train
+  set under v2 rather than patching the cycle-1 rows, whose labels break rule 1 in places.
+- 2026-11-29 · LFM2.5-350M base on the laptop: its tokenizer_config uses a tokenizer class
+  (`TokenizersBackend`) and an `extra_special_tokens` list that transformers 4.57 lacks; patched a
+  local copy (original kept as tokenizer_config.orig.json) to `PreTrainedTokenizerFast` without
+  that key, then convert_hf_to_gguf works. Q8_0 379 MB, 88 ms p50 per turn, exact 0.102.
