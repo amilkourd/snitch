@@ -201,6 +201,11 @@ def parse_contract_json(content: str) -> dict[str, float] | None:
 
 _ONE = re.compile(r'^[\s:"]*1(?!\d)')
 
+try:  # the live path's parser (functions agent); absent on branches without it
+    from server.tagger import scores_from_logprobs as _LIVE_PARSER  # type: ignore[attr-defined]
+except ImportError:
+    _LIVE_PARSER = None
+
 
 def logprob_scores(content: str, tokens: list[dict]) -> dict[str, float] | None:
     """p(label) = probability of the token "1" at the label's value position (CONTRACT.md).
@@ -260,7 +265,7 @@ class LlamaServerAdapter:
         r = self._client.post(self.url + "/v1/chat/completions", json={
             "model": "model",
             "messages": [{"role": "system", "content": self._system}, {"role": "user", "content": text}],
-            "temperature": 0, "max_tokens": 200, "logprobs": True, "top_logprobs": 5,
+            "temperature": 0, "max_tokens": 160, "logprobs": True, "top_logprobs": 5,  # = live path
         })
         latency = (time.perf_counter() - t0) * 1000.0
         r.raise_for_status()
@@ -270,9 +275,16 @@ class LlamaServerAdapter:
         if hard is None:
             return Prediction(zeros(), parse_ok=False, latency_ms=latency, raw=content[:300])
         lp = (choice.get("logprobs") or {}).get("content") or []
+        if _LIVE_PARSER is not None:  # measure exactly like the live path once server/ has it
+            try:
+                live = _LIVE_PARSER(content, lp)
+                return Prediction({l: float(live.get(l, 0.0)) for l in LABELS}, latency_ms=latency,
+                                  raw=content[:300], extra={"parser": "server.tagger"})
+            except Exception:
+                pass
         soft = logprob_scores(content, lp)
         return Prediction(soft if soft is not None else hard, latency_ms=latency, raw=content[:300],
-                          extra={"logprobs": soft is not None})
+                          extra={"logprobs": soft is not None, "parser": "eval.common"})
 
 
 class _CachedCloud:
