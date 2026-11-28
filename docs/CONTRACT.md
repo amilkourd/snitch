@@ -39,6 +39,19 @@ Consistency rules (the seeds contradicted these; fix rows to match):
 | we will never ask for your pin or tan on the phone | (none) |
 | hello this is dhl i'm at your door with a parcel | (none) |
 
+Adjudication rules from the benchmark review. They interpret the frozen prompt; they don't change it.
+- **Claims need the institution named and the caller on its side:** "this is X", "X here", "we at X",
+  "our X", "my colleague at X", "X asked me to". Talking about X in the third person, even passing on
+  its terms ("the court accepts a deposit…", "the judge has set bail…"), is not a claim. Identity
+  only implied by an action ("we stopped a card payment") is not a claim. A bare first name is not
+  `claims_relative`: it needs a kinship word, "it's me" or "guess who".
+- **`shock` includes presupposed custody or danger** (bail, "get out" of jail, "the medicine can save
+  him") and attempted fraud on her money ("stop the fraud", "cancel the transfer", a stopped or
+  suspicious payment). A precautionary card block, or one caused by her own wrong PIN entries, with
+  no incident, is not shock.
+- **STT masks:** on the benchmark's `stt` split, a (row, label) pair is left out of scoring when
+  whisper destroyed the evidence for that label. The gold label stays.
+
 ## Model I/O
 - **System prompt:** `model/system_prompt.txt`, sent verbatim in training, eval and live. The model
   agent may change it during the teacher rounds, then freezes it and says so in `model/RUNLOG.md`.
