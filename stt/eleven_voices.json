@@ -1,0 +1,139 @@
+{
+ "model": "eleven_multilingual_v2",
+ "group_share": {
+  "german": 0.3,
+  "british_american": 0.7
+ },
+ "train": {
+  "Otto English - German Accent": {
+   "voice_id": "vIERrrzU4FdRcAQVRMYE",
+   "group": "german"
+  },
+  "Joe - Deep, Warm & Witty": {
+   "voice_id": "ETg78gm5zdJNsGAMeu97",
+   "group": "german"
+  },
+  "Petra - Captivating, Subtle & Warm": {
+   "voice_id": "B1XJcNFgnONPp6VvKGJ6",
+   "group": "german"
+  },
+  "Michael (everyday German)": {
+   "voice_id": "COD96vfwrPlMeaUXwauW",
+   "group": "german"
+  },
+  "Max - Pleasant & Smooth young guy": {
+   "voice_id": "zNGIoP4Eckj0qRgP1Z9z",
+   "group": "german"
+  },
+  "Ilona - Calm & Confident (70, German accent)": {
+   "voice_id": "SDm2FQORi7Hju7z9CyTa",
+   "group": "german"
+  },
+  "Viktoria - Business Excellence": {
+   "voice_id": "tiq5i5xgbt0ucBmI9CTU",
+   "group": "german"
+  },
+  "Michael - Amateur with German Accent": {
+   "voice_id": "IsC5x9dr2Ii3Qcxbkusu",
+   "group": "german"
+  },
+  "Matt British Man": {
+   "voice_id": "1vx2V7JQuYbvDqHJrbPk",
+   "group": "british_american"
+  },
+  "Liam - Conversational South East UK": {
+   "voice_id": "v7O9mv7bFwcJWzbi7zc4",
+   "group": "british_american"
+  },
+  "Ellen London accent": {
+   "voice_id": "wvy9cZf97unambpU8hFd",
+   "group": "british_american"
+  },
+  "Jack Anthony - Confident Advisor": {
+   "voice_id": "sp7QaEHmiNEd5HgrXuOo",
+   "group": "british_american"
+  },
+  "Catherine - British English": {
+   "voice_id": "lrivmCHEM3HUU4GFbeDS",
+   "group": "british_american"
+  },
+  "Phil Smith (Northern British)": {
+   "voice_id": "tWZ6sbznORyzWaRkNJTg",
+   "group": "british_american"
+  },
+  "Dusty Miller": {
+   "voice_id": "iZ6BlQ9w8LYVdZKD58my",
+   "group": "british_american"
+  },
+  "Nella - Clear & Friendly": {
+   "voice_id": "zyV9NExnnYtqebp4RJmF",
+   "group": "british_american"
+  },
+  "Roger - Laid-Back, Casual": {
+   "voice_id": "CwhRBWXzGAHq8TQ4Fs17",
+   "group": "british_american"
+  },
+  "Jessica - Playful, Bright, Warm": {
+   "voice_id": "cgSgspJ2msm6clMCkdW9",
+   "group": "british_american"
+  },
+  "Eric - Smooth, Trustworthy": {
+   "voice_id": "cjVigY5qzO86Huf0OWal",
+   "group": "british_american"
+  },
+  "Nana Margaret - Little Old Lady": {
+   "voice_id": "xIzR6egd3S3LJZbVW0c1",
+   "group": "british_american"
+  },
+  "Frank Sullivan - Warm & Authentic (60s)": {
+   "voice_id": "bRlp5mUWs01wX4H4oW4X",
+   "group": "british_american"
+  },
+  "Ava - Casual Girl Next Door": {
+   "voice_id": "acEJdA1FtEuGPjGmYhtp",
+   "group": "british_american"
+  },
+  "Jim - Casual Guy Next Door": {
+   "voice_id": "A334SjOh3NP58fm2aId7",
+   "group": "british_american"
+  },
+  "Lyra": {
+   "voice_id": "4AgcviCJZTjIebe5INcE",
+   "group": "british_american"
+  }
+ },
+ "eval": {
+  "Gerrit - Friendly German Accent": {
+   "voice_id": "k9IoIFgHU1p8OEu6LGem",
+   "group": "german"
+  },
+  "Chrissy - Calm, German-Accent": {
+   "voice_id": "L2VAaZdFwi5QvefZw36d",
+   "group": "german"
+  },
+  "Tobias - German accent": {
+   "voice_id": "VmPkIaPdP997cjIfBWRB",
+   "group": "german"
+  },
+  "Richard - Confident British Entrepreneur": {
+   "voice_id": "NIm95hMzqF8Cwl94CnWu",
+   "group": "british_american"
+  },
+  "Daniel - Warm Southern British": {
+   "voice_id": "d1m8Ymi40kmfxA6QQi8F",
+   "group": "british_american"
+  },
+  "Chris - Charming, Down-to-Earth": {
+   "voice_id": "iP95p4xoKVk53GoZ742B",
+   "group": "british_american"
+  },
+  "Elise Hart - Warm, Clear & Engaging": {
+   "voice_id": "8fwYhwfiWkLjR4FKLHSQ",
+   "group": "british_american"
+  },
+  "Will - Relaxed Optimist": {
+   "voice_id": "bIHbv24MWmeRgasZH58o",
+   "group": "british_american"
+  }
+ }
+}
