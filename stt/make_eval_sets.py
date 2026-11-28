@@ -139,18 +139,72 @@ def build(name: str, bdir: Path, voices: list[str]) -> None:
     log.info("%s: %d items, %.0f s of audio", name, len(items), dur)
 
 
+def save_set(name: str, meta: list[dict], arrays: dict[str, np.ndarray]) -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(OUT / f"{name}.npz",
+                        **{k: (v * 32767).clip(-32768, 32767).astype(np.int16) for k, v in arrays.items()})
+    (OUT / f"{name}.jsonl").write_text("".join(json.dumps(m, ensure_ascii=False) + "\n" for m in meta))
+    log.info("%s: %d items, %.0f s of audio", name, len(meta), sum(len(a) for a in arrays.values()) / 16000)
+
+
+def phone_version(clean_name: str) -> None:
+    """<set>.npz (clean 16 kHz) -> <set>_phone.npz through the benchmark's channel, seeded per id."""
+    from scipy import signal
+    meta = [json.loads(l) for l in (OUT / f"{clean_name}.jsonl").read_text().splitlines() if l.strip()]
+    with np.load(OUT / f"{clean_name}.npz") as z:
+        clean = {k: z[k].astype(np.float64) / 32768 for k in z.files}
+    arrays, out_meta = {}, []
+    for m in meta:
+        rng = random.Random(f"{bc.SEED}:{clean_name}:{m['id']}")
+        snr = round(rng.uniform(*bc.SNR_DB), 1)
+        x8 = signal.resample_poly(clean[m["id"]], 1, 2)
+        arrays[m["id"]] = bc.phone_line(x8, snr, np.random.default_rng(rng.randrange(2**31)))
+        out_meta.append({**m, "snr_db": snr})
+    save_set(f"{clean_name}_phone", out_meta, arrays)
+
+
+def eleven_eval() -> None:
+    """ElevenLabs eval voices (never used for training) reading stt/eleven_eval_lines.txt."""
+    el = STT / "data" / "eleven"
+    rows = [json.loads(l) for l in (el / "segments.jsonl").read_text().splitlines() if l.strip()]
+    ok = {}
+    for line in (el / "split_log.jsonl").read_text().splitlines():
+        j = json.loads(line)
+        ok[j["key"]] = j["ok"]
+    rows = [r for r in rows if r["split"] == "eval" and ok.get(r["key"])]
+    arrays, meta, seen = {}, [], set()
+    for r in rows:
+        iid = f"{r['key']}_{r['idx']}"
+        if iid in seen:
+            continue
+        seen.add(iid)
+        with np.load(el / "seg" / f"{r['key']}.npz") as z:
+            arrays[iid] = z[str(r["idx"])].astype(np.float64) / 32768
+        meta.append({"id": iid, "ref": r["text"], "kind": "eleven_eval", "voice": r["voice"], "group": r["group"]})
+    save_set("eleven_eval", meta, arrays)
+    phone_version("eleven_eval")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--bench-dir")
     ap.add_argument("--only", default="bench_turns,bench_calls,bench_clean,digits,accent_tts")
+    ap.add_argument("--phone", default="", help="comma list of clean sets to also render through the bench channel")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     os.environ.setdefault("OMP_NUM_THREADS", "1")
-    bdir = bench_dir(args.bench_dir)
-    log.info("benchmark from %s", bdir)
-    voices = bc.available_voices()
-    for name in args.only.split(","):
-        build(name.strip(), bdir, voices)
+    names = [n.strip() for n in args.only.split(",") if n.strip()]
+    if "eleven_eval" in names:
+        names.remove("eleven_eval")
+        eleven_eval()
+    if names:
+        bdir = bench_dir(args.bench_dir)
+        log.info("benchmark from %s", bdir)
+        voices = bc.available_voices()
+        for name in names:
+            build(name, bdir, voices)
+    for name in [n.strip() for n in args.phone.split(",") if n.strip()]:
+        phone_version(name)
     return 0
 
 

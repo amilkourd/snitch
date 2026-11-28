@@ -13,11 +13,15 @@ default) or a path to a CTranslate2 model directory.
 WHISPER_MODEL=stt/models/ft-base-v1 .venv/bin/uvicorn server.main:app --port 8000
 ```
 
-`stt/models/` is gitignored. Get a trained model from the Modal Volume:
+`stt/models/` is gitignored. Get a trained model from the Modal Volume (download into an
+existing folder, then rename; `volume get` straight to a new path can write a single file):
 
 ```bash
-stt/.venv/bin/modal volume get snitch-stt /runs/ft-base-v1/ct2-int8 stt/models/ft-base-v1
+mkdir -p stt/models/_dl && stt/.venv/bin/modal volume get snitch-stt /runs/ft-base-v1/ct2-int8 stt/models/_dl/ && mv stt/models/_dl/ct2-int8 stt/models/ft-base-v1 && rmdir stt/models/_dl
 ```
+
+Use an absolute path in `WHISPER_MODEL` if the server runs from another folder (the models
+are not in git, so copy `stt/models/<name>` to the checkout that runs the server).
 
 ## Reproduce
 

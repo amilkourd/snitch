@@ -42,10 +42,18 @@ image = (
     .pip_install(
         "torch==2.5.1", "transformers==4.46.3", "accelerate==1.1.1", "numpy==1.26.4", "scipy==1.14.1",
         "soundfile==0.12.1", "pyarrow==18.1.0", "httpx==0.27.2", "whisper-normalizer==1.0.1",
-        "ctranslate2==4.5.0", "sentencepiece==0.2.0",
+        "sentencepiece==0.2.0",
     )
     .env({"HF_HOME": "/hf", "TOKENIZERS_PARALLELISM": "false"})
     .add_local_file(HERE / "channel.py", "/root/channel.py")
+)
+
+# CTranslate2 conversion runs in its own CPU image: the ctranslate2 4.5 wheel cannot load in
+# Modal's sandbox ("cannot enable executable stack"); 4.9.1 matches the laptop's faster-whisper.
+ct2_image = (
+    modal.Image.debian_slim(python_version="3.11")
+    .pip_install("torch==2.5.1", index_url="https://download.pytorch.org/whl/cpu")
+    .pip_install("ctranslate2==4.9.1", "transformers==4.57.1", "numpy==1.26.4", "sentencepiece==0.2.0")
 )
 
 SR = 16000
@@ -484,12 +492,6 @@ def train(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs:
     trainer.save_model(str(best))
     tok.save_pretrained(str(best))
     fe.save_pretrained(str(best))
-    ct2 = run_dir / "ct2-int8"
-    if ct2.exists():
-        shutil.rmtree(ct2)
-    subprocess.run(["ct2-transformers-converter", "--model", str(best), "--output_dir", str(ct2),
-                    "--quantization", "int8", "--copy_files", "tokenizer.json", "preprocessor_config.json"],
-                   check=True)
     shutil.rmtree(run_dir / "ckpt", ignore_errors=True)
     out = {"run": run, "base": base, "steps": steps, "epochs": epochs, "lr": lr, "batch": batch,
            "train_counts": counts, "val_n": len(val_items), "qc_dropped": dropped,
@@ -499,6 +501,27 @@ def train(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs:
     (run_dir / "metrics.json").write_text(json.dumps(out, indent=1))
     vol.commit()
     return {k: v for k, v in out.items() if k != "log"}
+
+
+@app.function(image=ct2_image, cpu=8, memory=32768, timeout=1800, volumes={"/vol": vol})
+def convert(run: str) -> str:
+    """/vol/runs/<run>/best (HF) -> /vol/runs/<run>/ct2-int8 (faster-whisper, int8)."""
+    import shutil
+    import subprocess
+    vol.reload()
+    best, ct2 = Path("/vol/runs") / run / "best", Path("/vol/runs") / run / "ct2-int8"
+    if ct2.exists():
+        shutil.rmtree(ct2)
+    subprocess.run(["ct2-transformers-converter", "--model", str(best), "--output_dir", str(ct2),
+                    "--quantization", "int8", "--copy_files", "tokenizer.json", "preprocessor_config.json"],
+                   check=True)
+    vol.commit()
+    return str(ct2)
+
+
+@app.local_entrypoint()
+def convert_run(run: str = "ft-base-v1"):
+    print(convert.remote(run))
 
 
 def _group(rows: list[dict]):
@@ -514,6 +537,7 @@ def train_run(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epo
               eval_every: int = 300, val_max: int = 700):
     res = train.remote(base=base, run=run, epochs=epochs, lr=lr, batch=batch, eleven_rep=eleven_rep,
                        max_steps=max_steps, eval_every=eval_every, val_max=val_max)
+    res["ct2"] = convert.remote(run)
     print(json.dumps(res, indent=1))
     out = HERE / "results" / f"train_{run}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
