@@ -1,0 +1,515 @@
+"""Fine-tune whisper (base.en / small.en) for dirty phone-call audio on a Modal H100.
+
+Data on the Modal Volume `snitch-stt` (mounted at /vol):
+  /vol/say/      macOS `say` renders of stt/corpus.py lines (clean 16 kHz, npz shards + jsonl)
+  /vol/eleven/   ElevenLabs renders of a subset of the same lines (train voices only)
+  /vol/real/     real human speech, built here by prep_real(): LibriSpeech train-clean-100 and
+                 VoxPopuli English (many non-native European speakers), labelled with
+                 whisper-large-v3 pseudo-labels (whisper's own casing, punctuation and numbers)
+                 and kept only where the pseudo-label agrees with the human transcript
+  /vol/qc/       whisper-large-v3 WER of every TTS clip vs its target (drops garbled renders)
+  /vol/evalsets/ real-speech eval sets for stt/eval_wer.py (LibriSpeech test-clean, accented
+                 VoxPopuli, EdAcc German L1), built by prep_eval()
+  /vol/runs/<run>/  checkpoints, metrics, and ct2-int8/ (the faster-whisper model)
+
+Every training example goes through stt/channel.py on the fly (a new random phone line each time).
+
+    modal volume put snitch-stt stt/data/say /say           # upload (see stt/README.md)
+    modal run stt/train_modal.py::prep                     # real speech + eval sets + TTS QC
+    modal run stt/train_modal.py::train_run --base openai/whisper-base.en --run ft-base-v1
+    modal volume get snitch-stt /runs/ft-base-v1/ct2-int8 stt/models/ft-base-v1
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import time
+from pathlib import Path
+
+import modal
+
+APP = "snitch-stt"
+app = modal.App(APP)
+vol = modal.Volume.from_name("snitch-stt", create_if_missing=True)
+hf_vol = modal.Volume.from_name("snitch-stt-hf", create_if_missing=True)
+HERE = Path(__file__).resolve().parent
+
+image = (
+    modal.Image.debian_slim(python_version="3.11")
+    .apt_install("libsndfile1")
+    .pip_install(
+        "torch==2.5.1", "transformers==4.46.3", "accelerate==1.1.1", "numpy==1.26.4", "scipy==1.14.1",
+        "soundfile==0.12.1", "pyarrow==18.1.0", "httpx==0.27.2", "whisper-normalizer==1.0.1",
+        "ctranslate2==4.5.0", "sentencepiece==0.2.0",
+    )
+    .env({"HF_HOME": "/hf", "TOKENIZERS_PARALLELISM": "false"})
+    .add_local_file(HERE / "channel.py", "/root/channel.py")
+)
+
+SR = 16000
+TEACHER = "openai/whisper-large-v3"
+
+
+# ------------------------------------------------------------------------------- helpers
+
+def _normalizer():
+    from whisper_normalizer.english import EnglishTextNormalizer
+    n = EnglishTextNormalizer()
+    run = re.compile(r"\b\d(?: \d)+\b")
+    return lambda s: run.sub(lambda m: m.group(0).replace(" ", ""), n(s))
+
+
+def _edits(r: list[str], h: list[str]) -> int:
+    d = list(range(len(h) + 1))
+    for i in range(1, len(r) + 1):
+        prev, d[0] = d[0], i
+        for j in range(1, len(h) + 1):
+            cur = min(d[j] + 1, d[j - 1] + 1, prev + (r[i - 1] != h[j - 1]))
+            prev, d[j] = d[j], cur
+    return d[len(h)]
+
+
+def _wer(norm, ref: str, hyp: str) -> float:
+    r, h = norm(ref).split(), norm(hyp).split()
+    return _edits(r, h) / max(1, len(r))
+
+
+def _parquet(dataset: str, config: str, split: str, idx: int) -> Path:
+    """Download one auto-converted parquet shard of a HF dataset (cached on the hf volume)."""
+    import httpx
+    dst = Path("/hf/parquet") / dataset.replace("/", "__") / config / split / f"{idx}.parquet"
+    if dst.exists() and dst.stat().st_size > 0:
+        return dst
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    url = f"https://huggingface.co/api/datasets/{dataset}/parquet/{config}/{split}/{idx}.parquet"
+    tmp = dst.with_suffix(".part")
+    with httpx.stream("GET", url, follow_redirects=True, timeout=httpx.Timeout(60, read=600)) as r:
+        r.raise_for_status()
+        with tmp.open("wb") as f:
+            for chunk in r.iter_bytes(1 << 20):
+                f.write(chunk)
+    tmp.rename(dst)
+    hf_vol.commit()
+    return dst
+
+
+def _decode(audio_struct: dict):
+    import io
+
+    import numpy as np
+    import soundfile as sf
+    from scipy import signal
+    data, sr = sf.read(io.BytesIO(audio_struct["bytes"]), dtype="float32", always_2d=False)
+    if data.ndim > 1:
+        data = data.mean(axis=1)
+    if sr != SR:
+        g = np.gcd(sr, SR)
+        data = signal.resample_poly(data, SR // g, sr // g).astype("float32")
+    return data
+
+
+def _rows(path: Path, columns: list[str]):
+    import pyarrow.parquet as pq
+    pf = pq.ParquetFile(path)
+    for batch in pf.iter_batches(batch_size=256, columns=columns):
+        yield from batch.to_pylist()
+
+
+def _save_shards(items: list[dict], audio: dict, out: Path, prefix: str, shard: int = 1000) -> None:
+    import numpy as np
+    out.mkdir(parents=True, exist_ok=True)
+    lines = []
+    for s in range(0, len(items), shard):
+        chunk = items[s:s + shard]
+        name = f"{prefix}_{s // shard:02d}"
+        np.savez(out / f"{name}.npz", **{it["key"]: (audio[it["key"]] * 32767).clip(-32768, 32767).astype("int16")
+                                         for it in chunk})
+        for it in chunk:
+            lines.append(json.dumps({**it, "shard": name}, ensure_ascii=False))
+    (out / f"{prefix}.jsonl").write_text("\n".join(lines) + "\n")
+
+
+def _teacher():
+    import torch
+    from transformers import pipeline
+    return pipeline("automatic-speech-recognition", model=TEACHER, torch_dtype=torch.float16, device="cuda:0")
+
+
+def _transcribe(pipe, arrays: list, bs: int = 32) -> list[str]:
+    out = pipe([{"raw": a, "sampling_rate": SR} for a in arrays], batch_size=bs,
+               generate_kwargs={"language": "en", "task": "transcribe"}, return_timestamps=False)
+    return [o["text"].strip() for o in out]
+
+
+# ------------------------------------------------------------------------------- data prep
+
+@app.function(image=image, gpu="H100", cpu=16, memory=65536, timeout=4 * 3600,
+              volumes={"/vol": vol, "/hf": hf_vol})
+def prep_real(libri_shards: int = 3, vox_shards: int = 1, max_wer: float = 0.15) -> dict:
+    """Real speech for training: decode, keep 1-15 s, pseudo-label with large-v3, filter by WER."""
+    norm = _normalizer()
+    pipe = _teacher()
+    stats = {}
+    for name, dataset, config, split, n_shards, text_col, cols in [
+        ("libri", "openslr/librispeech_asr", "all", "train.clean.100", libri_shards, "text",
+         ["id", "audio", "text", "speaker_id"]),
+        ("vox", "facebook/voxpopuli", "en", "train", vox_shards, "raw_text",
+         ["audio_id", "audio", "raw_text", "normalized_text", "speaker_id"]),
+    ]:
+        items, audio = [], {}
+        for idx in range(n_shards):
+            p = _parquet(dataset, config, split, idx)
+            for row in _rows(p, cols):
+                ref = (row.get(text_col) or "").strip()
+                if not ref:
+                    continue
+                a = _decode(row["audio"])
+                if not 1.0 <= len(a) / SR <= 15.0:
+                    continue
+                key = f"{name}_{row.get('id') or row.get('audio_id')}"
+                audio[key] = a
+                items.append({"key": key, "ref": ref, "speaker": str(row.get("speaker_id")), "source": name,
+                              "dur_s": round(len(a) / SR, 2)})
+        t0 = time.time()
+        hyps = []
+        for s in range(0, len(items), 512):
+            hyps += _transcribe(pipe, [audio[it["key"]] for it in items[s:s + 512]])
+        kept = []
+        for it, h in zip(items, hyps):
+            w = _wer(norm, it["ref"], h)
+            if w <= max_wer and h:
+                kept.append({**it, "text": h, "teacher_wer": round(w, 3)})
+        kept_audio = {it["key"]: audio[it["key"]] for it in kept}
+        _save_shards(kept, kept_audio, Path("/vol/real"), name)
+        vol.commit()
+        stats[name] = {"decoded": len(items), "kept": len(kept), "hours": round(sum(i["dur_s"] for i in kept) / 3600, 2),
+                       "label_s": round(time.time() - t0)}
+        print(name, stats[name], flush=True)
+    (Path("/vol/real") / "stats.json").write_text(json.dumps(stats, indent=1))
+    vol.commit()
+    return stats
+
+
+@app.function(image=image, cpu=8, memory=32768, timeout=3 * 3600, volumes={"/vol": vol, "/hf": hf_vol})
+def prep_eval(n: int = 200) -> dict:
+    """Held-out real-speech eval sets in stt/eval_wer.py's format (id, ref + int16 npz)."""
+    import random
+
+    import numpy as np
+    out = Path("/vol/evalsets")
+    out.mkdir(parents=True, exist_ok=True)
+    stats = {}
+
+    def save(name: str, rows: list[dict], audio: dict) -> None:
+        np.savez_compressed(out / f"{name}.npz", **{r["id"]: (audio[r["id"]] * 32767).clip(-32768, 32767).astype("int16")
+                                                     for r in rows})
+        (out / f"{name}.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+        stats[name] = len(rows)
+        vol.commit()
+
+    # LibriSpeech test-clean: general clean English
+    rows, audio = [], {}
+    for row in _rows(_parquet("openslr/librispeech_asr", "all", "test.clean", 0), ["id", "audio", "text"]):
+        a = _decode(row["audio"])
+        if 1.5 <= len(a) / SR <= 15:
+            rows.append({"id": f"lc_{row['id']}", "ref": row["text"].lower(), "kind": "librispeech"})
+            audio[rows[-1]["id"]] = a
+    random.Random(0).shuffle(rows)
+    save("libri_clean", rows[:n], audio)
+
+    # VoxPopuli accented English (non-native speakers in the European Parliament)
+    rows, audio, accents = [], {}, {}
+    for idx in range(2):
+        for row in _rows(_parquet("facebook/voxpopuli", "en_accented", "test", idx),
+                         ["audio_id", "audio", "raw_text", "normalized_text", "accent"]):
+            acc = str(row.get("accent"))
+            accents[acc] = accents.get(acc, 0) + 1
+            ref = (row.get("normalized_text") or row.get("raw_text") or "").strip()
+            if not ref:
+                continue
+            a = _decode(row["audio"])
+            if 1.5 <= len(a) / SR <= 15:
+                rows.append({"id": f"va_{row['audio_id']}", "ref": ref, "kind": "voxpopuli_accented", "accent": acc})
+                audio[rows[-1]["id"]] = a
+    random.Random(0).shuffle(rows)
+    de = [r for r in rows if r["accent"].lower() in ("de", "en_de", "german")]
+    save("vox_accented", rows[:n], audio)
+    if de:
+        save("vox_german", de[:n], audio)
+    stats["vox_accents"] = accents
+
+    # EdAcc (conversational, many L1s): German L1 speakers
+    rows, audio, l1s = [], {}, {}
+    for idx in range(10):
+        for row in _rows(_parquet("edinburghcstr/edacc", "default", "test", idx), ["audio", "text", "l1", "accent", "speaker"]):
+            l1 = str(row.get("l1"))
+            l1s[l1] = l1s.get(l1, 0) + 1
+            if "german" not in l1.lower():
+                continue
+            ref = re.sub(r"<[^>]*>", " ", row.get("text") or "").strip()
+            ref = " ".join(ref.split())
+            if len(ref.split()) < 3:
+                continue
+            a = _decode(row["audio"])
+            if 1.5 <= len(a) / SR <= 15:
+                rows.append({"id": f"ed_{len(rows):04d}", "ref": ref, "kind": "edacc_german", "speaker": row.get("speaker")})
+                audio[rows[-1]["id"]] = a
+        if len(rows) >= 3 * n:
+            break
+    random.Random(0).shuffle(rows)
+    save("edacc_german", rows[:n], audio)
+    stats["edacc_l1"] = l1s
+    (out / "stats.json").write_text(json.dumps(stats, indent=1))
+    vol.commit()
+    return stats
+
+
+@app.function(image=image, gpu="H100", cpu=8, memory=65536, timeout=3 * 3600, volumes={"/vol": vol, "/hf": hf_vol})
+def qc_tts() -> dict:
+    """large-v3 WER of every clean TTS clip against its target text -> /vol/qc/<source>.jsonl."""
+    import numpy as np
+    norm = _normalizer()
+    pipe = _teacher()
+    out = Path("/vol/qc")
+    out.mkdir(parents=True, exist_ok=True)
+    stats = {}
+    for source, man_path in [("say", Path("/vol/say/manifest.jsonl")), ("eleven", Path("/vol/eleven/segments.jsonl"))]:
+        if not man_path.exists():
+            continue
+        man = [json.loads(l) for l in man_path.read_text().splitlines() if l.strip()]
+        res = []
+        for group in _group_by_shard(man, source):
+            shard_path, rows = group
+            with np.load(shard_path) as z:
+                arrays = [z[_audio_key(r, source)].astype("float32") / 32768 for r in rows]
+            hyps = _transcribe(pipe, arrays)
+            for r, h in zip(rows, hyps):
+                res.append({"key": _item_key(r, source), "wer": round(_wer(norm, r["text"], h), 3), "hyp": h})
+        (out / f"{source}.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in res))
+        w = np.array([x["wer"] for x in res])
+        stats[source] = {"n": len(res), "mean_wer": round(float(w.mean()), 3),
+                         "over_0.3": int((w > 0.3).sum()), "over_0.5": int((w > 0.5).sum())}
+        print(source, stats[source], flush=True)
+    vol.commit()
+    return stats
+
+
+def _audio_key(r: dict, source: str) -> str:
+    return r["id"] if source == "say" else str(r["idx"])
+
+
+def _item_key(r: dict, source: str) -> str:
+    return f"say:{r['id']}" if source == "say" else f"eleven:{r['key']}:{r['idx']}"
+
+
+def _group_by_shard(man: list[dict], source: str):
+    groups: dict[str, list[dict]] = {}
+    for r in man:
+        p = f"/vol/say/{r['shard']}.npz" if source == "say" else f"/vol/eleven/seg/{r['key']}.npz"
+        groups.setdefault(p, []).append(r)
+    return list(groups.items())
+
+
+@app.local_entrypoint()
+def prep(real: bool = True, evalsets: bool = True, qc: bool = True):
+    calls = []
+    if real:
+        calls.append(("real", prep_real.spawn()))
+    if evalsets:
+        calls.append(("eval", prep_eval.spawn()))
+    if qc:
+        calls.append(("qc", qc_tts.spawn()))
+    for name, c in calls:
+        print(name, json.dumps(c.get(), indent=1))
+
+
+# ------------------------------------------------------------------------------- training
+
+@app.function(image=image, gpu="H100", cpu=24, memory=131072, timeout=6 * 3600,
+              volumes={"/vol": vol, "/hf": hf_vol})
+def train(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs: float = 3.0,
+          lr: float = 2.5e-5, batch: int = 64, eleven_rep: int = 2, real_frac: float = 1.0,
+          say_max_wer: float = 0.4, eleven_max_wer: float = 0.3, warmup: int = 300,
+          eval_every: int = 300, seed: int = 17) -> dict:
+    import random
+    import shutil
+    import subprocess
+    import sys
+
+    import numpy as np
+    import torch
+    from transformers import (Seq2SeqTrainer, Seq2SeqTrainingArguments, WhisperFeatureExtractor,
+                              WhisperForConditionalGeneration, WhisperTokenizerFast)
+
+    sys.path.insert(0, "/root")
+    from channel import degrade
+
+    t_start = time.time()
+    rng = random.Random(seed)
+    norm = _normalizer()
+    run_dir = Path("/vol/runs") / run
+    run_dir.mkdir(parents=True, exist_ok=True)
+
+    # ---- load all clean audio + targets
+    audio: dict[str, np.ndarray] = {}
+    items: list[dict] = []
+    qc = {}
+    for src in ("say", "eleven"):
+        p = Path(f"/vol/qc/{src}.jsonl")
+        if p.exists():
+            qc.update({j["key"]: j["wer"] for j in map(json.loads, p.read_text().splitlines()) if j})
+    dropped = {"say": 0, "eleven": 0}
+    say_man = [json.loads(l) for l in Path("/vol/say/manifest.jsonl").read_text().splitlines() if l.strip()]
+    for shard, rows in _group_by_shard(say_man, "say"):
+        with np.load(shard) as z:
+            for r in rows:
+                k = _item_key(r, "say")
+                if qc.get(k, 0.0) > say_max_wer:
+                    dropped["say"] += 1
+                    continue
+                audio[k] = z[r["id"]]
+                items.append({"key": k, "text": r["text"], "source": "say", "line": r["id"]})
+    el_path = Path("/vol/eleven/segments.jsonl")
+    if el_path.exists():
+        el_man = [json.loads(l) for l in el_path.read_text().splitlines() if l.strip()]
+        el_man = [r for r in el_man if r["split"] == "train"]
+        for shard, rows in _group_by_shard(el_man, "eleven"):
+            with np.load(shard) as z:
+                for r in rows:
+                    k = _item_key(r, "eleven")
+                    if qc.get(k, 0.0) > eleven_max_wer:
+                        dropped["eleven"] += 1
+                        continue
+                    audio[k] = z[str(r["idx"])]
+                    items.append({"key": k, "text": r["text"], "source": "eleven", "line": r["line_id"]})
+    for jl in sorted(Path("/vol/real").glob("*.jsonl")):
+        rows = [json.loads(l) for l in jl.read_text().splitlines() if l.strip()]
+        if real_frac < 1.0:
+            rows = rows[: int(len(rows) * real_frac)]
+        for shard, rr in _group(rows):
+            with np.load(f"/vol/real/{shard}.npz") as z:
+                for r in rr:
+                    audio[r["key"]] = z[r["key"]]
+                    items.append({"key": r["key"], "text": r["text"], "source": r["source"], "line": r["key"]})
+
+    # ---- validation split: held-out lines (both takes / all voices of a line go together)
+    lines = sorted({it["line"] for it in items})
+    rng.shuffle(lines)
+    val_lines = set(lines[: max(300, len(lines) // 40)])
+    train_items = [it for it in items if it["line"] not in val_lines]
+    val_items = [it for it in items if it["line"] in val_lines]
+    rng.shuffle(val_items)
+    val_items = val_items[:700]
+    train_items = train_items + [it for it in train_items if it["source"] == "eleven"] * (eleven_rep - 1)
+    counts = {s: sum(1 for it in train_items if it["source"] == s) for s in ("say", "eleven", "libri", "vox")}
+    print("train items", counts, "val", len(val_items), "dropped by QC", dropped, flush=True)
+
+    fe = WhisperFeatureExtractor.from_pretrained(base)
+    tok = WhisperTokenizerFast.from_pretrained(base)
+    model = WhisperForConditionalGeneration.from_pretrained(base)
+    model.config.apply_spec_augment = True
+    model.config.mask_time_prob = 0.05
+    model.config.mask_feature_prob = 0.05
+    model.config.mask_feature_length = 10
+    model.config.dropout = 0.05
+    model.generation_config.forced_decoder_ids = None
+    model.config.forced_decoder_ids = None
+
+    pool_keys = rng.sample([it["key"] for it in items], min(800, len(items)))
+    pool = [audio[k] for k in pool_keys]
+
+    class SpeechSet(torch.utils.data.Dataset):
+        def __init__(self, rows: list[dict], train_mode: bool):
+            self.rows, self.train_mode = rows, train_mode
+
+        def __len__(self) -> int:
+            return len(self.rows)
+
+        def __getitem__(self, i: int) -> dict:
+            it = self.rows[i]
+            a = audio[it["key"]].astype(np.float32) / 32768.0
+            r = np.random.default_rng() if self.train_mode else np.random.default_rng(1000 + i)
+            a = degrade(a, r, pool)[: 30 * SR]
+            feats = fe(a, sampling_rate=SR, return_tensors="np").input_features[0]
+            return {"input_features": feats, "labels": tok(it["text"]).input_ids}
+
+    start_id = model.config.decoder_start_token_id
+
+    def collate(batch: list[dict]) -> dict:
+        feats = torch.tensor(np.stack([b["input_features"] for b in batch]))
+        lab = tok.pad({"input_ids": [b["labels"] for b in batch]}, return_tensors="pt")
+        labels = lab["input_ids"].masked_fill(lab["attention_mask"].ne(1), -100)
+        if (labels[:, 0] == start_id).all():
+            labels = labels[:, 1:]
+        return {"input_features": feats, "labels": labels}
+
+    def metrics(pred) -> dict:
+        p, l = pred.predictions, pred.label_ids
+        p = np.where(p != -100, p, tok.pad_token_id)
+        l = np.where(l != -100, l, tok.pad_token_id)
+        hyp = tok.batch_decode(p, skip_special_tokens=True)
+        ref = tok.batch_decode(l, skip_special_tokens=True)
+        e = n = 0
+        for r_, h_ in zip(ref, hyp):
+            rr, hh = norm(r_).split(), norm(h_).split()
+            e += _edits(rr, hh)
+            n += len(rr)
+        return {"wer": e / max(1, n)}
+
+    steps = int(epochs * len(train_items) / batch)
+    args = Seq2SeqTrainingArguments(
+        output_dir=str(run_dir / "ckpt"), per_device_train_batch_size=batch, per_device_eval_batch_size=64,
+        learning_rate=lr, warmup_steps=warmup, max_steps=steps, lr_scheduler_type="linear", weight_decay=0.01,
+        bf16=True, eval_strategy="steps", eval_steps=eval_every, save_strategy="steps", save_steps=eval_every,
+        save_total_limit=2, load_best_model_at_end=True, metric_for_best_model="wer", greater_is_better=False,
+        predict_with_generate=True, generation_max_length=160, generation_num_beams=1, logging_steps=25,
+        dataloader_num_workers=20, dataloader_persistent_workers=True, report_to="none",
+        remove_unused_columns=False, seed=seed,
+    )
+    trainer = Seq2SeqTrainer(model=model, args=args, train_dataset=SpeechSet(train_items, True),
+                             eval_dataset=SpeechSet(val_items, False), data_collator=collate,
+                             compute_metrics=metrics)
+    base_eval = trainer.evaluate()
+    print("base model on val:", base_eval, flush=True)
+    trainer.train()
+    final_eval = trainer.evaluate()
+    best = run_dir / "best"
+    if best.exists():
+        shutil.rmtree(best)
+    trainer.save_model(str(best))
+    tok.save_pretrained(str(best))
+    fe.save_pretrained(str(best))
+    ct2 = run_dir / "ct2-int8"
+    if ct2.exists():
+        shutil.rmtree(ct2)
+    subprocess.run(["ct2-transformers-converter", "--model", str(best), "--output_dir", str(ct2),
+                    "--quantization", "int8", "--copy_files", "tokenizer.json", "preprocessor_config.json"],
+                   check=True)
+    shutil.rmtree(run_dir / "ckpt", ignore_errors=True)
+    out = {"run": run, "base": base, "steps": steps, "epochs": epochs, "lr": lr, "batch": batch,
+           "train_counts": counts, "val_n": len(val_items), "qc_dropped": dropped,
+           "val_wer_base": base_eval.get("eval_wer"), "val_wer_final": final_eval.get("eval_wer"),
+           "log": trainer.state.log_history, "minutes": round((time.time() - t_start) / 60, 1),
+           "gpu": torch.cuda.get_device_name(0)}
+    (run_dir / "metrics.json").write_text(json.dumps(out, indent=1))
+    vol.commit()
+    return {k: v for k, v in out.items() if k != "log"}
+
+
+def _group(rows: list[dict]):
+    groups: dict[str, list[dict]] = {}
+    for r in rows:
+        groups.setdefault(r["shard"], []).append(r)
+    return list(groups.items())
+
+
+@app.local_entrypoint()
+def train_run(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs: float = 3.0,
+              lr: float = 2.5e-5, batch: int = 64, eleven_rep: int = 2):
+    res = train.remote(base=base, run=run, epochs=epochs, lr=lr, batch=batch, eleven_rep=eleven_rep)
+    print(json.dumps(res, indent=1))
+    out = HERE / "results" / f"train_{run}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(res, indent=1) + "\n")
