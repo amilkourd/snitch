@@ -8,14 +8,34 @@ Review thresholds: every test row read by hand (no team review available; the ag
 Run sizes: smoke 128 rows (test smokes 32 to 64), first train set 1,500 rows, top-up 300 to 700 rows
 Scope: model/use-case.md · Coverage table: § Log, 2026-11-28 test set
 
-Phase status: 0 done · 1 done · 2 done · 3 done; test set v2 (contract 85a61f9 rules) · 4 cycle 2 in progress (train set v2 under the rules, two students) · 5 local serving done
+Phase status: 0 done · 1 done · 2 done · 3 done; test set v2 (contract 85a61f9 rules) · 4 done (cycle 2: both students at the teacher on test v2) · 5 local serving done
 Root Dataset: e148ec91-d484-411e-ba72-40483bbf6572 (D5: frozen round-2 prompt, final test set, seeds v2, final train config) · D3 61749cbb holds the same prompt and test (teacher evals TE5, TE6)
 Test set: model/dataset/test/ (216 rows: 115 STT style, 101 clean; every tactic on 25+ rows; 18 rows with no tactic) · flagged rows: `debatable` field in model/dataset/test/test_labels.jsonl (9 rows)
 Target: the teacher's score (distil-hackathon) · Teacher score (frozen prompt, final test, 4 runs TE3-TE6): exact 0.940, 0.940, 0.921, 0.949 (mean 0.938), micro-F1 0.985, 0.984, 0.981, 0.987 (mean 0.984) · Noise: evaluation ±0.015 exact and ±0.003 micro-F1 on the frozen prompt (round 1 swung ±0.03); training ±0.01 exact (iteration 3 with seeds 123 and 7: 0.806 vs 0.787) · Base students (local llama-server, contract request): Qwen3-0.6B Q8_0 exact 0.130, micro-F1 0.225; Qwen3-1.7B Q4_K_M exact 0.204, micro-F1 0.521 (platform base 0.6B: binary 0.130)
 Production model: none
-Best model: M7 ba5ededa (Qwen3-0.6B, exact 0.843, served on :8001) · Best Dataset: D9 d01f7cf7
+Best models (test v2, leak-free train set E2 39e56aec): M12 b9923121 LFM2.5-350M exact 0.838 / micro-F1 0.953; M13 ae37e695 Qwen3-0.6B 0.838 / 0.955, served on :8001
 
-## Result: teacher vs student vs base
+## Final result (test set v2): teacher vs students vs base
+
+Internal test set v2 (216 rows, frozen prompt, contract 85a61f9 rules). Students trained on the
+leak-free train set E2. Latency: contract request with n-gram speculative decoding on the M5 Max,
+measured back to back while the benchmark agent's whisper job loaded the machine (load ≈ 8.8);
+on a quiet machine the same files ran at about 73 ms (LFM), 108 ms (Qwen) and 95 ms (base) p50.
+
+| Model | Size on disk | Exact (platform) | Exact / micro-F1 (laptop Q8_0) | Exact STT / clean | Parse fail | Latency p50 / p95 (loaded) |
+|---|---|---|---|---|---|---|
+| Teacher zai.glm-5.3-low-thinking (6 runs) | cloud | 0.848 (0.824–0.866) | micro-F1 0.962 | 0.82–0.84 / 0.83–0.85 | 0 | - |
+| **LFM2.5-350M student, M12** | **379 MB** | **0.838** | **0.843 / 0.954** | 0.817 / 0.861 | 0 | **97 / 153 ms** |
+| **Qwen3-0.6B student, M13 (:8001)** | 639 MB | **0.838** | 0.824 / 0.949 | 0.826 / 0.851 | 0 | 169 / 204 ms |
+| Base Qwen3-0.6B (:8002) | 805 MB | 0.148 | 0.148 / 0.225 | 0.113 / 0.149 | 0 | 116 / 139 ms |
+| Base LFM2.5-350M | 379 MB | 0.102 | 0.102 / 0.004 | 0.096 / 0.109 | 9.7% | 88 / 96 ms (quiet) |
+| (cycle 1) Qwen3-1.7B, M2, iteration-1 data | - | 0.699 on v2 | - | - | 0 | - |
+
+How small can it get: LFM2.5-350M matches Qwen3-0.6B (same exact match on the same data) and the
+teacher, at 60% of the file size and about 1.7× the speed. The 1.7B was 1 row above the 0.6B
+on cycle 1's first data (0.699 vs 0.694 on v2) and was dropped by the user.
+
+## Cycle-1 result (test set v1): teacher vs student vs base
 
 Internal test set (model/dataset/test, 216 rows, frozen prompt). Exact = all 10 values right.
 Unparseable output counts as all zeros; no model produced any.
@@ -128,8 +148,8 @@ Cycle-1 models re-scored on test v2 (same predictions files):
 | v2-1 | same data | none | E1 | M9 Qwen3-0.6B 6ce444e5 | 0.806 | 0.946 | 0.783 / 0.832 | 0.94 | −0.046 vs M8 | 0.94 | yes (Qwen line) |
 | v2-2 | students underfit the rules the data teaches (Qwen most) | 5 epochs instead of 3 | E1 | M10 LFM2.5-350M 0ca78c1b | 0.829 | 0.952 | 0.835 / 0.822 | 0.97 | −0.023 vs M8 | 1.56 | no (LFM keeps 3 epochs) |
 | v2-2 | same | 5 epochs | E1 | M11 Qwen3-0.6B 3ecbd864 | 0.824 | 0.952 | 0.800 / 0.851 | 0.96 | +0.018 vs M9 | 1.56 | yes (Qwen line) |
-| v2-3 | STT input is the weakest group; E1 touches the benchmark | leak filter (−317 rows) + 561 whisper-noised rows from the benchmark agent | E2 39e56aec (3,641 rows) | M12 LFM2.5-350M b9923121, 3 epochs | | | | | | 0.87 | |
-| v2-3 | same | same | E2 | M13 Qwen3-0.6B ae37e695, 5 epochs | | | | | | 1.45 | |
+| v2-3 | STT input is the weakest group; E1 touches the benchmark | leak filter (−317 rows) + 561 whisper-noised rows from the benchmark agent | E2 39e56aec (3,641 rows) | **M12 LFM2.5-350M b9923121**, 3 epochs | 0.838 | 0.953 | 0.817 / 0.861 | 0.98 | −0.014 vs M8 (noise) | 0.87 | **yes: final LFM** (leak-free) |
+| v2-3 | same | same | E2 | **M13 Qwen3-0.6B ae37e695**, 5 epochs | 0.838 | 0.955 | 0.826 / 0.851 | 0.98 | +0.014 vs M11 | 1.45 | **yes: final Qwen, on :8001** |
 
 ## Ledger, test set v1 (model/dataset/test before the contract 85a61f9 fixes, 216 rows)
 Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact, training not measured · Base 0.130 exact / 0.225 micro-F1 (Qwen3-0.6B) · closed = (score − base) / (target − base), on exact match
@@ -304,3 +324,12 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
   earlier may be inflated. Train set E2 = E1's seeds + E1's 2,771 clean generated rows + 561
   whisper-noised rows (the benchmark agent's v2_part01–02: my E1 rows spoken by 2 voices each,
   speaker-disjoint from the benchmark, content WER ≤ 0.4, labels copied, all pass the filter).
+- 2026-11-29 · Cycle 2, iteration 3 on the leak-free E2: LFM2.5-350M (M12, 3 epochs) 0.838 /
+  0.953, Qwen3-0.6B (M13, 5 epochs) 0.838 / 0.955. Both at the teacher (0.848, noise ±0.02).
+  **Loop stopped**: each student matches the teacher; LFM also had two iterations in a row
+  without a gain (v2-2 0.829, v2-3 0.838 vs M8 0.852). M12 and M13 are the final models: M8
+  scored higher, but it was trained on E1, which touches the benchmark.
+- 2026-11-29 · :8001 now serves M13 (Qwen3-0.6B, Q8_0 `snitch-0.6b-v2-3.gguf`), :8002 the base
+  Qwen3-0.6B. The LFM2.5-350M GGUF (`snitch-lfm350m-v2-3.gguf`) waits for the coordinator's
+  choice after the benchmark; to serve it: `FT_GGUF=model/artifacts/gguf/snitch-lfm350m-v2-3.gguf
+  BASE_GGUF=model/artifacts/gguf/base-LFM2.5-350M-Q8_0.gguf bash model/serve.sh`.
