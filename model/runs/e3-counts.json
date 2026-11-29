@@ -1,0 +1,24 @@
+{
+ "total": 4896,
+ "e2_seeds_and_generated": {
+  "in": 3080,
+  "paraphrase": 11,
+  "leak": 0,
+  "duplicate": 0,
+  "kept": 3069
+ },
+ "v3_generated": {
+  "in": 816,
+  "paraphrase": 0,
+  "leak": 30,
+  "duplicate": 0,
+  "kept": 786
+ },
+ "stt_shards": {
+  "in": 1044,
+  "paraphrase": 0,
+  "leak": 0,
+  "duplicate": 3,
+  "kept": 1041
+ }
+}

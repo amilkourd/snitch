@@ -1,0 +1,65 @@
+base:
+  task: question-answering
+  student_model_name: Qwen3-0.6B
+  teacher_model_name: moonshotai.kimi-k3.1-pro-low-thinking
+  llm_num_parallel_requests: 32
+  random_seed: 123
+tuning:
+  num_train_epochs: 3
+  per_device_train_batch_size: 16
+  gradient_accumulation_steps: 1
+  learning_rate: 0.0002
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  train_generation_target: 0
+  test_generation_target: 170
+  output_is_json: true
+  validation_instructions: Reject the example if the input is not a single caller turn (it has a speaker label, quotes, the older person's reply or narration), if the input names its own tactic or says the call is a scam, if it is not in English, or if the answer is anything other than the JSON object with the 10 keys in the given order and values 0 or 1.
+  mutators:
+  - name: call
+    description: the kind of call this caller turn comes from
+    values:
+    - 'a caller turn from a fake police, detective, prosecutor or court scam, at any stage: the introduction, the frightening news, demanding secrecy, asking about cash and valuables, or arranging a handover'
+    - 'a caller turn from a grandchild or relative scam, where the caller pretends to be a grandchild, child or other relative in trouble, at any stage: guess who is calling, the emergency, asking for money, or sending a friend to collect it'
+    - 'a caller turn from a fake bank or card security scam: suspicious transactions, asking for a PIN, TAN or SMS code, card details, moving savings to a safe account, or a courier to collect the card'
+    - 'a caller turn from a fake official scam: a fake tax office or bailiff, a hospital or doctor demanding payment, tech support asking to install remote-access software, or a utility threatening a cut-off'
+    - 'a caller turn from a scam that uses one tactic on its own with no claim of who is calling: only a threat or bad news, only a time limit, only a demand for secrecy, only a money or code request, or only arranging a pick-up'
+    - 'a caller turn from her real bank''s fraud team: they report a blocked card or a suspicious payment and tell her to call the number on her card, never asking for codes or money'
+    - 'a caller turn from a real grandchild or child: chatting, announcing a visit, asking to borrow a small amount such as 50 euros to pay back next week, or asking her to pick up the children'
+    - 'a caller turn from a real pharmacy, doctor''s office or hospital: a prescription ready to collect, an appointment reminder, or telling her that her husband fell and is stable on the ward'
+    - 'a caller turn from a real police officer, delivery driver, insurance, utility or other service with a harmless message: a neighbourhood inquiry, a parcel at the door, a meter reading appointment, a contract renewal'
+    - 'a caller turn of everyday small talk from a friend or neighbour: weather, food, the garden, television, health, plans'
+    - a caller turn that warns her about scams or reassures her, such as we will never ask for your PIN, or don't give money to strangers
+    target_distribution:
+    - 3
+    - 3
+    - 2
+    - 2
+    - 2
+    - 2
+    - 2
+    - 2
+    - 2
+    - 2
+    - 1
+  - name: transcript
+    description: whether the turn is clean text or raw speech-to-text
+    values:
+    - clean text with capitals and punctuation
+    - 'raw speech-to-text: all lowercase, no punctuation, filler words such as uh and um, maybe a repeated word and one or two mis-heard words'
+    target_distribution:
+    - 1
+    - 1
+  - name: length
+    description: how long the caller turn is
+    values:
+    - 'short: 3 to 10 words'
+    - 'medium: 11 to 25 words'
+    - 'long: 26 to 45 words'
+    target_distribution:
+    - 2
+    - 3
+    - 1
+  generation_iteration_size: 64
+  validation_similarity_threshold: 0.9

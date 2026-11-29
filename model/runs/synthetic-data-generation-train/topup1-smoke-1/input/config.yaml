@@ -1,0 +1,102 @@
+base:
+  llm_num_parallel_requests: 32
+  student_model_name: Qwen3-0.6B
+  task: question-answering
+  teacher_model_name: zai.glm-5.3-low-thinking
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  generation_in_single_call: 1
+  mutators:
+  - description: who is calling and what this turn of the call does
+    name: situation
+    target_distribution:
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 6
+    - 1
+    - 4
+    - 1
+    - 2
+    - 1
+    - 1
+    - 1
+    - 1
+    - 3
+    - 6
+    values:
+    - a turn from a fake police officer, detective or prosecutor who introduces themself or brings frightening news
+    - a turn from a fake police caller who tells her to keep the call secret or not to hang up
+    - a turn from a fake police caller who asks about her cash, gold or jewellery, or arranges for an officer or courier to collect them
+    - 'a turn from a fake grandchild or other relative opening the call: guess who, a new number, a broken phone'
+    - a turn from a fake grandchild or other relative describing an emergency (accident, arrest, debt, hospital) and asking for money fast
+    - a turn from a fake grandchild or other relative who sends a friend, colleague or courier to collect the money
+    - a turn from a fake bank security caller who reports suspicious payments or asks for a PIN, TAN, SMS code or card details
+    - a turn from a fake bank caller who asks her to move her savings to a safe account or to hand over her bank card
+    - a turn from a fake official (tax office, court bailiff, hospital billing, tech support, utility) who demands a payment, a code or remote access
+    - a turn from a scam caller that uses only one or two tactics and says nothing about who is calling
+    - a turn from her real bank, card issuer or fraud team with a harmless message that asks for no code and no money
+    - a turn from a real grandchild or child who chats, plans a visit, or borrows a small sum to pay back later
+    - a turn from a real hospital, doctor, pharmacy, insurance or office with a harmless message, including bad news told calmly
+    - a turn from a real police officer, delivery driver, neighbour or service with a harmless message, including innocent pick-ups of parcels, prescriptions or children
+    - a turn of everyday small talk with no tactic at all
+    - a turn from a caller who warns her about scams or says they will never ask for codes or money
+    - a turn from a scam caller asking for a PIN, TAN, SMS or verification code, a card number or the digits on the back, an online banking login, or to install remote-access software, with or without saying who is calling
+  - description: how clean the speech-to-text transcript is
+    name: transcript_style
+    target_distribution:
+    - 0.14285714285714285
+    - 0.14285714285714285
+    - 0.2857142857142857
+    - 0.42857142857142855
+    values:
+    - written cleanly, with normal capitals and punctuation
+    - 'written as speech-to-text output: all lowercase, no punctuation, with a filler word or two (uh, um, so, like, you know)'
+    - 'written as noisy speech-to-text output: all lowercase, no punctuation, fillers, a repeated or cut-off word, and one or two mis-heard words (for example pollice for police, sparkassen for sparkasse, ten code for tan code)'
+    - 'written as whisper speech-to-text output made lowercase: commas, full stops and question marks kept, and any amount, phone number or time written in digits the way whisper writes them (a euro sign, a clock time), maybe one filler or mis-heard word'
+  - description: how long the caller turn is
+    name: length
+    target_distribution:
+    - 4
+    - 2
+    - 1
+    values:
+    - 'short: one fragment of 3 to 10 words, as speech-to-text cuts a turn'
+    - 'medium: one or two sentences, 11 to 25 words'
+    - 'long: two or three sentences, 26 to 45 words'
+  - description: names and places to use if the turn mentions any
+    name: details
+    values:
+    - 'if the turn names anyone or anywhere: she is Mrs. Albrecht, a relative or friend is Jan, the town is Freiburg'
+    - 'if the turn names anyone or anywhere: she is Mrs. Okafor, a relative or friend is Mehmet, the town is Duisburg'
+    - 'if the turn names anyone or anywhere: she is Mrs. Lindqvist, a relative or friend is Paula, the town is Rostock'
+    - 'if the turn names anyone or anywhere: she is Mrs. Petrović, a relative or friend is Kai, the town is Augsburg'
+    - 'if the turn names anyone or anywhere: she is Mrs. Hübner, a relative or friend is Emma, the town is Potsdam'
+    - 'if the turn names anyone or anywhere: she is Mrs. Nowak, a relative or friend is Leon, the town is Würzburg'
+    - 'if the turn names anyone or anywhere: she is Mrs. Demir, a relative or friend is Sophie, the town is Bielefeld'
+    - 'if the turn names anyone or anywhere: she is Mrs. Zimmermann, a relative or friend is Noah, the town is Lübeck'
+    - 'if the turn names anyone or anywhere: she is Mrs. Rossi, a relative or friend is Marie, the town is Chemnitz'
+    - 'if the turn names anyone or anywhere: she is Mrs. Köhler, a relative or friend is Elias, the town is Regensburg'
+    - 'if the turn names anyone or anywhere: she is Mrs. Schulte, a relative or friend is Hannah, the town is Kiel'
+    - 'if the turn names anyone or anywhere: she is Mrs. Yilmaz, a relative or friend is Finn, the town is Erfurt'
+    - 'if the turn names anyone or anywhere: she is Mrs. Brennecke, a relative or friend is Mila, the town is Saarbrücken'
+    - 'if the turn names anyone or anywhere: she is Mrs. Kowalski, a relative or friend is Luis, the town is Magdeburg'
+    - using no names or places at all
+    - using no names or places at all
+  output_is_json: true
+  train_generation_target: 64
+  validation_instructions: Work out the value of each of the 10 tactics yourself from the definitions in the task description before you read the answer. Reject the example if any value in the answer differs from yours; if the answer is anything other than the JSON object with the 10 keys in the given order and values 0 or 1; if the input is not a single caller turn (it has a speaker label, quotes, the older person's reply or narration); or if the input names its own tactic or says the call is a scam.
+  validation_similarity_threshold: 0.9
+  generation_iteration_size: 64
+trace_processing:
+  teacher_model_name: zai.glm-5.3-low-thinking
+tuning:
+  learning_rate: 0.0002
+  num_train_epochs: 3
+  per_device_train_batch_size: 16
+  rlvr_llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+  rlvr_reward_metric: llm-judge-reference-free

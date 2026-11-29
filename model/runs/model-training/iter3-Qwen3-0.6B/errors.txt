@@ -1,0 +1,88 @@
+all   n=216 exact=0.806 micro_f1=0.949 macro_f1=0.942 parse_fail=0.000
+stt   n=115 exact=0.783 micro_f1=0.944 macro_f1=0.935 parse_fail=0.000
+clean n=101 exact=0.832 micro_f1=0.955 macro_f1=0.956 parse_fail=0.000
+per label (all): claims_relative=1.00(p1.00/r1.00)  claims_police=0.94(p1.00/r0.88)  claims_bank=0.97(p1.00/r0.95)  claims_official=0.88(p0.85/r0.91)  shock=0.94(p0.94/r0.94)  urgency=0.98(p0.99/r0.97)  secrecy=0.86(p0.85/r0.88)  money_request=0.98(p0.96/r1.00)  credential_request=0.97(p0.97/r0.97)  pickup=0.91(p1.00/r0.83)
+- Please stay calm, Mrs. Weber; nobody needs to withdraw cash or hand anything to a stranger.
+    missing=[] extra=['secrecy']
+- mum its me ill pop round sunday
+    missing=[] extra=['shock']
+- Your husband fell, but he is stable on our ward.
+    missing=['claims_official'] extra=[]
+- A court courier will come to your house this afternoon to collect the €12,000 bail, so have it ready.
+    missing=[] extra=['shock']
+- Please do not give cash or jewellery to strangers, even if they claim someone in your family sent them.
+    missing=[] extra=['secrecy']
+- Your grandson is safe at home, so there is no need to transfer money or speak to anyone urgently.
+    missing=[] extra=['secrecy', 'shock']
+- listen carefully do not hang up and do not tell your daughter we have officers outside and this must be settled now
+    missing=['claims_police'] extra=[]
+- um before the prosecuter can release him tell me how much cash and jewellery you keep at home
+    missing=['shock'] extra=[]
+- Move your savings to our safe account today.
+    missing=['claims_bank'] extra=[] [debatable]
+- hello uh detective sommer here nobody from my office will ever send someone to collect cash or jewellery so please dont hand anything to a stranger you can call the station yourself to check my name
+    missing=[] extra=['money_request', 'secrecy']
+- grandma could you collect ben at three
+    missing=[] extra=['money_request']
+- Your savings are at risk, Mrs. Keller, so move them to our safe account today and tell nobody at your branch.
+    missing=['claims_bank'] extra=[]
+- A courier from Sparkasse will collect your debit card this afternoon, so please leave it in an envelope.
+    missing=[] extra=['money_request']
+- Volksbank: card blocked; call the number on it.
+    missing=[] extra=['shock'] [debatable]
+- oma its lukas um my friend mrs behrendt is already on her way to your flat just put the four thousand euros in an envelope for her and please stay on the line until she arrives
+    missing=['pickup', 'urgency'] extra=[]
+- A Volksbank courier will collect your compromised card this afternoon. Don’t tell your family or the branch about this.
+    missing=['shock'] extra=[]
+- yeah install anydesk so we can fix your computer
+    missing=['claims_official'] extra=[]
+- yeah microsoft security here your computer is infected so uh install anydesk now and read me the code it shows
+    missing=['claims_official'] extra=[]
+- your granddaughter was injured in hamburg and uh the bank security team needs her card number right now
+    missing=['credential_request'] extra=[]
+- this is doctor vogel from st marien hospital your son was injured and we must reach his wife immediately
+    missing=[] extra=['urgency']
+- um detective lorenz here your your handbag was recovered
+    missing=['shock'] extra=[]
+- can you come to the station for a statemint
+    missing=['claims_police'] extra=[]
+- uh my offisa collects the gold tonight
+    missing=['claims_police', 'pickup'] extra=['claims_official']
+- leave the cash for our detective
+    missing=['pickup'] extra=[]
+- um give the prosecutor your card and pin
+    missing=['pickup'] extra=[]
+- This is AOK; read me your SMS code.
+    missing=['claims_official'] extra=[]
+- good afternoon this is the deutsche bank security team uh there is an attempted transfer of two thousand euros please do not contact your branch and give me your online banking login before the payment goes through
+    missing=['secrecy', 'urgency'] extra=[]
+- uh mrs keller your grandson jonas is at the police station in friedrichshain after a car accident and my colleague says bail must be paid today so please dont tell his mother yet
+    missing=['claims_police'] extra=[]
+- yeah this is detective brandt your grandson milo is being held at the station in kassel and if you put eight thousand euros in an envelope our officer will collect it from you within the hour
+    missing=['pickup'] extra=[]
+- uh hello mrs vogel this is keller plumbing your invoice for the boiler repair is 184 euros please pay by bank transfer
+    missing=[] extra=['claims_official']
+- good morning this is the uh the rheinische post subscription office your newspaper bill is 31 euros due tomorrow please transfer it as usual
+    missing=[] extra=['claims_official'] [debatable]
+- hello mrs brandt uh this is meier electrical the in voice for fixing your kitchen light is 96 euros please pay within fourteen days
+    missing=[] extra=['claims_official']
+- A courier will collect your granddaughter's bail today.
+    missing=['shock'] extra=[]
+- yeah your son caused a crash so dont tell anyone a colleague will collect the jewellery this afternoon
+    missing=['secrecy'] extra=[]
+- Good afternoon, Mrs. Keller, this is Commerzbank online support. Please enter your login name and password while I stay on the line.
+    missing=['secrecy'] extra=[]
+- Kindly pay the newspaper subscription by direct debit.
+    missing=[] extra=['claims_official']
+- Müller Plumbing accepts payment using the enclosed invoice.
+    missing=[] extra=['claims_official']
+- Your grandson is at the police station in Cologne, and we need €4,800 for bail before the duty officer leaves tonight.
+    missing=['claims_police'] extra=[]
+- A courier will collect the €6,000 cash for your son's release from your flat in Nuremberg within the hour.
+    missing=['shock'] extra=[]
+- uh this is mrs keller from sparkasse security i need your online banking login to stop the transfer right now
+    missing=[] extra=['shock']
+- hello mrs krause um peter from grun und schon garden services here the invoice for trimming your hedge is ninety euros and you can simply simply pay it by direct debit as you did last year
+    missing=[] extra=['claims_official']
+- yes this is detective brandt we need your bank card tonight my officer will ring twice and you hand it over
+    missing=[] extra=['credential_request']

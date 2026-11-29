@@ -1,0 +1,97 @@
+base:
+  task: question-answering
+  student_model_name: Qwen3-0.6B
+  teacher_model_name: zai.glm-5.3-low-thinking
+  llm_num_parallel_requests: 32
+  random_seed: 123
+tuning:
+  num_train_epochs: 3
+  per_device_train_batch_size: 16
+  gradient_accumulation_steps: 1
+  learning_rate: 0.0002
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  train_generation_target: 64
+  test_generation_target: 0
+  output_is_json: true
+  generation_in_single_call: 1
+  validation_similarity_threshold: 0.9
+  validation_instructions: Work out the value of each of the 10 tactics yourself from the definitions in the task description before you read the answer. Reject the example if any value in the answer differs from yours; if the answer is anything other than the JSON object with the 10 keys in the given order and values 0 or 1; if the input is not a single caller turn (it has a speaker label, quotes, the older person's reply or narration); or if the input names its own tactic or says the call is a scam.
+  mutators:
+  - name: situation
+    description: who is calling and what this turn of the call does
+    values:
+    - a turn from a fake police officer, detective or prosecutor who introduces themself or brings frightening news
+    - a turn from a fake police caller who tells her to keep the call secret or not to hang up
+    - a turn from a fake police caller who asks about her cash, gold or jewellery, or arranges for an officer or courier to collect them
+    - 'a turn from a fake grandchild or other relative opening the call: guess who, a new number, a broken phone'
+    - a turn from a fake grandchild or other relative describing an emergency (accident, arrest, debt, hospital) and asking for money fast
+    - a turn from a fake grandchild or other relative who sends a friend, colleague or courier to collect the money
+    - a turn from a fake bank security caller who reports suspicious payments or asks for a PIN, TAN, SMS code or card details
+    - a turn from a fake bank caller who asks her to move her savings to a safe account or to hand over her bank card
+    - a turn from a fake official (tax office, court bailiff, hospital billing, tech support, utility) who demands a payment, a code or remote access
+    - a turn from a scam caller that uses only one or two tactics and says nothing about who is calling
+    - a turn from her real bank, card issuer or fraud team with a harmless message that asks for no code and no money
+    - a turn from a real grandchild or child who chats, plans a visit, or borrows a small sum to pay back later
+    - a turn from a real hospital, doctor, pharmacy, insurance or office with a harmless message, including bad news told calmly
+    - a turn from a real police officer, delivery driver, neighbour or service with a harmless message, including innocent pick-ups of parcels, prescriptions or children
+    - a turn of everyday small talk with no tactic at all
+    - a turn from a caller who warns her about scams or says they will never ask for codes or money
+    target_distribution:
+    - 3
+    - 2
+    - 3
+    - 2
+    - 3
+    - 2
+    - 3
+    - 2
+    - 3
+    - 3
+    - 2
+    - 2
+    - 2
+    - 2
+    - 2
+    - 1
+  - name: transcript_style
+    description: how clean the speech-to-text transcript is
+    values:
+    - written cleanly, with normal capitals and punctuation
+    - 'written as speech-to-text output: all lowercase, no punctuation, with a filler word or two (uh, um, so, like, you know)'
+    - 'written as noisy speech-to-text output: all lowercase, no punctuation, fillers, a repeated or cut-off word, and one or two mis-heard words (for example pollice for police, sparkassen for sparkasse, ten code for tan code)'
+    target_distribution:
+    - 1
+    - 2
+    - 2
+  - name: length
+    description: how long the caller turn is
+    values:
+    - 'short: one fragment of 3 to 10 words, as speech-to-text cuts a turn'
+    - 'medium: one or two sentences, 11 to 25 words'
+    - 'long: two or three sentences, 26 to 45 words'
+    target_distribution:
+    - 2
+    - 3
+    - 2
+  - name: details
+    description: names and places to use if the turn mentions any
+    values:
+    - 'using names and places like these if the turn mentions any: Mrs. Albrecht, Jan, Freiburg'
+    - 'using names and places like these if the turn mentions any: Mrs. Okafor, Mehmet, Duisburg'
+    - 'using names and places like these if the turn mentions any: Mrs. Lindqvist, Paula, Rostock'
+    - 'using names and places like these if the turn mentions any: Mrs. Petrović, Kai, Augsburg'
+    - 'using names and places like these if the turn mentions any: Mrs. Hübner, Emma, Potsdam'
+    - 'using names and places like these if the turn mentions any: Mrs. Nowak, Leon, Würzburg'
+    - 'using names and places like these if the turn mentions any: Mrs. Demir, Sophie, Bielefeld'
+    - 'using names and places like these if the turn mentions any: Mrs. Zimmermann, Noah, Lübeck'
+    - 'using names and places like these if the turn mentions any: Mrs. Rossi, Marie, Chemnitz'
+    - 'using names and places like these if the turn mentions any: Mrs. Köhler, Elias, Regensburg'
+    - 'using names and places like these if the turn mentions any: Mrs. Schulte, Hannah, Kiel'
+    - 'using names and places like these if the turn mentions any: Mrs. Yilmaz, Finn, Erfurt'
+    - 'using names and places like these if the turn mentions any: Mrs. Brennecke, Mila, Saarbrücken'
+    - 'using names and places like these if the turn mentions any: Mrs. Kowalski, Luis, Magdeburg'
+    - using no names or places at all
+    - using no names or places at all
+  generation_iteration_size: 64

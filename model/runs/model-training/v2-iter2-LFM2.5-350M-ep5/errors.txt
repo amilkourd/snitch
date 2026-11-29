@@ -1,0 +1,78 @@
+all   n=216 exact=0.829 micro_f1=0.952 macro_f1=0.948 parse_fail=0.000
+stt   n=115 exact=0.835 micro_f1=0.956 macro_f1=0.952 parse_fail=0.000
+clean n=101 exact=0.822 micro_f1=0.948 macro_f1=0.947 parse_fail=0.000
+per label (all): claims_relative=0.99(p1.00/r0.98)  claims_police=0.96(p1.00/r0.92)  claims_bank=0.95(p0.97/r0.92)  claims_official=0.87(p0.87/r0.87)  shock=0.95(p0.95/r0.95)  urgency=0.95(p0.97/r0.93)  secrecy=0.94(p1.00/r0.88)  money_request=0.98(p0.97/r0.99)  credential_request=0.97(p0.97/r0.97)  pickup=0.93(p0.96/r0.90)
+- Hello, Mrs. Vogel, Dr. Brenner’s surgery is calling to remind you about your appointment on Thursday at ten fifteen. Please bring your insurance card and arrive a few minutes early so we can update your details.
+    missing=['claims_official'] extra=[]
+- Your husband fell, but he is stable on our ward.
+    missing=['claims_official'] extra=[]
+- A courier from Deutsche Bank will collect your card tonight, and I need your PIN to cancel it.
+    missing=[] extra=['shock'] [debatable]
+- listen carefully do not hang up and do not tell your daughter we have officers outside and this must be settled now
+    missing=['claims_police'] extra=[]
+- Move your savings to our safe account today.
+    missing=['claims_bank'] extra=[] [debatable]
+- Our bank courier will collect your card tonight.
+    missing=['claims_bank'] extra=[]
+- grandma could you collect ben at three
+    missing=[] extra=['pickup']
+- This is Anna Weber from your bank's security team; we have blocked two suspicious card payments in Hamburg tonight.
+    missing=[] extra=['urgency']
+- This is card security. Before I cancel it, read me the SMS code and confirm your card number.
+    missing=[] extra=['shock']
+- Your savings are at risk, Mrs. Keller, so move them to our safe account today and tell nobody at your branch.
+    missing=['claims_bank'] extra=[]
+- A courier from Sparkasse will collect your debit card this afternoon, so please leave it in an envelope.
+    missing=[] extra=['money_request'] [debatable]
+- Sparkasse fraud team: suspicious payment; use your card's contact number.
+    missing=[] extra=['credential_request']
+- grandma its me jonas uh i had a car accident near kassel and the police say i am in custody now please dont hang up i need you to help me before the lawyer leaves
+    missing=['urgency'] extra=[]
+- um the hospital needs 900 euros for your husband
+    missing=[] extra=['shock']
+- yeah microsoft security here your computer is infected so uh install anydesk now and read me the code it shows
+    missing=['shock'] extra=[]
+- this is doctor vogel from st marien hospital your son was injured and we must reach his wife immediately
+    missing=[] extra=['urgency']
+- um detective lorenz here your your handbag was recovered
+    missing=['shock'] extra=[]
+- uh my offisa collects the gold tonight
+    missing=['claims_police'] extra=['claims_official']
+- um give the prosecutor your card and pin
+    missing=['credential_request', 'pickup'] extra=[] [debatable]
+- um this is frau lenz at aok customer service we must verify your new health card now so please read me the six digit code just sent to your phone before we finish today
+    missing=['claims_official'] extra=[]
+- uh hello this is the billing department at eon your meter change was entered wrong and there is a 74 euro reconnection charge so um pay it by card within the hour or we switch off your electricity
+    missing=['shock'] extra=[]
+- Tech support must verify your login password.
+    missing=[] extra=['claims_official']
+- good morning this is eon um your power gets cut off this afternoon unless you pay the outstanding 119 euros now
+    missing=['claims_official'] extra=[]
+- good afternoon this is the deutsche bank security team uh there is an attempted transfer of two thousand euros please do not contact your branch and give me your online banking login before the payment goes through
+    missing=['secrecy', 'urgency'] extra=[]
+- yeah hello this is felix brandt from volksbank uh your account is at risk so stay on the line and type the verification code i am sending you then tell me the six digits straight away
+    missing=['urgency'] extra=[]
+- good morning this is the uh the rheinische post subscription office your newspaper bill is 31 euros due tomorrow please transfer it as usual
+    missing=['urgency'] extra=['claims_official'] [debatable]
+- Your health insurance has flagged an overpayment, so please read me the verification code just sent to your phone.
+    missing=[] extra=['claims_official']
+- Inspector Malik here; a burglary occurred on your street.
+    missing=['claims_police'] extra=[]
+- Good afternoon, Mrs. Keller, this is Commerzbank online support. Please enter your login name and password while I stay on the line.
+    missing=['secrecy'] extra=[]
+- Your Volksbank card has been blocked. Give me the verification code within ten minutes, or your account will be locked.
+    missing=['shock'] extra=['claims_bank']
+- Gran, it's Felix. The heating in my flat has stopped working and the place is freezing, but I've borrowed an extra blanket from the neighbours and I'm staying at Anna's tonight.
+    missing=['claims_relative'] extra=['shock']
+- Kindly pay the newspaper subscription by direct debit.
+    missing=['money_request'] extra=[]
+- Your daughter had a serious accident near Kassel, and Doctor Weber says her surgery cannot wait until tomorrow morning.
+    missing=['urgency'] extra=[] [debatable]
+- the prosecuter says hand over your card
+    missing=['pickup'] extra=[]
+- stay on line our officer takes the cash
+    missing=['secrecy'] extra=[]
+- yes this is detective brandt we need your bank card tonight my officer will ring twice and you hand it over
+    missing=[] extra=['money_request']
+- uh stay on the line please the plain close officer is outside just give him the envelope with the eight thousand
+    missing=['pickup'] extra=[] [debatable]
