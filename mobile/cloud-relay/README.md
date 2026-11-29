@@ -42,7 +42,13 @@ npx wrangler secret put VONAGE_API_KEY            # optional: the webhook JWT's 
 Then set the Vonage application's answer URL to `https://<worker>/answer` and its event URL to
 `https://<worker>/event`, and turn on **Use signed webhooks** (Voice capability, advanced; on by
 default for new applications). `GET /status` with `Authorization: Bearer <UI_TOKEN>` shows what is
-configured (no secrets).
+configured (no secrets): `set` lists the config names the running hub sees. A running Durable
+Object keeps its old config after `wrangler secret` changes (even across a redeploy of the same
+code), so check `set` and redeploy with a code change if a new name is missing.
+
+From the repo root, `mobile/scripts/cloud_secrets.py` uploads the Vonage values from `.env` and a
+random `WEBHOOK_KEY` (kept in `.webhook-key`, gitignored), and `mobile/scripts/vonage_webhooks.py
+point|restore|show` switches the application's answer/event URLs to the Worker and back.
 
 ## Security
 - **Webhooks fail closed.** `/answer` and `/event` need Vonage's signed JWT (HS256 with

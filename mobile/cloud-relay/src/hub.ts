@@ -182,6 +182,7 @@ export class SnitchHub {
             relatives: Object.keys(this.relatives).length,
             sim: this.env.ENABLE_SIM === '1',
             webhook_auth: this.env.VONAGE_SIGNATURE_SECRET ? 'signed' : this.env.WEBHOOK_KEY ? 'key' : 'none (webhooks refused)',
+            set: Object.keys(this.env).filter(k => k !== 'HUB' && Boolean((this.env as unknown as Record<string, unknown>)[k])).sort(), // names only
           });
         case '/answer':
           return await this.answer(request, url);
