@@ -2,7 +2,7 @@
 # Copy the models and the frozen system prompt into the app (models stay gitignored).
 #
 #   TAGGER_QWEN   tagger slot "qwen"     (default: Qwen3-0.6B v3, snitch-0.6b-v3.gguf; the app's default)
-#   TAGGER_LFM    tagger slot "lfm"      (default: LFM2.5-350M E2, snitch-lfm350m-v2-3.gguf)
+#   TAGGER_LFM    tagger slot "lfm"      (default: LFM2.5-350M E4, snitch-lfm350m-v4.gguf)
 #   WHISPER_FT    whisper slot "ft"      (default: STT agent's ft-small-v1 q5_0; the app's default)
 #   WHISPER_STOCK whisper slot "stock"   (default: stock small.en q5_0 from the STT agent's export)
 #   PROMPT_FILE   frozen system prompt   (default: the model agent's model/system_prompt.txt)
@@ -18,7 +18,7 @@ cd "$(dirname "$0")/.."
 WT=.
 GGUF=$WT/model-distil-a5b50d/model/artifacts/gguf
 TAGGER_QWEN=${TAGGER_QWEN:-$GGUF/snitch-0.6b-v3.gguf}
-TAGGER_LFM=${TAGGER_LFM:-$GGUF/snitch-lfm350m-v2-3.gguf}
+TAGGER_LFM=${TAGGER_LFM:-$GGUF/snitch-lfm350m-v4.gguf}
 PHONE_STT=$WT/stt-finetune-197fd3/stt/models/phone
 WHISPER_FT=${WHISPER_FT:-$PHONE_STT/ft-small-v1/ggml-ft-small-v1-q5_0.bin}
 WHISPER_STOCK=${WHISPER_STOCK:-$PHONE_STT/stock-small/ggml-stock-small-q5_0.bin}

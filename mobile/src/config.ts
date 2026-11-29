@@ -77,7 +77,7 @@ export const HALLUCINATIONS = new Set([
 export type TaggerSlot = 'qwen' | 'lfm';
 export const TAGGERS: Record<TaggerSlot, {file: string; label: string}> = {
   qwen: {file: 'tagger-qwen.gguf', label: 'Qwen3-0.6B v3'}, // provisional phone model (coordinator)
-  lfm: {file: 'tagger-lfm.gguf', label: 'LFM2.5-350M E2'},
+  lfm: {file: 'tagger-lfm.gguf', label: 'LFM2.5-350M E4'}, // smallest-phone option
 };
 export const DEFAULT_TAGGER: TaggerSlot = 'qwen';
 // Core ML encoder: <name>-encoder.mlmodelc next to each .bin (whisper.cpp derives the name).
