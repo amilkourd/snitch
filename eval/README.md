@@ -12,6 +12,18 @@ Output: `eval/out/results.md` plus charts (`per_label_f1.png`, `clean_vs_stt.png
 `evolution.png`). Each run appends to `eval/out/history.jsonl`, which feeds the evolution chart
 (`--no-history` writes the run files only).
 
+**Leak-free view.** Every turn metric is computed on the full set and on the leak-free subset, which
+leaves out the turns listed in `data/bench/leaked_turns.json`: benchmark turns that a training set
+touched (a shared normalized 6-word run, or Jaccard >= 0.5). results.md shows both side by side, plus each
+model's gap beyond the rules tagger's gap (the rules tagger never trains, so its gap only measures how easy
+the left-out turns are). Calls containing a leaked turn are flagged.
+
+```bash
+python -m eval.leak_guard leaked path/to/train.jsonl --name v3   # extend leaked_turns.json with a new train set
+python -m eval.leak_guard blocklist bench_6gram_sha1.txt         # hashed 6-word blocklist for the model agent
+python -m eval.run_turn_eval --model-tag v1 --rescore            # recompute both views from saved predictions
+```
+
 **System prompt.** The LLM taggers (base, fine-tuned, Gemini Neon, and the Decision 1 tactic definitions) get the
 prompt from `--system-prompt PATH`, else `$SNITCH_SYSTEM_PROMPT`, else `model/system_prompt.txt`. It must be
 the exact text the model was trained with. Each run copies it to `eval/out/runs/<tag>/system_prompt.txt`

@@ -41,7 +41,7 @@ from pathlib import Path
 
 import numpy as np
 
-from eval.common import LABELS, load_calls, load_turns
+from eval.common import LABELS
 from eval.stt_pipeline import (
     NATURAL_VOICES, RATES_WPM, ROBOTIC_VOICES, SNR_DB, available_voices, load_whisper, normalize_stt,
     phone_line, synthesize_8k, transcribe, wer,
@@ -68,7 +68,7 @@ SHARED_NGRAM = 6
 
 
 def _words(s: str) -> list[str]:
-    return re.findall(r"[a-z0-9']+", s.lower())
+    return re.findall(r"[a-z0-9']+", s.lower().replace("\u2019", "'"))  # = eval.leak_guard.norm_words
 
 
 FILLERS = re.compile(r"\b(um+|uh+|uhm|erm?|ah+|hmm+|mm+)\b[,.]?", re.IGNORECASE)
@@ -116,16 +116,15 @@ def parse_row(row: dict) -> tuple[str, list[str], dict] | None:
 
 
 class BenchGuard:
-    """Says how close a sentence is to the benchmark. Never exposes benchmark text."""
+    """Says how close a sentence is to the benchmark. Never exposes benchmark text.
+
+    Same normalization and text set as eval/leak_guard.py (the hashed blocklist the model agent checks).
+    """
 
     def __init__(self) -> None:
-        items = [(r["id"], r["input"]) for r in load_turns("clean")] + [(r["id"], r["input"]) for r in load_turns("stt")]
-        for c in load_calls():
-            for i, t in enumerate(c["turns"]):
-                if t["speaker"] == "caller":
-                    items.append((f"{c['id']}#{i}", t["text"]))
-                    if t.get("stt"):
-                        items.append((f"{c['id']}#{i}", t["stt"]["text"]))
+        from eval.leak_guard import bench_texts
+
+        items = bench_texts()
         self._ids = [i for i, _ in items]
         self._sets = [set(_words(t)) for _, t in items]
         self._exact = {" ".join(_words(t)) for _, t in items}

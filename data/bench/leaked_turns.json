@@ -1,0 +1,234 @@
+{
+ "rule": "A benchmark turn is leaked by a training set when its clean or STT text shares a normalized 6-word run with a training row, or a training row's word set has Jaccard >= 0.5 with it. The leak-free view leaves leaked turns out; calls with a leaked turn are flagged.",
+ "normalization": "lowercase; curly apostrophe -> '; words = runs of [a-z0-9'] (all else separates); 6-word run = 6 consecutive words joined by one space; hash = sha1 hex of the UTF-8 bytes",
+ "sources": [
+  {
+   "name": "v2",
+   "file": "model-train-v2-for-stt.jsonl",
+   "sha1": "b3130ed47a43",
+   "rows": 3088,
+   "checked_on": "2026-11-29",
+   "turns": {
+    "real_bank_fraud_team#2": {
+     "ngram": 3,
+     "similar": 0
+    },
+    "real_bank_fraud_team#6": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "real_doctor_reminder#0": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "real_doctor_reminder#6": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "scam_bank_safe_account#12": {
+     "ngram": 5,
+     "similar": 0
+    },
+    "scam_bank_safe_account#6": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "scam_grandchild_jail#12": {
+     "ngram": 9,
+     "similar": 0
+    },
+    "scam_grandchild_jail#8": {
+     "ngram": 4,
+     "similar": 0
+    },
+    "scam_hospital_cash#8": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "scam_police_bail#14": {
+     "ngram": 20,
+     "similar": 0
+    },
+    "scam_police_bail#8": {
+     "ngram": 103,
+     "similar": 9
+    },
+    "scam_prosecutor_gold#10": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "scam_prosecutor_gold#4": {
+     "ngram": 4,
+     "similar": 0
+    },
+    "t003": {
+     "ngram": 25,
+     "similar": 0
+    },
+    "t007": {
+     "ngram": 44,
+     "similar": 0
+    },
+    "t009": {
+     "ngram": 0,
+     "similar": 1
+    },
+    "t015": {
+     "ngram": 2,
+     "similar": 2
+    },
+    "t024": {
+     "ngram": 5,
+     "similar": 0
+    },
+    "t027": {
+     "ngram": 6,
+     "similar": 0
+    },
+    "t031": {
+     "ngram": 12,
+     "similar": 1
+    },
+    "t033": {
+     "ngram": 11,
+     "similar": 6
+    },
+    "t035": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t036": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "t037": {
+     "ngram": 3,
+     "similar": 0
+    },
+    "t041": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t043": {
+     "ngram": 6,
+     "similar": 0
+    },
+    "t046": {
+     "ngram": 15,
+     "similar": 0
+    },
+    "t052": {
+     "ngram": 1,
+     "similar": 1
+    },
+    "t070": {
+     "ngram": 11,
+     "similar": 1
+    },
+    "t087": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t093": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t095": {
+     "ngram": 0,
+     "similar": 1
+    },
+    "t099": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t103": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t109": {
+     "ngram": 5,
+     "similar": 0
+    },
+    "t110": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t139": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t147": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "t149": {
+     "ngram": 5,
+     "similar": 0
+    },
+    "t162": {
+     "ngram": 4,
+     "similar": 0
+    },
+    "t169": {
+     "ngram": 8,
+     "similar": 0
+    },
+    "t174": {
+     "ngram": 4,
+     "similar": 0
+    },
+    "t175": {
+     "ngram": 3,
+     "similar": 0
+    }
+   }
+  }
+ ],
+ "turns": [
+  "t003",
+  "t007",
+  "t009",
+  "t015",
+  "t024",
+  "t027",
+  "t031",
+  "t033",
+  "t035",
+  "t036",
+  "t037",
+  "t041",
+  "t043",
+  "t046",
+  "t052",
+  "t070",
+  "t087",
+  "t093",
+  "t095",
+  "t099",
+  "t103",
+  "t109",
+  "t110",
+  "t139",
+  "t147",
+  "t149",
+  "t162",
+  "t169",
+  "t174",
+  "t175"
+ ],
+ "call_turns": [
+  "real_bank_fraud_team#2",
+  "real_bank_fraud_team#6",
+  "real_doctor_reminder#0",
+  "real_doctor_reminder#6",
+  "scam_bank_safe_account#12",
+  "scam_bank_safe_account#6",
+  "scam_grandchild_jail#12",
+  "scam_grandchild_jail#8",
+  "scam_hospital_cash#8",
+  "scam_police_bail#14",
+  "scam_police_bail#8",
+  "scam_prosecutor_gold#10",
+  "scam_prosecutor_gold#4"
+ ]
+}

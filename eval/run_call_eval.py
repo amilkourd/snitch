@@ -10,6 +10,8 @@ measures the tagger and the formula alone.
 Timing: a turn's result is known at the end of that caller turn plus the tagger latency.
 Lead time = end of the first money/code/pickup ask turn (when Oma has to answer) minus the
 moment the warning (orange or red) or the red level was known. Positive = before Oma answers.
+Calls with a turn listed in data/bench/leaked_turns.json are flagged in the report (no separate
+leak-free call view: too few calls would remain).
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ from eval.common import (
     LEVEL, OUT, GoldAdapter, _risk_api, build_adapters, frozen_status, load_calls, pin_system_prompt, timed,
     tracker_update,
 )
+from eval.leak_guard import LEAKED_FILE, load_leaked
 
 log = logging.getLogger("call_eval")
 
@@ -127,8 +130,9 @@ def main() -> int:
 
     path = run_dir / "call_metrics.json"
     results = json.loads(path.read_text()) if path.exists() else {"models": {}}
+    leaked = load_leaked().get("call_turns", []) if LEAKED_FILE.exists() else []
     results.update({"tag": args.model_tag, "bench": bench, "risk_api": "probability" if new_api else "tags",
-                    "system_prompt": prompt, "skipped": results.get("skipped", {})})
+                    "system_prompt": prompt, "leaked_call_turns": leaked, "skipped": results.get("skipped", {})})
     history = []
     for ad in adapters:
         ok, why = ad.available()

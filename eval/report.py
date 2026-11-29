@@ -24,6 +24,9 @@ import matplotlib.ticker  # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
 
 from eval.common import LABELS, OUT, bench_hashes, frozen_status, load_calls, load_turns, read_jsonl  # noqa: E402
+from eval.leak_guard import LEAKED_FILE, load_leaked  # noqa: E402
+
+INFLATION_FLAG = 0.02  # full-set micro-F1 this far above leak-free is flagged
 
 # Reference palette (dataviz skill), light mode, categorical slots in fixed order.
 # Color follows the model everywhere; the stt split is the same color with a 45° hatch.
@@ -202,7 +205,7 @@ def chart_evolution(tags: list[str], latest: dict, path: Path) -> None:
     models = ordered({m for (_, m, _) in latest})
     fig = _fig(10, 3.2 + HEADER_IN + FOOT_IN)
     _title(fig, "Evolution across model versions (same frozen benchmark)",
-           "micro-F1 per --model-tag run; baselines are re-run each time and should stay flat")
+           "micro-F1 per --model-tag run; solid = all turns, dashed hollow = leak-free subset")
     for k, split in enumerate(("clean", "stt")):
         ax = fig.add_axes(_box(fig, 0.07 + k * 0.47, 0.42))
         _style(ax)
@@ -215,12 +218,22 @@ def chart_evolution(tags: list[str], latest: dict, path: Path) -> None:
             ax.plot(xs, ys, color=color(m), linewidth=2, marker="o", markersize=6,
                     markeredgecolor=SURFACE, markeredgewidth=1.5, label=pretty(m))
             ax.text(xs[-1] + 0.08, ys[-1], f"{ys[-1]:.2f}", va="center", fontsize=8, color=INK2)
+            lf = [(i, latest[(t, m, split)]["lf_micro_f1"]) for i, t in enumerate(tags)
+                  if (t, m, split) in latest and "lf_micro_f1" in latest[(t, m, split)]]
+            if lf:
+                lx, ly = zip(*lf)
+                ax.plot(lx, ly, color=color(m), linewidth=1.5, linestyle=(0, (3, 2)), marker="o", markersize=6,
+                        markerfacecolor=SURFACE, markeredgecolor=color(m), markeredgewidth=1.5)
+                if abs(ly[-1] - ys[-1]) >= 0.02:
+                    ax.text(lx[-1] + 0.08, ly[-1], f"{ly[-1]:.2f}", va="center", fontsize=8, color=INK2)
         ax.set_xticks(range(len(tags)))
         ax.set_xticklabels(tags, color=INK)
         ax.set_xlim(-0.4, max(len(tags) - 1, 0) + 0.6)
         ax.set_ylim(0, 1)
         ax.set_title(split, loc="left", fontsize=10, color=INK)
-    _legend(fig, [plt.Line2D([], [], color=color(m), linewidth=2, marker="o", label=pretty(m)) for m in models])
+    _legend(fig, [plt.Line2D([], [], color=color(m), linewidth=2, marker="o", label=pretty(m)) for m in models]
+            + [plt.Line2D([], [], color=INK2, linewidth=1.5, linestyle=(0, (3, 2)), marker="o",
+                          markerfacecolor=SURFACE, markeredgecolor=INK2, label="leak-free subset")])
     fig.savefig(path, facecolor=SURFACE)
     plt.close(fig)
 
@@ -282,9 +295,55 @@ def run_section(turn: dict, call: dict) -> list[str]:
     return out + [""]
 
 
+def leak_section(turn: dict) -> list[str]:
+    """Full set vs leak-free subset, side by side (data/bench/leaked_turns.json)."""
+    models = ordered(turn["models"])
+    lf_any = [m for m in models for s in ("clean", "stt") if turn["models"][m].get(s, {}).get("leak_free")]
+    if not lf_any:
+        return []
+    info = turn.get("leak_free", {})
+    n_all = next(x["n"] for m in models for x in turn["models"][m].values())
+    n_lf = next(x["leak_free"]["n"] for m in models for x in turn["models"][m].values() if x.get("leak_free"))
+    data = load_leaked() if LEAKED_FILE.exists() else {}
+    srcs = ", ".join(f"{x['name']} (`{x['file']}`, {x['rows']} rows)" for x in data.get("sources", []))
+    out = ["## Turn level: full set vs leak-free subset", "",
+           f"The leak-free subset leaves out the {info.get('n_excluded', n_all - n_lf)} benchmark turns that a training "
+           f"set touched (shared 6-word run or Jaccard >= 0.5; `data/bench/leaked_turns.json`, from {srcs or '-'}). "
+           "A model trained on such a set has seen those phrasings: its full-set number is inflated and the "
+           "leak-free number is the fair one. The rules tagger never saw training data, so its gap (all minus "
+           "leak-free) only says how easy the left-out turns are; a model's gap beyond the rules gap is the "
+           "leak's effect.", "",
+           f"| model | split | micro-F1, all {n_all} | micro-F1, leak-free {n_lf} | gap | gap beyond rules | "
+           f"exact, all {n_all} | exact, leak-free {n_lf} | look-alike FA, all | look-alike FA, leak-free |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
+    rules_gap = {s: x["micro"]["f1"] - x["leak_free"]["micro"]["f1"]
+                 for s, x in turn["models"].get("rules", {}).items() if x.get("leak_free")}
+    flagged = []
+    for m in models:
+        for s in ("clean", "stt"):
+            x = turn["models"][m].get(s)
+            if not x or not x.get("leak_free"):
+                continue
+            lf = x["leak_free"]
+            gap = x["micro"]["f1"] - lf["micro"]["f1"]
+            excess = gap - rules_gap[s] if s in rules_gap and m != "rules" else None
+            mark = " ⚠" if (excess if excess is not None else gap if m != "rules" else 0) > INFLATION_FLAG else ""
+            if mark:
+                flagged.append(f"{pretty(m)} ({s})")
+            out.append(f"| {pretty(m)} | {s} | {f2(x['micro']['f1'])}{mark} | {f2(lf['micro']['f1'])} | {round(gap, 2) + 0.0:+.2f} | "
+                       f"{f'{round(excess, 2) + 0.0:+.2f}' if excess is not None else '-'} | "
+                       f"{pct(x['exact_match'])} | {pct(lf['exact_match'])} | {pct(x['lookalike_false_alarm'])} | "
+                       f"{pct(lf['lookalike_false_alarm'])} |")
+    if flagged:
+        out += ["", f"⚠ Gap more than {INFLATION_FLAG:.2f} beyond the rules gap: " + ", ".join(flagged) +
+                ". Read the full-set number as inflated by the leak."]
+    return out + [""]
+
+
 def turn_section(turn: dict) -> list[str]:
     models = ordered(turn["models"])
-    out = ["## Turn level", "",
+    n_all = next((x["n"] for m in models for x in turn["models"][m].values()), 0)
+    out = [f"## Turn level, full set ({n_all} turns)", "",
            "| model | split | micro-F1 | macro-F1 | exact match | look-alike false alarm | warn recall | "
            "warn false alarm | parse fail | p50 ms | p95 ms |",
            "|---|---|---|---|---|---|---|---|---|---|---|"]
@@ -330,7 +389,15 @@ def call_section(call: dict) -> list[str]:
     if not call:
         return []
     models = (["gold-labels"] if "gold-labels" in call["models"] else []) + ordered(call["models"])
-    out = ["## Call level", "",
+    leaked = load_leaked().get("call_turns", []) if LEAKED_FILE.exists() else []
+    n_calls_leaked = len({k.split("#")[0] for k in leaked})
+    out = ["## Call level", ""]
+    if leaked:
+        out += [f"{n_calls_leaked} of {len(load_calls())} calls contain a turn a training set touched "
+                f"({len(leaked)} turns, `data/bench/leaked_turns.json`; column \"leaked turns\" below). Too few calls "
+                "would remain for a leak-free call view, so read call results of a model trained on a listed set "
+                "as optimistic.", ""]
+    out += [
            f"Scripts through the tagger + `server.risk.RiskTracker` ({call.get('risk_api')} API). "
            "Lead = seconds between the moment the level was known (end of the caller turn + tagger latency) "
            "and the end of the first money/code/pickup ask, when Oma has to answer. 0 = on the ask itself. "
@@ -348,15 +415,17 @@ def call_section(call: dict) -> list[str]:
     focus = next((m for m in ("finetuned", "rules") if m in call["models"]), None)
     if focus:
         out += ["", f"Per call, {pretty(focus)}:", "",
-                "| call | scam | split | final | ask turn | first warning turn | red turn | red lead s |",
-                "|---|---|---|---|---|---|---|---|"]
+                "| call | scam | split | final | ask turn | first warning turn | red turn | red lead s | leaked turns |",
+                "|---|---|---|---|---|---|---|---|---|"]
         for s in ("clean", "stt"):
             for c in call["models"][focus].get(s, {}).get("calls", []):
+                lk = ", ".join(str(n) for n in sorted(int(k.split("#")[1]) for k in leaked
+                                                    if k.split("#")[0] == c["id"])) or "-"
                 out.append(f"| {c['id']} | {'yes' if c['is_scam'] else 'no'} | {s} | {c['final_level']} | "
                            f"{c['ask_turn'] if c['ask_turn'] is not None else '-'} | "
                            f"{c['warn_turn'] if c['warn_turn'] is not None else '-'} | "
                            f"{c['red_turn'] if c['red_turn'] is not None else '-'} | "
-                           f"{c['red_lead_s'] if c['red_lead_s'] is not None else '-'} |")
+                           f"{c['red_lead_s'] if c['red_lead_s'] is not None else '-'} | {lk} |")
     return out + [""]
 
 
@@ -366,14 +435,22 @@ def evolution_section(tags: list[str], latest: dict) -> list[str]:
     out = ["## Evolution across model versions", "",
            "Only runs on this exact benchmark version (same hash) are compared.", "",
            "![evolution](evolution.png)", "",
-           "| tag | model | prompt | clean micro-F1 | stt micro-F1 | stt exact match | stt look-alike false alarm |",
-           "|---|---|---|---|---|---|---|"]
+           "| tag | model | prompt | clean micro-F1 | stt micro-F1 | stt micro-F1, leak-free | stt exact match | "
+           "stt exact, leak-free | stt look-alike false alarm |",
+           "|---|---|---|---|---|---|---|---|---|"]
     for t in tags:
         for m in ordered({mm for (tt, mm, _) in latest if tt == t}):
             c, s = latest.get((t, m, "clean")), latest.get((t, m, "stt"))
             sha = (s or c or {}).get("prompt_sha1") or "-"
+            lf = f2(s["lf_micro_f1"]) if s and "lf_micro_f1" in s else "-"
+            lfx = pct(s["lf_exact_match"]) if s and "lf_exact_match" in s else "-"
             out.append(f"| {t} | {pretty(m)} | `{sha}` | {f2(c['micro_f1']) if c else '-'} | {f2(s['micro_f1']) if s else '-'} | "
-                       f"{pct(s['exact_match']) if s else '-'} | {pct(s['lookalike_false_alarm']) if s else '-'} |")
+                       f"{lf} | {pct(s['exact_match']) if s else '-'} | {lfx} | "
+                       f"{pct(s['lookalike_false_alarm']) if s else '-'} |")
+    sets = {h.get("leak_set") for h in latest.values() if "lf_micro_f1" in h}
+    if len(sets) > 1:
+        out += ["", "⚠ The leak-free columns were computed with different versions of `data/bench/leaked_turns.json`; "
+                "rerun `python -m eval.run_turn_eval --model-tag <tag> --rescore` for the older tags."]
     return out + [""]
 
 
@@ -418,7 +495,7 @@ def main() -> int:
     lines = ["# Snitch benchmark results", "",
              f"Run `{tag}`, report written {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} by "
              "`eval/run_all.sh`. Models: " + ", ".join(pretty(m) for m in ordered(turn["models"])) + ".", ""]
-    lines += bench_section(bench) + run_section(turn, call) + turn_section(turn) + call_section(call) + evolution_section(tags, latest)
+    lines += bench_section(bench) + run_section(turn, call) + leak_section(turn) + turn_section(turn) + call_section(call) + evolution_section(tags, latest)
     lines.append(DEFINITIONS)
     (OUT / "results.md").write_text("\n".join(lines), encoding="utf-8")
     print(f"wrote {OUT / 'results.md'}")

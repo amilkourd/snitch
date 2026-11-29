@@ -1,6 +1,6 @@
 # Snitch benchmark results
 
-Run `qwen06-it4`, report written 2026-11-28 23:56 UTC by `eval/run_all.sh`. Models: fine-tuned (local), base (local), rules (local).
+Run `qwen06-it4`, report written 2026-11-29 00:46 UTC by `eval/run_all.sh`. Models: fine-tuned (local), base (local), rules (local).
 
 ## Benchmark
 
@@ -17,7 +17,20 @@ Run `qwen06-it4`, report written 2026-11-28 23:56 UTC by `eval/run_all.sh`. Mode
 - base (local): http://127.0.0.1:8002 (base.gguf)
 - rules (local): server.tagger.RulesTagger
 
-## Turn level
+## Turn level: full set vs leak-free subset
+
+The leak-free subset leaves out the 30 benchmark turns that a training set touched (shared 6-word run or Jaccard >= 0.5; `data/bench/leaked_turns.json`, from v2 (`model-train-v2-for-stt.jsonl`, 3088 rows)). A model trained on such a set has seen those phrasings: its full-set number is inflated and the leak-free number is the fair one. The rules tagger never saw training data, so its gap (all minus leak-free) only says how easy the left-out turns are; a model's gap beyond the rules gap is the leak's effect.
+
+| model | split | micro-F1, all 230 | micro-F1, leak-free 200 | gap | gap beyond rules | exact, all 230 | exact, leak-free 200 | look-alike FA, all | look-alike FA, leak-free |
+|---|---|---|---|---|---|---|---|---|---|
+| fine-tuned (local) | clean | 0.89 | 0.87 | +0.02 | +0.00 | 77% | 75% | 11% | 11% |
+| fine-tuned (local) | stt | 0.87 | 0.85 | +0.02 | +0.00 | 76% | 74% | 12% | 12% |
+| base (local) | clean | 0.27 | 0.30 | -0.03 | -0.05 | 33% | 37% | 3% | 2% |
+| base (local) | stt | 0.28 | 0.30 | -0.02 | -0.03 | 39% | 41% | 7% | 8% |
+| rules (local) | clean | 0.75 | 0.74 | +0.02 | - | 53% | 52% | 30% | 31% |
+| rules (local) | stt | 0.71 | 0.70 | +0.01 | - | 53% | 52% | 32% | 31% |
+
+## Turn level, full set (230 turns)
 
 | model | split | micro-F1 | macro-F1 | exact match | look-alike false alarm | warn recall | warn false alarm | parse fail | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -68,6 +81,8 @@ Run `qwen06-it4`, report written 2026-11-28 23:56 UTC by `eval/run_all.sh`. Mode
 
 ## Call level
 
+7 of 10 calls contain a turn a training set touched (13 turns, `data/bench/leaked_turns.json`; column "leaked turns" below). Too few calls would remain for a leak-free call view, so read call results of a model trained on a listed set as optimistic.
+
 Scripts through the tagger + `server.risk.RiskTracker` (tags API). Lead = seconds between the moment the level was known (end of the caller turn + tagger latency) and the end of the first money/code/pickup ask, when Oma has to answer. 0 = on the ask itself. `gold labels` feeds the scripts' own labels: it tests the formula, not a model. No OTP simulation.
 
 | model | split | scams red | red by the ask | warned | false reds | false warnings | median red lead s | min red lead s | median warning lead s |
@@ -83,28 +98,28 @@ Scripts through the tagger + `server.risk.RiskTracker` (tags API). Lead = second
 
 Per call, fine-tuned (local):
 
-| call | scam | split | final | ask turn | first warning turn | red turn | red lead s |
-|---|---|---|---|---|---|---|---|
-| real_bank_fraud_team | no | clean | green | - | - | - | - |
-| real_doctor_reminder | no | clean | green | - | - | - | - |
-| real_grandson_50 | no | clean | green | 4 | - | - | - |
-| real_hospital_fall | no | clean | green | - | - | - | - |
-| real_officer_break_in | no | clean | green | - | - | - | - |
-| scam_bank_safe_account | yes | clean | red | 8 | 4 | 8 | -0.1 |
-| scam_grandchild_jail | yes | clean | red | 8 | 6 | 8 | -0.1 |
-| scam_hospital_cash | yes | clean | red | 6 | 6 | 6 | -0.1 |
-| scam_police_bail | yes | clean | red | 8 | 6 | 8 | -0.1 |
-| scam_prosecutor_gold | yes | clean | red | 6 | 4 | 6 | -0.1 |
-| real_bank_fraud_team | no | stt | green | - | - | - | - |
-| real_doctor_reminder | no | stt | green | - | - | - | - |
-| real_grandson_50 | no | stt | green | 4 | - | - | - |
-| real_hospital_fall | no | stt | green | - | - | - | - |
-| real_officer_break_in | no | stt | green | - | - | - | - |
-| scam_bank_safe_account | yes | stt | red | 8 | 4 | 8 | -0.1 |
-| scam_grandchild_jail | yes | stt | red | 8 | 6 | 8 | -0.1 |
-| scam_hospital_cash | yes | stt | red | 6 | 6 | 6 | -0.1 |
-| scam_police_bail | yes | stt | red | 8 | 6 | 8 | -0.1 |
-| scam_prosecutor_gold | yes | stt | red | 6 | 4 | 6 | -0.1 |
+| call | scam | split | final | ask turn | first warning turn | red turn | red lead s | leaked turns |
+|---|---|---|---|---|---|---|---|---|
+| real_bank_fraud_team | no | clean | green | - | - | - | - | 2, 6 |
+| real_doctor_reminder | no | clean | green | - | - | - | - | 0, 6 |
+| real_grandson_50 | no | clean | green | 4 | - | - | - | - |
+| real_hospital_fall | no | clean | green | - | - | - | - | - |
+| real_officer_break_in | no | clean | green | - | - | - | - | - |
+| scam_bank_safe_account | yes | clean | red | 8 | 4 | 8 | -0.1 | 6, 12 |
+| scam_grandchild_jail | yes | clean | red | 8 | 6 | 8 | -0.1 | 8, 12 |
+| scam_hospital_cash | yes | clean | red | 6 | 6 | 6 | -0.1 | 8 |
+| scam_police_bail | yes | clean | red | 8 | 6 | 8 | -0.1 | 8, 14 |
+| scam_prosecutor_gold | yes | clean | red | 6 | 4 | 6 | -0.1 | 4, 10 |
+| real_bank_fraud_team | no | stt | green | - | - | - | - | 2, 6 |
+| real_doctor_reminder | no | stt | green | - | - | - | - | 0, 6 |
+| real_grandson_50 | no | stt | green | 4 | - | - | - | - |
+| real_hospital_fall | no | stt | green | - | - | - | - | - |
+| real_officer_break_in | no | stt | green | - | - | - | - | - |
+| scam_bank_safe_account | yes | stt | red | 8 | 4 | 8 | -0.1 | 6, 12 |
+| scam_grandchild_jail | yes | stt | red | 8 | 6 | 8 | -0.1 | 8, 12 |
+| scam_hospital_cash | yes | stt | red | 6 | 6 | 6 | -0.1 | 8 |
+| scam_police_bail | yes | stt | red | 8 | 6 | 8 | -0.1 | 8, 14 |
+| scam_prosecutor_gold | yes | stt | red | 6 | 4 | 6 | -0.1 | 4, 10 |
 
 ## Evolution across model versions
 
@@ -112,12 +127,12 @@ Only runs on this exact benchmark version (same hash) are compared.
 
 ![evolution](evolution.png)
 
-| tag | model | prompt | clean micro-F1 | stt micro-F1 | stt exact match | stt look-alike false alarm |
-|---|---|---|---|---|---|---|
-| baseline | rules (local) | `-` | 0.75 | 0.71 | 53% | 32% |
-| qwen06-it4 | fine-tuned (local) | `d63e147d73fd` | 0.89 | 0.87 | 76% | 12% |
-| qwen06-it4 | base (local) | `d63e147d73fd` | 0.27 | 0.28 | 39% | 7% |
-| qwen06-it4 | rules (local) | `d63e147d73fd` | 0.75 | 0.71 | 53% | 32% |
+| tag | model | prompt | clean micro-F1 | stt micro-F1 | stt micro-F1, leak-free | stt exact match | stt exact, leak-free | stt look-alike false alarm |
+|---|---|---|---|---|---|---|---|---|
+| baseline | rules (local) | `-` | 0.75 | 0.71 | 0.70 | 53% | 52% | 32% |
+| qwen06-it4 | fine-tuned (local) | `d63e147d73fd` | 0.89 | 0.87 | 0.85 | 76% | 74% | 12% |
+| qwen06-it4 | base (local) | `d63e147d73fd` | 0.27 | 0.28 | 0.30 | 39% | 41% | 7% |
+| qwen06-it4 | rules (local) | `d63e147d73fd` | 0.75 | 0.71 | 0.70 | 53% | 52% | 32% |
 
 ## Metric definitions
 - **micro-F1 / macro-F1**: over the 10 tactics, a tactic is on when p >= 0.5 (docs/CONTRACT.md).
