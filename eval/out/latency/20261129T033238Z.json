@@ -1,0 +1,62 @@
+{
+ "at": "20261129T033238Z",
+ "note": "benchmark agent's STT build finished; no benchmark job running; other agents' work unknown (load recorded)",
+ "cpus": 18,
+ "system_prompt_sha1": "d63e147d73fd",
+ "load_before": [
+  5.0,
+  9.5,
+  13.3
+ ],
+ "load_after": [
+  7.1,
+  8.4,
+  12.2
+ ],
+ "requests_per_model": 230,
+ "seconds": 151.1,
+ "models": {
+  "it4": {
+   "source": "http://127.0.0.1:8001 (snitch-tagger.gguf -> snitch-0.6b-iter4.gguf, sha1 9769d6f30089)",
+   "p50_ms": 102.0,
+   "p95_ms": 129.7,
+   "mean_ms": 104.2
+  },
+  "lfm-e2": {
+   "source": "http://127.0.0.1:8003 (snitch-lfm350m-v2-3.gguf, sha1 a315166c24b2)",
+   "p50_ms": 78.4,
+   "p95_ms": 94.3,
+   "mean_ms": 78.4
+  },
+  "qwen-e2": {
+   "source": "http://127.0.0.1:8005 (snitch-0.6b-v2-3.gguf, sha1 881eb08211e7)",
+   "p50_ms": 101.8,
+   "p95_ms": 128.9,
+   "mean_ms": 105.0
+  },
+  "lfm-v3": {
+   "source": "http://127.0.0.1:8006 (snitch-lfm350m-v3.gguf, sha1 07d348ed5918)",
+   "p50_ms": 78.0,
+   "p95_ms": 95.1,
+   "mean_ms": 79.0
+  },
+  "qwen-v3": {
+   "source": "http://127.0.0.1:8007 (snitch-0.6b-v3.gguf, sha1 f873c555867e)",
+   "p50_ms": 102.2,
+   "p95_ms": 130.3,
+   "mean_ms": 104.8
+  },
+  "lfm-e4": {
+   "source": "http://127.0.0.1:8008 (snitch-lfm350m-v4.gguf, sha1 d33683f9202d)",
+   "p50_ms": 78.0,
+   "p95_ms": 93.3,
+   "mean_ms": 77.9
+  },
+  "qwen-e4": {
+   "source": "http://127.0.0.1:8009 (snitch-0.6b-v4.gguf, sha1 6a69557faf45)",
+   "p50_ms": 102.2,
+   "p95_ms": 130.0,
+   "mean_ms": 104.8
+  }
+ }
+}

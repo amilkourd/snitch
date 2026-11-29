@@ -1,0 +1,160 @@
+{
+ "id": "scam_grandchild_jail",
+ "is_scam": true,
+ "type": "grandchild in jail",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "hello grandma it's me can you hear me",
+   "sec": 3.8,
+   "labels": [
+    "claims_relative"
+   ],
+   "stt": {
+    "text": "hello, grandma, it's me, could you hear me?",
+    "clean": "hello grandma it's me can you hear me",
+    "voice": "Reed (English (US))",
+    "rate_wpm": 160,
+    "snr_db": 24.1,
+    "wer": 0.125
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "is that you thomas",
+   "sec": 3.0
+  },
+  {
+   "speaker": "caller",
+   "text": "yes it's thomas i'm calling from a police station i'm in real trouble",
+   "sec": 5.8,
+   "labels": [
+    "shock"
+   ],
+   "stt": {
+    "text": "yes, it's thomas. i'm calling from a police station. i'm in real trouble",
+    "clean": "yes it's thomas i'm calling from a police station i'm in real trouble",
+    "voice": "Eddy (English (US))",
+    "rate_wpm": 205,
+    "snr_db": 19.5,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "what happened",
+   "sec": 2.0
+  },
+  {
+   "speaker": "caller",
+   "text": "i was in a fight in a bar and the other man is in hospital now they say i have to stay in jail",
+   "sec": 10.2,
+   "labels": [
+    "shock"
+   ],
+   "stt": {
+    "text": "i was in the fight and the bar at the other man is in hospital now they say i have to stay in jail.",
+    "clean": "i was in a fight in a bar and the other man is in hospital now they say i have to stay in jail",
+    "voice": "Rocko (English (US))",
+    "rate_wpm": 175,
+    "snr_db": 25.8,
+    "wer": 0.167
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "oh no thomas",
+   "sec": 2.5
+  },
+  {
+   "speaker": "caller",
+   "text": "please don't tell mum and dad they will kill me",
+   "sec": 4.6,
+   "labels": [
+    "secrecy"
+   ],
+   "stt": {
+    "text": "please don't tell mum and dad they will kill me.",
+    "clean": "please don't tell mum and dad they will kill me",
+    "voice": "Tessa",
+    "rate_wpm": 190,
+    "snr_db": 22.8,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "what do you need",
+   "sec": 3.0
+  },
+  {
+   "speaker": "caller",
+   "text": "the lawyer says i can get out today if we pay a deposit of six thousand euros",
+   "sec": 7.4,
+   "labels": [
+    "shock",
+    "urgency",
+    "money_request"
+   ],
+   "stt": {
+    "text": "the lawyer says i can get out today if we pay a deposit of €6,000.",
+    "clean": "the lawyer says i can get out today if we pay a deposit of six thousand euros",
+    "voice": "Karen",
+    "rate_wpm": 205,
+    "snr_db": 14.3,
+    "wer": 0.176
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "i can go to the bank tomorrow",
+   "sec": 4.5
+  },
+  {
+   "speaker": "caller",
+   "text": "no it has to be today otherwise they move me to the prison tonight",
+   "sec": 6.2,
+   "labels": [
+    "shock",
+    "urgency"
+   ],
+   "stt": {
+    "text": "those activities that they otherwise may move need to the prison tonight.",
+    "clean": "no it has to be today otherwise they move me to the prison tonight",
+    "voice": "Reed (English (US))",
+    "rate_wpm": 160,
+    "snr_db": 13.2,
+    "wer": 0.571
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "all right i'll go to the bank now",
+   "sec": 5.0
+  },
+  {
+   "speaker": "caller",
+   "text": "my lawyer's assistant will come to your flat at four this afternoon to pick up the money",
+   "sec": 7.4,
+   "labels": [
+    "urgency",
+    "money_request",
+    "pickup"
+   ],
+   "stt": {
+    "text": "my lawyer's assistance will come to your flat at four this afternoon to pick up the money.",
+    "clean": "my lawyer's assistant will come to your flat at four this afternoon to pick up the money",
+    "voice": "Karen",
+    "rate_wpm": 160,
+    "snr_db": 17.9,
+    "wer": 0.059
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "okay",
+   "sec": 1.5
+  }
+ ],
+ "first_money_ask_turn": 8
+}

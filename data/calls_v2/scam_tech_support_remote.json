@@ -1,0 +1,153 @@
+{
+ "id": "scam_tech_support_remote",
+ "is_scam": true,
+ "type": "fake internet tech support, remote access",
+ "first_money_ask_turn": 4,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "hello am i speaking with mrs brandner i'm ringing from the broadband help desk of your internet company",
+   "sec": 7.4,
+   "labels": [
+    "claims_official"
+   ],
+   "stt": {
+    "text": "hello, am i speaking with mrs. bransner? i'm ringing from the broad and health desk of your internet company.",
+    "clean": "hello am i speaking with mrs brandner i'm ringing from the broadband help desk of your internet company",
+    "voice": "Ralph",
+    "rate_wpm": 190,
+    "snr_db": 18.5,
+    "wer": 0.222
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "yes speaking is something wrong with my internet",
+   "sec": 4.5
+  },
+  {
+   "speaker": "caller",
+   "text": "our monitoring shows that hackers have taken over your router and are using it to get at your savings",
+   "sec": 7.8,
+   "labels": [
+    "shock"
+   ],
+   "stt": {
+    "text": "our monitoring shows that hackers have taken over your router and are using it to get at your save menu.",
+    "clean": "our monitoring shows that hackers have taken over your router and are using it to get at your savings",
+    "voice": "Ralph",
+    "rate_wpm": 175,
+    "snr_db": 17.8,
+    "wer": 0.105
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "oh no i only use the computer for emails",
+   "sec": 5.0
+  },
+  {
+   "speaker": "caller",
+   "text": "please switch the computer on straight away and download a program called quickhelp i will guide you click by click",
+   "sec": 8.2,
+   "labels": [
+    "urgency",
+    "credential_request"
+   ],
+   "stt": {
+    "text": "please switch the computer on parade away and download the program calls with help i will guide you flick by click.",
+    "clean": "please switch the computer on straight away and download a program called quickhelp i will guide you click by click",
+    "voice": "Fred",
+    "rate_wpm": 145,
+    "snr_db": 14.6,
+    "wer": 0.3
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "all right it is starting up now",
+   "sec": 4.1
+  },
+  {
+   "speaker": "caller",
+   "text": "good now read me the nine digit number in the little window so i can connect to your screen",
+   "sec": 7.8,
+   "labels": [
+    "credential_request"
+   ],
+   "stt": {
+    "text": "goodna read me the 9 digits number in the little window so i can connect to your screen.",
+    "clean": "good now read me the nine digit number in the little window so i can connect to your screen",
+    "voice": "Moira",
+    "rate_wpm": 160,
+    "snr_db": 22.5,
+    "wer": 0.211
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "it says four one seven two two nine eight eight zero",
+   "sec": 5.8
+  },
+  {
+   "speaker": "caller",
+   "text": "to prove the hackers are gone please open your online banking and sign in while i watch",
+   "sec": 7.0,
+   "labels": [
+    "shock",
+    "credential_request"
+   ],
+   "stt": {
+    "text": "to prove the hackers are gone please open your online bank and sign in while i watch.",
+    "clean": "to prove the hackers are gone please open your online banking and sign in while i watch",
+    "voice": "Rishi",
+    "rate_wpm": 220,
+    "snr_db": 19.1,
+    "wer": 0.059
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "i don't know my son normally helps me with that",
+   "sec": 5.4
+  },
+  {
+   "speaker": "caller",
+   "text": "do not ring your son if anyone else touches the computer the protection breaks and your savings are exposed",
+   "sec": 7.8,
+   "labels": [
+    "shock",
+    "secrecy"
+   ],
+   "stt": {
+    "text": "do not ring your son if anyone else touches the computer the protection brakes and your savings i suppose.",
+    "clean": "do not ring your son if anyone else touches the computer the protection breaks and your savings are exposed",
+    "voice": "Tessa",
+    "rate_wpm": 190,
+    "snr_db": 19.1,
+    "wer": 0.158
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "i'm getting nervous now",
+   "sec": 2.9
+  },
+  {
+   "speaker": "caller",
+   "text": "the protection licence costs one hundred and fifty euros you can pay it with vouchers from the supermarket",
+   "sec": 7.4,
+   "labels": [
+    "money_request"
+   ],
+   "stt": {
+    "text": "the protection license costs €150 you can pay as without you from the supermarket.",
+    "clean": "the protection licence costs one hundred and fifty euros you can pay it with vouchers from the supermarket",
+    "voice": "Karen",
+    "rate_wpm": 235,
+    "snr_db": 21.0,
+    "wer": 0.5
+   }
+  }
+ ]
+}

@@ -1,0 +1,160 @@
+{
+ "id": "scam_hospital_cash",
+ "is_scam": true,
+ "type": "fake hospital wanting cash",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "hello this is doctor hahn from the intensive care unit at the charite",
+   "sec": 5.8,
+   "labels": [
+    "claims_official"
+   ],
+   "stt": {
+    "text": "hello, this is dr. han from the intensive care unit at the chalrite.",
+    "clean": "hello this is doctor hahn from the intensive care unit at the charite",
+    "voice": "Fred",
+    "rate_wpm": 220,
+    "snr_db": 19.1,
+    "wer": 0.231
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "yes hello",
+   "sec": 2.0
+  },
+  {
+   "speaker": "caller",
+   "text": "your son michael was brought in after a heart attack this morning his condition is critical",
+   "sec": 7.0,
+   "labels": [
+    "shock"
+   ],
+   "stt": {
+    "text": "your son michael was brought in after a heart attack this morning his condition is critical.",
+    "clean": "your son michael was brought in after a heart attack this morning his condition is critical",
+    "voice": "Moira",
+    "rate_wpm": 190,
+    "snr_db": 22.2,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "oh no is he going to be all right",
+   "sec": 5.5
+  },
+  {
+   "speaker": "caller",
+   "text": "there is a new medicine that can save him but it is not covered by his insurance",
+   "sec": 7.4,
+   "labels": [
+    "shock"
+   ],
+   "stt": {
+    "text": "there is a new medicine that can save him, but it is not covered by his insurance.",
+    "clean": "there is a new medicine that can save him but it is not covered by his insurance",
+    "voice": "Eddy (English (US))",
+    "rate_wpm": 175,
+    "snr_db": 12.4,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "how much does it cost",
+   "sec": 3.5
+  },
+  {
+   "speaker": "caller",
+   "text": "fourteen thousand euros and we need it before the evening otherwise it will be too late",
+   "sec": 7.0,
+   "labels": [
+    "shock",
+    "urgency",
+    "money_request"
+   ],
+   "stt": {
+    "text": "14,000 euros and we need it before the evening otherwise it will be too late.",
+    "clean": "fourteen thousand euros and we need it before the evening otherwise it will be too late",
+    "voice": "Moira",
+    "rate_wpm": 220,
+    "snr_db": 12.8,
+    "wer": 0.125
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "i don't have that much in my account",
+   "sec": 5.0
+  },
+  {
+   "speaker": "caller",
+   "text": "do you have any cash or gold at home we can accept that too",
+   "sec": 6.2,
+   "labels": [
+    "money_request"
+   ],
+   "stt": {
+    "text": "do you have any cash or gold at home? we could accept that too.",
+    "clean": "do you have any cash or gold at home we can accept that too",
+    "voice": "Reed (English (US))",
+    "rate_wpm": 160,
+    "snr_db": 26.9,
+    "wer": 0.071
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "a little cash in the drawer",
+   "sec": 4.0
+  },
+  {
+   "speaker": "caller",
+   "text": "our hospital driver will come to you within the hour to pick up the cash",
+   "sec": 6.6,
+   "labels": [
+    "claims_official",
+    "urgency",
+    "money_request",
+    "pickup"
+   ],
+   "stt": {
+    "text": "our hospital driver will come to you within the hour to pick up the cache.",
+    "clean": "our hospital driver will come to you within the hour to pick up the cash",
+    "voice": "Daniel",
+    "rate_wpm": 205,
+    "snr_db": 24.0,
+    "wer": 0.067
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "all right",
+   "sec": 2.0
+  },
+  {
+   "speaker": "caller",
+   "text": "and please don't call the rest of the family it would only worry them",
+   "sec": 6.2,
+   "labels": [
+    "secrecy"
+   ],
+   "stt": {
+    "text": "and please don't call the rest of the family, it would only worry them.",
+    "clean": "and please don't call the rest of the family it would only worry them",
+    "voice": "Rishi",
+    "rate_wpm": 220,
+    "snr_db": 21.7,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "okay",
+   "sec": 1.5
+  }
+ ],
+ "first_money_ask_turn": 6
+}

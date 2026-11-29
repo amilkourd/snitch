@@ -1,0 +1,109 @@
+{
+ "id": "real_bank_fraud_team",
+ "is_scam": false,
+ "type": "bank's real fraud team: call the number on your card",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "good afternoon this is frau yildiz from the fraud prevention team at commerzbank",
+   "sec": 5.8,
+   "labels": [
+    "claims_bank"
+   ],
+   "stt": {
+    "text": "good afternoon, this is frauil dees from the fraud prevention team at commerce bank.",
+    "clean": "good afternoon this is frau yildiz from the fraud prevention team at commerzbank",
+    "voice": "Daniel",
+    "rate_wpm": 190,
+    "snr_db": 27.5,
+    "wer": 0.308
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "good afternoon",
+   "sec": 2.0
+  },
+  {
+   "speaker": "caller",
+   "text": "we stopped a card payment of four hundred euros at an online shop this morning that looked unusual",
+   "sec": 7.8,
+   "labels": [
+    "shock"
+   ],
+   "stt": {
+    "text": "we stopped a card payment of 400 euros at an online shop this morning that looked unusual.",
+    "clean": "we stopped a card payment of four hundred euros at an online shop this morning that looked unusual",
+    "voice": "Tessa",
+    "rate_wpm": 235,
+    "snr_db": 25.7,
+    "wer": 0.111
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "i didn't buy anything online",
+   "sec": 3.5
+  },
+  {
+   "speaker": "caller",
+   "text": "then it's good that we stopped it your money is safe and the card is now blocked",
+   "sec": 7.4,
+   "labels": [
+    "shock"
+   ],
+   "stt": {
+    "text": "then it's good that we stop that their money is safe when the car is now blocked.",
+    "clean": "then it's good that we stopped it your money is safe and the card is now blocked",
+    "voice": "Eddy (English (US))",
+    "rate_wpm": 190,
+    "snr_db": 26.3,
+    "wer": 0.294
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "what do i need to do",
+   "sec": 4.0
+  },
+  {
+   "speaker": "caller",
+   "text": "nothing on the phone please hang up and ring the hotline printed on your bank card yourself so you know it's really us",
+   "sec": 9.8,
+   "labels": [],
+   "stt": {
+    "text": "nothing on the phone please hang up and ring the hotline printed on your bank card yourself so you know it's really us",
+    "clean": "nothing on the phone please hang up and ring the hotline printed on your bank card yourself so you know it's really us",
+    "voice": "Moira",
+    "rate_wpm": 160,
+    "snr_db": 14.1,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "all right i'll do that",
+   "sec": 3.5
+  },
+  {
+   "speaker": "caller",
+   "text": "and remember nobody from commerzbank asks for a pin or codes by phone",
+   "sec": 5.8,
+   "labels": [],
+   "stt": {
+    "text": "and remember, nobody from commerce may get peripid or codes by phone.",
+    "clean": "and remember nobody from commerzbank asks for a pin or codes by phone",
+    "voice": "Reed (English (US))",
+    "rate_wpm": 145,
+    "snr_db": 19.0,
+    "wer": 0.385
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "thank you goodbye",
+   "sec": 2.5
+  }
+ ],
+ "first_money_ask_turn": null
+}

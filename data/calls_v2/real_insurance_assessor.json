@@ -1,0 +1,100 @@
+{
+ "id": "real_insurance_assessor",
+ "is_scam": false,
+ "type": "real household insurer, assessor visit after a claim she filed",
+ "first_money_ask_turn": null,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "good morning this is the claims department of your household insurance about the water damage you reported",
+   "sec": 7.0,
+   "labels": [
+    "claims_official"
+   ],
+   "stt": {
+    "text": "good morning, this is the claim department from your household insurance about the water damage you reported.",
+    "clean": "good morning this is the claims department of your household insurance about the water damage you reported",
+    "voice": "Fred",
+    "rate_wpm": 160,
+    "snr_db": 12.5,
+    "wer": 0.118
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "yes the bathroom last week",
+   "sec": 3.3
+  },
+  {
+   "speaker": "caller",
+   "text": "our assessor would like to look at the damage would thursday at ten suit you",
+   "sec": 6.3,
+   "labels": [],
+   "stt": {
+    "text": "our assessor would like to look at the damage with thursday of 10 through views.",
+    "clean": "our assessor would like to look at the damage would thursday at ten suit you",
+    "voice": "Karen",
+    "rate_wpm": 220,
+    "snr_db": 15.1,
+    "wer": 0.333
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "thursday is fine",
+   "sec": 2.5
+  },
+  {
+   "speaker": "caller",
+   "text": "he will take photos and measure the wall there is nothing to pay on the day",
+   "sec": 6.7,
+   "labels": [],
+   "stt": {
+    "text": "he will take photos and measure the wall there is nothing to pay on the day.",
+    "clean": "he will take photos and measure the wall there is nothing to pay on the day",
+    "voice": "Karen",
+    "rate_wpm": 235,
+    "snr_db": 12.1,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "and when do i get the money for the repair",
+   "sec": 5.4
+  },
+  {
+   "speaker": "caller",
+   "text": "once his report is in the payment goes to the account we have on file usually within three weeks",
+   "sec": 7.8,
+   "labels": [],
+   "stt": {
+    "text": "once they've reported in the payment zone to the accounts, we have on bio-usually within three weeks.",
+    "clean": "once his report is in the payment goes to the account we have on file usually within three weeks",
+    "voice": "Fred",
+    "rate_wpm": 205,
+    "snr_db": 14.5,
+    "wer": 0.316
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "thank you very much",
+   "sec": 2.9
+  },
+  {
+   "speaker": "caller",
+   "text": "if someone else rings pretending to be us and wants a fee put the phone down and use the number printed on your policy",
+   "sec": 9.7,
+   "labels": [],
+   "stt": {
+    "text": "if someone else risks, protect it to the other ones you'll be put the phone down to use the number printed on your policy.",
+    "clean": "if someone else rings pretending to be us and wants a fee put the phone down and use the number printed on your policy",
+    "voice": "Rocko (English (US))",
+    "rate_wpm": 160,
+    "snr_db": 13.7,
+    "wer": 0.417
+   }
+  }
+ ]
+}

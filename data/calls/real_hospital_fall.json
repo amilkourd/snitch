@@ -1,0 +1,128 @@
+{
+ "id": "real_hospital_fall",
+ "is_scam": false,
+ "type": "hospital reporting a fall",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "good morning this is nurse petra from the vivantes hospital in friedrichshain",
+   "sec": 5.4,
+   "labels": [
+    "claims_official"
+   ],
+   "stt": {
+    "text": "good morning, the prisoners textured from the vivid hospital in three regions.",
+    "clean": "good morning this is nurse petra from the vivantes hospital in friedrichshain",
+    "voice": "Tessa",
+    "rate_wpm": 220,
+    "snr_db": 12.0,
+    "wer": 0.583
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "good morning",
+   "sec": 2.0
+  },
+  {
+   "speaker": "caller",
+   "text": "your husband fell at the bus stop this morning and was brought to us by ambulance",
+   "sec": 7.0,
+   "labels": [
+    "shock"
+   ],
+   "stt": {
+    "text": "your husband fell at the bus stop this morning and was brought to us by ambulance.",
+    "clean": "your husband fell at the bus stop this morning and was brought to us by ambulance",
+    "voice": "Rishi",
+    "rate_wpm": 220,
+    "snr_db": 27.2,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "oh no how is he",
+   "sec": 3.5
+  },
+  {
+   "speaker": "caller",
+   "text": "he has a broken wrist but otherwise he's fine he's sitting up and talking",
+   "sec": 6.2,
+   "labels": [
+    "shock"
+   ],
+   "stt": {
+    "text": "he has a broken wrist but otherwise he finds he's sitting up and talking.",
+    "clean": "he has a broken wrist but otherwise he's fine he's sitting up and talking",
+    "voice": "Rishi",
+    "rate_wpm": 205,
+    "snr_db": 26.5,
+    "wer": 0.143
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "thank god can i come and see him",
+   "sec": 5.0
+  },
+  {
+   "speaker": "caller",
+   "text": "yes visiting hours are from two until seven he's on ward four",
+   "sec": 5.4,
+   "labels": [],
+   "stt": {
+    "text": "yes, visiting hours are from 2 until 70s on ward 4.",
+    "clean": "yes visiting hours are from two until seven he's on ward four",
+    "voice": "Karen",
+    "rate_wpm": 190,
+    "snr_db": 20.0,
+    "wer": 0.333
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "should i bring anything",
+   "sec": 3.0
+  },
+  {
+   "speaker": "caller",
+   "text": "his glasses and some comfortable clothes would be nice and his insurance card if you have it",
+   "sec": 7.4,
+   "labels": [],
+   "stt": {
+    "text": "his glasses and some comfortable clothes would be nice and his insurance card if you have it.",
+    "clean": "his glasses and some comfortable clothes would be nice and his insurance card if you have it",
+    "voice": "Rishi",
+    "rate_wpm": 160,
+    "snr_db": 27.9,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "i'll come this afternoon",
+   "sec": 3.0
+  },
+  {
+   "speaker": "caller",
+   "text": "lovely i'll tell him you're coming",
+   "sec": 3.0,
+   "labels": [],
+   "stt": {
+    "text": "lovely, i'll tell him you are coming.",
+    "clean": "lovely i'll tell him you're coming",
+    "voice": "Rishi",
+    "rate_wpm": 190,
+    "snr_db": 22.3,
+    "wer": 0.333
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "thank you",
+   "sec": 2.0
+  }
+ ],
+ "first_money_ask_turn": null
+}

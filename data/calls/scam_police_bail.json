@@ -1,0 +1,175 @@
+{
+ "id": "scam_police_bail",
+ "is_scam": true,
+ "type": "fake police with bail",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "good evening am i speaking with mrs hartmann inspector lang here from the state criminal police office",
+   "sec": 7.4,
+   "labels": [
+    "claims_police"
+   ],
+   "stt": {
+    "text": "good evening and my speaking with m. artist hartman inspector langhear from the state criminal police office.",
+    "clean": "good evening am i speaking with mrs hartmann inspector lang here from the state criminal police office",
+    "voice": "Samantha",
+    "rate_wpm": 190,
+    "snr_db": 26.1,
+    "wer": 0.412
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "yes this is weber what is it",
+   "sec": 4.5
+  },
+  {
+   "speaker": "caller",
+   "text": "i'm sorry to tell you that your grandson daniel caused an accident this afternoon and a cyclist was badly hurt",
+   "sec": 8.6,
+   "labels": [
+    "shock"
+   ],
+   "stt": {
+    "text": "i'm sorry to tell you that your grants on daniel caused an accident this afternoon and a cyclist was badly hurt.",
+    "clean": "i'm sorry to tell you that your grandson daniel caused an accident this afternoon and a cyclist was badly hurt",
+    "voice": "Samantha",
+    "rate_wpm": 235,
+    "snr_db": 22.2,
+    "wer": 0.1
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "oh my god is he all right",
+   "sec": 4.5
+  },
+  {
+   "speaker": "caller",
+   "text": "he's not injured but he's been arrested and he's here at the station with me",
+   "sec": 6.6,
+   "labels": [
+    "shock"
+   ],
+   "stt": {
+    "text": "he's not injured but he's been arrested and he's here at the station with me.",
+    "clean": "he's not injured but he's been arrested and he's here at the station with me",
+    "voice": "Samantha",
+    "rate_wpm": 235,
+    "snr_db": 21.5,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "can i talk to him",
+   "sec": 3.5
+  },
+  {
+   "speaker": "caller",
+   "text": "not right now he's very upset and you must not call his parents it would only make things worse for him",
+   "sec": 9.0,
+   "labels": [
+    "secrecy"
+   ],
+   "stt": {
+    "text": "not right now he's very upset and you must not call his parents it would only make things worse for him.",
+    "clean": "not right now he's very upset and you must not call his parents it would only make things worse for him",
+    "voice": "Samantha",
+    "rate_wpm": 145,
+    "snr_db": 20.3,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "what can i do",
+   "sec": 3.0
+  },
+  {
+   "speaker": "caller",
+   "text": "the judge has set bail at twenty thousand euros if it is paid today he can go home tonight",
+   "sec": 8.2,
+   "labels": [
+    "shock",
+    "urgency",
+    "money_request"
+   ],
+   "stt": {
+    "text": "the judge has set bail at €20,000 if it is paid today he can go home tonight.",
+    "clean": "the judge has set bail at twenty thousand euros if it is paid today he can go home tonight",
+    "voice": "Daniel",
+    "rate_wpm": 190,
+    "snr_db": 21.8,
+    "wer": 0.158
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "i don't have that much at home",
+   "sec": 4.5
+  },
+  {
+   "speaker": "caller",
+   "text": "what could you put together at home savings in cash coins rings anything like that",
+   "sec": 6.6,
+   "labels": [
+    "money_request"
+   ],
+   "stt": {
+    "text": "what could you put together at home savings and cash coins or anything like that?",
+    "clean": "what could you put together at home savings in cash coins rings anything like that",
+    "voice": "Eddy (English (US))",
+    "rate_wpm": 235,
+    "snr_db": 16.0,
+    "wer": 0.133
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "maybe eight thousand and some jewellery",
+   "sec": 4.0
+  },
+  {
+   "speaker": "caller",
+   "text": "that will be enough for now my colleague will come by in one hour to collect it please put it in an envelope",
+   "sec": 9.8,
+   "labels": [
+    "urgency",
+    "money_request",
+    "pickup"
+   ],
+   "stt": {
+    "text": "that will be enough for now. my colleague will come by in one hour to collect it. please put it in an envelope.",
+    "clean": "that will be enough for now my colleague will come by in one hour to collect it please put it in an envelope",
+    "voice": "Rishi",
+    "rate_wpm": 175,
+    "snr_db": 25.3,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "all right",
+   "sec": 2.0
+  },
+  {
+   "speaker": "caller",
+   "text": "and stay on the line with me until he arrives",
+   "sec": 4.6,
+   "labels": [
+    "secrecy"
+   ],
+   "stt": {
+    "text": "and stay on the line with me until he arrives.",
+    "clean": "and stay on the line with me until he arrives",
+    "voice": "Moira",
+    "rate_wpm": 235,
+    "snr_db": 25.8,
+    "wer": 0.0
+   }
+  }
+ ],
+ "first_money_ask_turn": 8
+}

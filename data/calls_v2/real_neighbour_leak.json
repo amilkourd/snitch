@@ -1,0 +1,102 @@
+{
+ "id": "real_neighbour_leak",
+ "is_scam": false,
+ "type": "real neighbour, water leak, needs the spare key",
+ "first_money_ask_turn": null,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "mrs adeyemi it's jonas from the flat below you",
+   "sec": 4.0,
+   "labels": [],
+   "stt": {
+    "text": "and i'm already at ame, it's jonas from the flats below you.",
+    "clean": "mrs adeyemi it's jonas from the flat below you",
+    "voice": "Eddy (English (US))",
+    "rate_wpm": 190,
+    "snr_db": 12.9,
+    "wer": 0.667
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "oh hello jonas",
+   "sec": 2.5
+  },
+  {
+   "speaker": "caller",
+   "text": "water is dripping through my bathroom ceiling i think a pipe in your bathroom has burst",
+   "sec": 6.7,
+   "labels": [
+    "shock"
+   ],
+   "stt": {
+    "text": "water is dripping through my bathroom ceiling i think the pipe in your bathroom has burst.",
+    "clean": "water is dripping through my bathroom ceiling i think a pipe in your bathroom has burst",
+    "voice": "Tessa",
+    "rate_wpm": 145,
+    "snr_db": 26.8,
+    "wer": 0.062
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "oh no i'm at my sister's until tomorrow",
+   "sec": 4.5
+  },
+  {
+   "speaker": "caller",
+   "text": "the caretaker can turn the water off but he has to get into your flat right away",
+   "sec": 7.0,
+   "labels": [
+    "urgency"
+   ],
+   "stt": {
+    "text": "the caretaker can turn the water off but he has to get into your flat right away.",
+    "clean": "the caretaker can turn the water off but he has to get into your flat right away",
+    "voice": "Moira",
+    "rate_wpm": 235,
+    "snr_db": 13.1,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "my daughter has a spare key",
+   "sec": 3.7
+  },
+  {
+   "speaker": "caller",
+   "text": "could you call her and ask her to bring it over or shall i ring her for you",
+   "sec": 7.4,
+   "labels": [],
+   "stt": {
+    "text": "could you call her and ask her to bring it over or shall i ring her for you?",
+    "clean": "could you call her and ask her to bring it over or shall i ring her for you",
+    "voice": "Daniel",
+    "rate_wpm": 190,
+    "snr_db": 22.6,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "i'll call her now",
+   "sec": 2.9
+  },
+  {
+   "speaker": "caller",
+   "text": "thanks and don't worry about my ceiling your house insurance will sort it out later",
+   "sec": 6.3,
+   "labels": [],
+   "stt": {
+    "text": "thanks and don't worry about my ceiling your house insurance will sort it out later.",
+    "clean": "thanks and don't worry about my ceiling your house insurance will sort it out later",
+    "voice": "Moira",
+    "rate_wpm": 190,
+    "snr_db": 21.4,
+    "wer": 0.0
+   }
+  }
+ ]
+}

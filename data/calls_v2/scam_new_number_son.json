@@ -1,0 +1,131 @@
+{
+ "id": "scam_new_number_son",
+ "is_scam": true,
+ "type": "\"new number\" son, transfer for overdue invoices",
+ "first_money_ask_turn": 6,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "hi mum guess who this is my new number the old phone fell into the bath",
+   "sec": 6.7,
+   "labels": [
+    "claims_relative"
+   ],
+   "stt": {
+    "text": "hi, mom, guess who this is, my new number, the old phone fell into the bag.",
+    "clean": "hi mum guess who this is my new number the old phone fell into the bath",
+    "voice": "Rocko (English (US))",
+    "rate_wpm": 175,
+    "snr_db": 22.0,
+    "wer": 0.125
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "thomas you sound different",
+   "sec": 2.9
+  },
+  {
+   "speaker": "caller",
+   "text": "i have a cold that's all save this number and delete the old one please",
+   "sec": 6.3,
+   "labels": [],
+   "stt": {
+    "text": "i have a code that's all saved this number and delete the old one, please.",
+    "clean": "i have a cold that's all save this number and delete the old one please",
+    "voice": "Moira",
+    "rate_wpm": 145,
+    "snr_db": 14.0,
+    "wer": 0.133
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "all right i'll write it down",
+   "sec": 3.7
+  },
+  {
+   "speaker": "caller",
+   "text": "listen i'm in a spot of bother two invoices are due today and my banking app won't run on the new phone",
+   "sec": 9.0,
+   "labels": [
+    "shock",
+    "urgency"
+   ],
+   "stt": {
+    "text": "listen, i'm in a spot of farther two invoices adieu today and my banking app loads run on the new phone.",
+    "clean": "listen i'm in a spot of bother two invoices are due today and my banking app won't run on the new phone",
+    "voice": "Karen",
+    "rate_wpm": 220,
+    "snr_db": 23.1,
+    "wer": 0.182
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "oh dear how much is it",
+   "sec": 3.7
+  },
+  {
+   "speaker": "caller",
+   "text": "could you transfer one thousand nine hundred and forty euros for me i'll text you the details and pay you back on monday",
+   "sec": 9.3,
+   "labels": [
+    "money_request"
+   ],
+   "stt": {
+    "text": "could you transfer €1,940 for me? i'll text you the details and pay you back on monday.",
+    "clean": "could you transfer one thousand nine hundred and forty euros for me i'll text you the details and pay you back on monday",
+    "voice": "Rishi",
+    "rate_wpm": 190,
+    "snr_db": 19.0,
+    "wer": 0.304
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "i would have to go to the bank for that",
+   "sec": 5.4
+  },
+  {
+   "speaker": "caller",
+   "text": "it has to go out before two or they add a late fee and please don't mention it to dad he'll only lecture me",
+   "sec": 9.7,
+   "labels": [
+    "urgency",
+    "secrecy",
+    "money_request"
+   ],
+   "stt": {
+    "text": "the pads will go out before two or they add a lately and please don't mention that the pads will only lecture me.",
+    "clean": "it has to go out before two or they add a late fee and please don't mention it to dad he'll only lecture me",
+    "voice": "Eddy (English (US))",
+    "rate_wpm": 190,
+    "snr_db": 16.2,
+    "wer": 0.375
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "i won't say anything",
+   "sec": 2.9
+  },
+  {
+   "speaker": "caller",
+   "text": "thanks mum the recipient is a company called s and k trading write that in the name field",
+   "sec": 7.4,
+   "labels": [
+    "claims_relative",
+    "money_request"
+   ],
+   "stt": {
+    "text": "thanks mama the recipient is a company called doesn't k training rights out in the name field",
+    "clean": "thanks mum the recipient is a company called s and k trading write that in the name field",
+    "voice": "Rocko (English (US))",
+    "rate_wpm": 220,
+    "snr_db": 25.1,
+    "wer": 0.333
+   }
+  }
+ ]
+}

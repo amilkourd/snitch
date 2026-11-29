@@ -1,0 +1,131 @@
+{
+ "id": "scam_card_courier",
+ "is_scam": true,
+ "type": "fake card security, PIN and card collected by courier",
+ "first_money_ask_turn": 4,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "this is the card protection service of your savings bank we are calling about your debit card",
+   "sec": 7.0,
+   "labels": [
+    "claims_bank"
+   ],
+   "stt": {
+    "text": "this is a car protection service of your savings. man, we are calling about your debit card.",
+    "clean": "this is the card protection service of your savings bank we are calling about your debit card",
+    "voice": "Reed (English (US))",
+    "rate_wpm": 190,
+    "snr_db": 15.9,
+    "wer": 0.176
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "is something wrong with my card",
+   "sec": 3.7
+  },
+  {
+   "speaker": "caller",
+   "text": "twenty minutes ago a shop in hamburg tried to charge six hundred euros to it and we stopped the payment",
+   "sec": 8.2,
+   "labels": [
+    "shock"
+   ],
+   "stt": {
+    "text": "20 minutes ago a shop in hamburg tried to charge 600 euros to it and we stopped the payment.",
+    "clean": "twenty minutes ago a shop in hamburg tried to charge six hundred euros to it and we stopped the payment",
+    "voice": "Rishi",
+    "rate_wpm": 145,
+    "snr_db": 21.0,
+    "wer": 0.15
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "oh no i've been at home all day",
+   "sec": 4.5
+  },
+  {
+   "speaker": "caller",
+   "text": "a replacement goes out today but the old card can only be switched off once you tell me your pin",
+   "sec": 8.2,
+   "labels": [
+    "credential_request"
+   ],
+   "stt": {
+    "text": "a replacement goes out today but the old car can only be switched off once you tell me you're thin.",
+    "clean": "a replacement goes out today but the old card can only be switched off once you tell me your pin",
+    "voice": "Rishi",
+    "rate_wpm": 145,
+    "snr_db": 19.5,
+    "wer": 0.15
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "my pin they always say never to give the pin",
+   "sec": 5.4
+  },
+  {
+   "speaker": "caller",
+   "text": "that rule is about strangers i am from the bank and as a security officer i am allowed to take it",
+   "sec": 8.6,
+   "labels": [
+    "claims_bank",
+    "credential_request"
+   ],
+   "stt": {
+    "text": "that rule is about strangers i am from the bank and as a security officer i am allowed to take it.",
+    "clean": "that rule is about strangers i am from the bank and as a security officer i am allowed to take it",
+    "voice": "Moira",
+    "rate_wpm": 190,
+    "snr_db": 15.1,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "it's five eight one three",
+   "sec": 3.3
+  },
+  {
+   "speaker": "caller",
+   "text": "thank you our courier calls round at five for the old card so it gets shredded properly",
+   "sec": 7.0,
+   "labels": [
+    "urgency",
+    "pickup"
+   ],
+   "stt": {
+    "text": "thank you. avacoria calls round at 5 for the old guard so it gets shredded properly.",
+    "clean": "thank you our courier calls round at five for the old card so it gets shredded properly",
+    "voice": "Rishi",
+    "rate_wpm": 145,
+    "snr_db": 13.0,
+    "wer": 0.235
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "at five all right",
+   "sec": 2.9
+  },
+  {
+   "speaker": "caller",
+   "text": "until then don't use the card and don't call your branch the line there is being tapped",
+   "sec": 7.0,
+   "labels": [
+    "secrecy"
+   ],
+   "stt": {
+    "text": "until then, don't use the card and don't call your branch the line there as being passed.",
+    "clean": "until then don't use the card and don't call your branch the line there is being tapped",
+    "voice": "Ralph",
+    "rate_wpm": 175,
+    "snr_db": 13.9,
+    "wer": 0.118
+   }
+  }
+ ]
+}
