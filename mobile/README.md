@@ -12,7 +12,16 @@ One React Native codebase (RN 0.88, new architecture) for iOS and Android:
 | Part | Library | Notes |
 |---|---|---|
 | STT | `whisper.rn` 0.7.4 (whisper.cpp) | Core ML encoder on iOS, Metal/CPU decoder; greedy, temperature 0, no fallback |
-| Tagger | `llama.rn` 0.12.9 (llama.cpp) | LFM2.5-350M GGUF, Metal on iOS; frozen system prompt; temperature 0; top-5 token probs |
+| Tagger | `llama.rn` 0.12.9 (llama.cpp) | Distil GGUF, Metal on iOS; frozen system prompt; temperature 0; top-5 token probs |
+
+Model slots (both bundled, switchable on the Test screen, the choice survives restarts):
+
+| Slot | File in the app | Default source |
+|---|---|---|
+| tagger `qwen` (default) | `tagger-qwen.gguf` | Qwen3-0.6B v3, `snitch-0.6b-v3.gguf` |
+| tagger `lfm` | `tagger-lfm.gguf` | LFM2.5-350M E2, `snitch-lfm350m-v2-3.gguf` |
+| whisper `ft` (default) | `whisper-ft.bin` + `whisper-ft-encoder.mlmodelc` | STT agent's `ft-small-v1` q5_0 |
+| whisper `stock` | `whisper-stock.bin` + `whisper-stock-encoder.mlmodelc` | stock `small.en` q5_0 |
 | Settings | `react-native-keychain` | server URL + `PHONE_TOKEN` in the keychain / keystore |
 
 `patches/llama.rn+0.12.9.patch` (applied by `patch-package` on `npm install`):
@@ -37,17 +46,19 @@ cd mobile && npm install                   # also applies the llama.rn patch
 npm run fixtures                           # synthetic test calls (gitignored audio)
 cd ios && pod install && cd ..
 ```
-`prepare_models.sh` takes `TAGGER_GGUF`, `WHISPER_BIN` and `PROMPT_FILE` to swap models. The Core
-ML encoder `<name>-encoder.mlmodelc` next to `WHISPER_BIN` is copied along.
+`prepare_models.sh` takes `TAGGER_QWEN`, `TAGGER_LFM`, `WHISPER_FT`, `WHISPER_STOCK` and
+`PROMPT_FILE` to point the slots at other files. The Core ML encoder `<name>-encoder.mlmodelc` next
+to each whisper `.bin` is copied along.
 
 ### Swap a model without rebuilding
-A file in the app's `Documents/models/` (`tagger.gguf`, `whisper.bin`) wins over the bundled one:
+A file with a slot's name in the app's `Documents/models/` wins over the bundled one (for example a
+new tagger E4 copied over `tagger-lfm.gguf`), then switch slots or restart the app:
 ```bash
 # iOS Simulator
-cp new.gguf "$(xcrun simctl get_app_container booted com.snitchdemo.phone.bbh26 data)/Documents/models/tagger.gguf"
+cp e4.gguf "$(xcrun simctl get_app_container booted com.snitchdemo.phone.bbh26 data)/Documents/models/tagger-lfm.gguf"
 # iPhone
 xcrun devicectl device copy to --device <udid> --domain-type appDataContainer \
-  --domain-identifier com.snitchdemo.phone.bbh26 --source new.gguf --destination Documents/models/tagger.gguf
+  --domain-identifier com.snitchdemo.phone.bbh26 --source e4.gguf --destination Documents/models/tagger-lfm.gguf
 ```
 
 ## Run
@@ -61,7 +72,8 @@ Android emulator (models pushed with adb, not packed into the APK):
 ```bash
 export JAVA_HOME=/opt/homebrew/opt/openjdk@17 ANDROID_HOME=~/Library/Android/sdk
 adb shell mkdir -p /sdcard/Android/data/com.snitchphone/files/models
-adb push models/tagger.gguf models/whisper.bin /sdcard/Android/data/com.snitchphone/files/models/
+adb push models/tagger-qwen.gguf models/tagger-lfm.gguf models/whisper-ft.bin models/whisper-stock.bin \
+  /sdcard/Android/data/com.snitchphone/files/models/
 npx react-native run-android
 ```
 
@@ -71,6 +83,9 @@ npx react-native run-android
   benchmark's phone channel by `scripts/make_fixtures.py`) through the on-device pipeline and shows
   the transcript, tags with probabilities and STT / tagger ms per turn. "Parity check" tags the
   script text directly; `scripts/parity_check.py` sends the same text to the laptop's llama-server.
+  "Benchmark all models" runs every whisper x tagger pair (both calls, cold and warm) plus parity and
+  writes `Documents/bench/run-*.json` (timings, tags, probabilities, memory; no text);
+  `scripts/device_results.py` turns it into the RESULTS.md tables.
 - **Settings**: server URL (`wss://PUBLIC_URL`, or `host:8000` on the LAN) and `PHONE_TOKEN`.
 
 ## Fail soft

@@ -18,12 +18,14 @@ import type {Fixture} from '../fixtureTypes';
 type RunRecord = {
   fixture: string;
   pass: number;
+  tagger: TaggerSlot;
+  whisper: WhisperSlot;
   summary: Record<string, number>;
   turns: Array<Record<string, unknown>>;
 };
 
 // Timings, tags, probabilities and memory only: never audio or transcript text (CONTRACT: never on disk).
-async function saveResults(data: {runs: RunRecord[]; parity: unknown[]}): Promise<string> {
+async function saveResults(data: {runs: RunRecord[]; parity: unknown[]; loads?: unknown[]}): Promise<string> {
   const dir = `${FS.DocumentDirectoryPath}/bench`;
   const name = `run-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
   const doc = {
@@ -140,6 +142,8 @@ export function TestScreen() {
     return {
       fixture: f.id,
       pass,
+      tagger: engine.taggerSlot,
+      whisper: engine.whisperSlot,
       summary,
       turns: out.map(t => ({
         index: t.index,
@@ -160,7 +164,7 @@ export function TestScreen() {
     for (let i = 0; i < f.expected.length; i++) {
       const r = await engine.tagger.scores(f.expected[i].text);
       const p = TACTICS.map(t => r.scores[t]);
-      rows.push({fixture: f.id, turn: i, ms: r.ms, parse_ok: r.parseOk, p});
+      rows.push({fixture: f.id, tagger: engine.taggerSlot, turn: i, ms: r.ms, parse_ok: r.parseOk, p});
       console.log(`[snitch-parity] ${f.id} turn=${i} ms=${Math.round(r.ms)} parse=${r.parseOk} p=${p.map(v => v.toFixed(4)).join(',')}`);
     }
     return rows;
@@ -212,6 +216,52 @@ export function TestScreen() {
       }
       setSaved(await saveResults({runs, parity: par}));
     } finally {
+      setRunning(false);
+    }
+  }
+
+  // Side by side on the device: every whisper x tagger pair, both calls cold and warm, plus the
+  // parity check per tagger. One results file. Restores the models that were selected.
+  async function benchAll() {
+    if (running) {
+      return;
+    }
+    setRunning(true);
+    const keep = {t: engine.taggerSlot, w: engine.whisperSlot};
+    try {
+      const runs: RunRecord[] = [];
+      const par = [];
+      const loads = [];
+      for (const w of Object.keys(WHISPERS) as WhisperSlot[]) {
+        if (engine.whisperSlot !== w || !engine.stt.ready) {
+          await engine.switchWhisper(w);
+        }
+        for (const t of Object.keys(TAGGERS) as TaggerSlot[]) {
+          if (engine.taggerSlot !== t || !engine.tagger.ready) {
+            await engine.switchTagger(t);
+          }
+          loads.push({whisper: w, tagger: t, stt: engine.stt.info, taggerInfo: engine.tagger.info,
+            memMb: (await DeviceInfo.getUsedMemory()) / 1048576});
+          for (const pass of [1, 2]) {
+            for (const f of FIXTURES) {
+              runs.push(await runFixture(f, pass, f.id === fixture));
+            }
+          }
+          if (w === 'ft') {
+            for (const f of FIXTURES) {
+              par.push(...(await parityFixture(f)));
+            }
+          }
+        }
+      }
+      setSaved(await saveResults({runs, parity: par, loads}));
+    } finally {
+      if (engine.whisperSlot !== keep.w) {
+        await engine.switchWhisper(keep.w);
+      }
+      if (engine.taggerSlot !== keep.t) {
+        await engine.switchTagger(keep.t);
+      }
       setRunning(false);
     }
   }
@@ -269,6 +319,9 @@ export function TestScreen() {
       </Pressable>
       <Pressable onPress={bench} disabled={running || !engine.ready} style={[styles.par, (running || !engine.ready) && styles.runOff]}>
         <Text style={styles.parText}>Benchmark: both calls twice + parity</Text>
+      </Pressable>
+      <Pressable onPress={benchAll} disabled={running || !engine.ready} style={[styles.par, (running || !engine.ready) && styles.runOff]}>
+        <Text style={styles.parText}>Benchmark all models (whisper x tagger)</Text>
       </Pressable>
       {saved ? <Text style={styles.meta}>results: {saved}</Text> : null}
 

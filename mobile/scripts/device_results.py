@@ -40,40 +40,50 @@ def main(paths):
     print(f"Bundled: {doc['models']}")
     print(f"Load: whisper {doc['engine']['stt']['detail']}; tagger {doc['engine']['tagger']['detail']}\n")
 
-    print("| call | pass | turns | audio s/turn | STT p50 / p95 ms | tagger p50 / p95 ms | turn end to scores p50 / max ms | memory before / peak MB |")
-    print("|---|---|---|---|---|---|---|---|")
-    warm = {"stt": [], "tag": [], "tot": []}
+    for l in doc.get("loads", []):
+        print(f"load whisper={l['whisper']} tagger={l['tagger']}: {l['stt']} | {l['taggerInfo']} | mem {l['memMb']:.0f} MB")
+    print()
+    print("| whisper | tagger | call | pass | turns | audio s/turn | STT p50 / p95 ms | tagger p50 / p95 ms | turn end to scores p50 / max ms | memory before / peak MB |")
+    print("|---|---|---|---|---|---|---|---|---|---|")
+    warm = {}
     for r in doc["runs"]:
         t = r["turns"]
         s = r["summary"]
         audio = statistics.mean(x["audio_s"] for x in t) if t else 0
-        print(f"| {r['fixture']} | {r['pass']} | {s['turns']} | {audio:.1f} | {s['stt_p50']:.0f} / {s['stt_p95']:.0f} | "
+        print(f"| {r.get('whisper', '?')} | {r.get('tagger', '?')} | {r['fixture']} | {r['pass']} | {s['turns']} | {audio:.1f} | {s['stt_p50']:.0f} / {s['stt_p95']:.0f} | "
               f"{s['tagger_p50']:.0f} / {s['tagger_p95']:.0f} | {s['total_p50']:.0f} / {s['total_max']:.0f} | "
               f"{s['mem_before_mb']:.0f} / {s['mem_peak_mb']:.0f} |")
         if r["pass"] > 1:
-            warm["stt"] += [x["stt_ms"] for x in t]
-            warm["tag"] += [x["tagger_ms"] for x in t if x["scores"]]
-            warm["tot"] += [x["total_ms"] for x in t]
-    if warm["tot"]:
-        print(f"\nWarm (pass 2, all turns, n={len(warm['tot'])}): STT p50 {pct(warm['stt'], 50):.0f} / p95 "
-              f"{pct(warm['stt'], 95):.0f} ms; tagger p50 {pct(warm['tag'], 50):.0f} / p95 {pct(warm['tag'], 95):.0f} ms; "
-              f"turn end to scores p50 {pct(warm['tot'], 50):.0f} / p95 {pct(warm['tot'], 95):.0f} / max "
-              f"{max(warm['tot']):.0f} ms")
+            w = warm.setdefault((r.get("whisper", "?"), r.get("tagger", "?")), {"stt": [], "tag": [], "tot": [], "mem": []})
+            w["stt"] += [x["stt_ms"] for x in t]
+            w["tag"] += [x["tagger_ms"] for x in t if x["scores"]]
+            w["tot"] += [x["total_ms"] for x in t]
+            w["mem"].append(s["mem_peak_mb"])
+    if warm:
+        print("\nWarm runs (pass 2, both calls, all turns):\n")
+        print("| whisper | tagger | turns | STT p50 / p95 ms | tagger p50 / p95 ms | turn end to scores p50 / p95 / max ms | peak memory MB |")
+        print("|---|---|---|---|---|---|---|")
+        for (wh, tg), w in warm.items():
+            print(f"| {wh} | {tg} | {len(w['tot'])} | {pct(w['stt'], 50):.0f} / {pct(w['stt'], 95):.0f} | "
+                  f"{pct(w['tag'], 50):.0f} / {pct(w['tag'], 95):.0f} | {pct(w['tot'], 50):.0f} / {pct(w['tot'], 95):.0f} / "
+                  f"{max(w['tot']):.0f} | {max(w['mem']):.0f} |")
 
-    # Tag agreement with the script labels (STT path) and with llama-server (parity path)
-    agree = total = 0
+    # Tag agreement with the script labels (through on-device STT), per model pair
+    agree = {}
     for r in doc["runs"]:
+        key = (r.get("whisper", "?"), r.get("tagger", "?"))
         for x in r["turns"]:
             if x["scores"] and x["expected"] is not None:
                 on = {k for k in TACTICS if x["scores"][k] >= 0.5}
-                agree += on == set(x["expected"])
-                total += 1
-    if total:
-        print(f"\nExact tag match with the call script (through on-device STT): {agree}/{total} turns")
+                a = agree.setdefault(key, [0, 0])
+                a[0] += on == set(x["expected"])
+                a[1] += 1
+    for (wh, tg), (ok, n) in agree.items():
+        print(f"Exact tag match with the call script, whisper {wh} + tagger {tg}: {ok}/{n} turns")
     if doc.get("parity"):
         print("\nParity rows (p per tactic, contract order):")
         for p in doc["parity"]:
-            print(f"[device-parity] {p['fixture']} turn={p['turn']} ms={p['ms']:.0f} p=" +
+            print(f"[device-parity] {p.get('tagger', '?')} {p['fixture']} turn={p['turn']} ms={p['ms']:.0f} p=" +
                   ",".join(f"{v:.4f}" for v in p["p"]))
 
 
