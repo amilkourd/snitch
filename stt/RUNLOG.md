@@ -4,7 +4,7 @@
 q5_0 + Core ML encoder) and **ft-base-v5** for Android (whisper.cpp q5_0, 55 MB). On held-out sets through a
 mobile-network channel, critical-word recall (the words that decide the scam score) goes 0.760 -> 0.905
 (stock small.en -> ft-small-v4) and 0.664 -> 0.861 (stock base.en -> ft-base-v5); on the benchmark's own
-channel 0.906 -> 0.946 and 0.867 -> 0.936. OTP codes 99.2 % / 93-97 %. Details: "Round 2" at the end.
+channel 0.906 -> 0.946 and 0.867 -> 0.936. OTP codes read right: 99.2 % (ft-small-v4) and 95.0 % (ft-base-v5, stock base.en 83.3 %). Details: "Round 2" at the end.
 
 **Round 1 result (2026-11-29 01:10, laptop live path):** fine-tuned whisper small.en (`ft-small-v1`) cuts WER on the
 benchmark's phone-call turns from 0.137 (stock base.en, today's live model) to **0.045** (-67 %),
