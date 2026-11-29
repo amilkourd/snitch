@@ -38,7 +38,7 @@ HERE = Path(__file__).resolve().parent
 
 image = (
     modal.Image.debian_slim(python_version="3.11")
-    .apt_install("libsndfile1")
+    .apt_install("libsndfile1", "libopencore-amrnb0", "libgsm1", "libopus0")  # mobile codecs (phonecodecs.py)
     .pip_install(
         "torch==2.5.1", "transformers==4.46.3", "accelerate==1.1.1", "numpy==1.26.4", "scipy==1.14.1",
         "soundfile==0.12.1", "pyarrow==18.1.0", "httpx==0.27.2", "whisper-normalizer==1.0.1",
@@ -46,6 +46,8 @@ image = (
     )
     .env({"HF_HOME": "/hf", "TOKENIZERS_PARALLELISM": "false"})
     .add_local_file(HERE / "channel.py", "/root/channel.py")
+    .add_local_file(HERE / "phonecodecs.py", "/root/phonecodecs.py")
+    .add_local_file(HERE / "critical.py", "/root/critical.py")
 )
 
 # CTranslate2 conversion runs in its own CPU image: the ctranslate2 4.5 wheel cannot load in
@@ -54,6 +56,25 @@ ct2_image = (
     modal.Image.debian_slim(python_version="3.11")
     .pip_install("torch==2.5.1", index_url="https://download.pytorch.org/whl/cpu")
     .pip_install("ctranslate2==4.9.1", "transformers==4.57.1", "numpy==1.26.4", "sentencepiece==0.2.0")
+)
+
+# Phone export: whisper.cpp ggml (iPhone + Android) and a Core ML encoder (iPhone).
+WHISPER_CPP_TAG = "v1.9.6"
+OPENAI_WHISPER_TAG = "v20250625"
+phone_image = (
+    modal.Image.debian_slim(python_version="3.11")
+    .apt_install("git", "cmake", "build-essential")
+    .pip_install("torch==2.5.1", index_url="https://download.pytorch.org/whl/cpu")
+    .pip_install("transformers==4.46.3", "numpy==1.26.4", "sentencepiece==0.2.0", "huggingface_hub==0.26.5",
+                 "coremltools==8.1", "openai-whisper==20250625")
+    .pip_install("ane_transformers==0.1.3", extra_options="--no-deps")  # pins torch<=1.11; only LayerNormANE is used
+    .run_commands(
+        f"git clone --depth 1 --branch {WHISPER_CPP_TAG} https://github.com/ggml-org/whisper.cpp /opt/whisper.cpp",
+        "cmake -S /opt/whisper.cpp -B /opt/whisper.cpp/build -DCMAKE_BUILD_TYPE=Release -DWHISPER_BUILD_TESTS=OFF",
+        "cmake --build /opt/whisper.cpp/build -j 8",
+        f"git clone --depth 1 --branch {OPENAI_WHISPER_TAG} https://github.com/openai/whisper /opt/openai-whisper",
+    )
+    .env({"HF_HOME": "/hf"})
 )
 
 SR = 16000
@@ -283,13 +304,17 @@ def qc_tts() -> dict:
     out = Path("/vol/qc")
     out.mkdir(parents=True, exist_ok=True)
     stats = {}
-    for source, paths in [("say", sorted(Path("/vol/say").glob("shard_*.jsonl"))),
+    for source, paths in [("say", sorted(Path("/vol/say").glob("shard_*.jsonl")) + sorted(Path("/vol/say_v2").glob("v2_shard_*.jsonl"))),
                           ("eleven", [Path("/vol/eleven/segments.jsonl")])]:
         paths = [p for p in paths if p.exists()]
         if not paths:
             continue
         man = [json.loads(l) for p in paths for l in p.read_text().splitlines() if l.strip()]
-        res = []
+        old = {}
+        if (out / f"{source}.jsonl").exists():
+            old = {j["key"]: j for j in map(json.loads, (out / f"{source}.jsonl").read_text().splitlines()) if j}
+        man = [r for r in man if _item_key(r, source) not in old]
+        res = list(old.values())
         for group in _group_by_shard(man, source):
             shard_path, rows = group
             with np.load(shard_path) as z:
@@ -317,7 +342,11 @@ def _item_key(r: dict, source: str) -> str:
 def _group_by_shard(man: list[dict], source: str):
     groups: dict[str, list[dict]] = {}
     for r in man:
-        p = f"/vol/say/{r['shard']}.npz" if source == "say" else f"/vol/eleven/seg/{r['key']}.npz"
+        if source == "say":
+            d = r.get("dir") or ("/vol/say_v2" if r["shard"].startswith("v2_") else "/vol/say")
+            p = f"{d}/{r['shard']}.npz"
+        else:
+            p = f"/vol/eleven/seg/{r['key']}.npz"
         groups.setdefault(p, []).append(r)
     return list(groups.items())
 
@@ -343,7 +372,8 @@ def train(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs:
           lr: float = 2.5e-5, batch: int = 64, eleven_rep: int = 2, real_frac: float = 1.0,
           say_max_wer: float = 0.4, eleven_max_wer: float = 0.3, warmup: int = 300,
           eval_every: int = 300, seed: int = 17, max_steps: int = 0, val_max: int = 700,
-          tts_clean: float = 0.12, real_clean: float = 0.12) -> dict:
+          tts_clean: float = 0.12, real_clean: float = 0.12, channel_version: int = 1,
+          say_dirs: str = "/vol/say", init_from: str = "") -> dict:
     import random
     import shutil
     import subprocess
@@ -372,8 +402,10 @@ def train(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs:
         if p.exists():
             qc.update({j["key"]: j["wer"] for j in map(json.loads, p.read_text().splitlines()) if j})
     dropped = {"say": 0, "eleven": 0}
-    say_man = [json.loads(l) for jl in sorted(Path("/vol/say").glob("shard_*.jsonl"))
+    say_man = [json.loads(l) for d in say_dirs.split(",") for jl in sorted(Path(d).glob("*shard_*.jsonl"))
                for l in jl.read_text().splitlines() if l.strip()]
+    for r in say_man:
+        r.setdefault("dir", "/vol/say_v2" if r["shard"].startswith("v2_") else "/vol/say")
     for shard, rows in _group_by_shard(say_man, "say"):
         with np.load(shard) as z:
             for r in rows:
@@ -420,7 +452,7 @@ def train(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs:
 
     fe = WhisperFeatureExtractor.from_pretrained(base)
     tok = WhisperTokenizerFast.from_pretrained(base)
-    model = WhisperForConditionalGeneration.from_pretrained(base)
+    model = WhisperForConditionalGeneration.from_pretrained(f"/vol/runs/{init_from}/best" if init_from else base)
     model.config.apply_spec_augment = True
     model.config.mask_time_prob = 0.05
     model.config.mask_feature_prob = 0.05
@@ -444,7 +476,8 @@ def train(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs:
             a = audio[it["key"]].astype(np.float32) / 32768.0
             r = np.random.default_rng() if self.train_mode else np.random.default_rng(1000 + i)
             clean_p = real_clean if it["source"] in ("libri", "vox") else tts_clean
-            a = degrade(a, r, pool, clean_prob=clean_p if self.train_mode else 0.12)[: 30 * SR]
+            a = degrade(a, r, pool, clean_prob=clean_p if self.train_mode else 0.12,
+                        version=channel_version)[: 30 * SR]
             feats = fe(a, sampling_rate=SR, return_tensors="np").input_features[0]
             return {"input_features": feats, "labels": tok(it["text"]).input_ids}
 
@@ -497,6 +530,7 @@ def train(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs:
     shutil.rmtree(run_dir / "ckpt", ignore_errors=True)
     out = {"run": run, "base": base, "steps": steps, "epochs": epochs, "lr": lr, "batch": batch,
            "tts_clean": tts_clean, "real_clean": real_clean, "eleven_rep": eleven_rep,
+           "channel_version": channel_version, "say_dirs": say_dirs, "init_from": init_from,
            "train_counts": counts, "val_n": len(val_items), "qc_dropped": dropped,
            "val_wer_base": base_eval.get("eval_wer"), "val_wer_final": final_eval.get("eval_wer"),
            "log": trainer.state.log_history, "minutes": round((time.time() - t_start) / 60, 1),
@@ -566,6 +600,140 @@ def compare(models: str = "openai/whisper-base.en,ft-base-v1",
         print(m.ljust(28) + "".join(f"{r[s]:15.3f}" for s in set_list))
 
 
+@app.function(image=image, cpu=4, timeout=600)
+def codec_test() -> dict:
+    """Each mobile codec on 3 s of speech-like audio: available, runs, output level, time."""
+    import sys
+    import numpy as np
+    sys.path.insert(0, "/root")
+    import channel
+    import phonecodecs as pc
+    rng = np.random.default_rng(0)
+    t = np.arange(24000) / 8000
+    x = 0.3 * np.sin(2 * np.pi * 220 * t) * (1 + np.sin(2 * np.pi * 3 * t)) / 2 + 0.01 * rng.standard_normal(len(t))
+    out = {"available": pc.available()}
+    for name, fn in (("amr", pc.amr_nb), ("gsm", pc.gsm_fr), ("opus", pc.opus)):
+        t0 = time.time()
+        y = fn(x, rng, p_loss=0.03)
+        corr = float(np.corrcoef(x[400:-400], y[400:-400])[0, 1]) if np.std(y) > 0 else 0.0
+        out[name] = {"ms": round((time.time() - t0) * 1000, 1), "rms_in": round(float(np.std(x)), 4),
+                     "rms_out": round(float(np.std(y)), 4), "corr": round(corr, 3), "len_ok": len(y) == len(x)}
+    t0 = time.time()
+    x16 = (0.3 * rng.standard_normal(48000)).astype("float32")
+    for _ in range(20):
+        channel.degrade(x16, rng, None, version=2)
+    out["degrade_v2_ms"] = round((time.time() - t0) / 20 * 1000, 1)
+    return out
+
+
+@app.function(image=image, cpu=16, memory=32768, timeout=3600, volumes={"/vol": vol})
+def dev_phone(variants: int = 2) -> dict:
+    """Dev audio (/vol/dev/clean_*.npz) through the round-2 channel, `variants` random phone lines
+    per utterance, seeded by id -> /vol/dev/dev_phone.{npz,jsonl}. Dev only: confusion hunting."""
+    import sys
+    from concurrent.futures import ProcessPoolExecutor
+
+    import numpy as np
+    sys.path.insert(0, "/root")
+    vol.reload()
+    meta, clean = [], {}
+    for p in sorted(Path("/vol/dev").glob("clean_*.jsonl")):
+        rows = [json.loads(l) for l in p.read_text().splitlines() if l.strip()]
+        with np.load(p.with_suffix(".npz")) as z:
+            for r in rows:
+                clean[r["id"]] = z[r["id"]]
+        meta += rows
+    pool = [clean[k] for k in list(clean)[:200]]
+    jobs = [(m, v) for m in meta for v in range(variants)]
+    with ProcessPoolExecutor(14, initializer=_dev_init, initargs=(pool,)) as ex:
+        outs = list(ex.map(_dev_one, [(clean[m["id"]], f"{m['id']}:{v}") for m, v in jobs], chunksize=8))
+    arrays, out_meta = {}, []
+    for (m, v), a in zip(jobs, outs):
+        iid = f"{m['id']}_v{v}"
+        arrays[iid] = (a * 32767).clip(-32768, 32767).astype("int16")
+        out_meta.append({**m, "id": iid})
+    np.savez_compressed("/vol/dev/dev_phone.npz", **arrays)
+    Path("/vol/dev/dev_phone.jsonl").write_text("".join(json.dumps(m, ensure_ascii=False) + "\n" for m in out_meta))
+    vol.commit()
+    return {"items": len(out_meta)}
+
+
+_DEV_POOL: list = []
+
+
+def _dev_init(pool):
+    global _DEV_POOL
+    _DEV_POOL = pool
+
+
+def _dev_one(args):
+    import sys
+    import zlib
+
+    import numpy as np
+    sys.path.insert(0, "/root")
+    from channel import degrade
+    x, key = args
+    rng = np.random.default_rng(zlib.crc32(key.encode()))
+    return degrade(x.astype("float32") / 32768, rng, _DEV_POOL, clean_prob=0.0, version=2)
+
+
+@app.local_entrypoint()
+def make_dev_phone():
+    print(dev_phone.remote())
+
+
+@app.local_entrypoint()
+def test_codecs():
+    print(json.dumps(codec_test.remote(), indent=1))
+
+
+@app.function(image=phone_image, cpu=8, memory=32768, timeout=3600, volumes={"/vol": vol, "/hf": hf_vol})
+def export_phone(run: str, base: str, coreml: bool = True) -> dict:
+    """/vol/runs/<run>/best -> /vol/runs/<run>/phone/: ggml-<run>-{f16,q8_0,q5_0}.bin (whisper.cpp, iPhone +
+    Android) and coreml-encoder-<run>.mlpackage (whisper.cpp's Core ML encoder for iPhone; compile it on a
+    Mac with `xcrun coremlc compile`)."""
+    import glob
+    import shutil
+    import subprocess
+    from huggingface_hub import hf_hub_download
+    vol.reload()
+    best, out = Path(f"/vol/runs/{run}/best"), Path(f"/vol/runs/{run}/phone")
+    out.mkdir(parents=True, exist_ok=True)
+    work = Path("/tmp/model")
+    shutil.rmtree(work, ignore_errors=True)
+    shutil.copytree(best, work)
+    for f in ("vocab.json", "added_tokens.json"):  # the converter reads the slow-tokenizer files
+        if not (work / f).exists():
+            shutil.copy(hf_hub_download(base, f), work / f)
+    subprocess.run(["python", "/opt/whisper.cpp/models/convert-h5-to-ggml.py", str(work), "/opt/openai-whisper", "/tmp"],
+                   check=True)
+    f16 = out / f"ggml-{run}-f16.bin"
+    shutil.move("/tmp/ggml-model.bin", f16)
+    quant = next(p for p in glob.glob("/opt/whisper.cpp/build/bin/*quantize*"))
+    sizes = {"f16": f16.stat().st_size}
+    for q in ("q8_0", "q5_0"):
+        dst = out / f"ggml-{run}-{q}.bin"
+        subprocess.run([quant, str(f16), str(dst), q], check=True, capture_output=True)
+        sizes[q] = dst.stat().st_size
+    if coreml:
+        name = "small.en" if "small" in base else "base.en" if "base" in base else "tiny.en"
+        subprocess.run(["python", "models/convert-h5-to-coreml.py", "--model-name", name, "--model-path", str(work),
+                        "--encoder-only", "True", "--quantize", "True"], check=True, cwd="/opt/whisper.cpp")
+        src = Path(f"/opt/whisper.cpp/models/coreml-encoder-{name}.mlpackage")
+        dst = out / f"coreml-encoder-{run}.mlpackage"
+        shutil.rmtree(dst, ignore_errors=True)
+        shutil.copytree(src, dst)
+        sizes["coreml_encoder"] = sum(p.stat().st_size for p in dst.rglob("*") if p.is_file())
+    vol.commit()
+    return {"run": run, "files": sorted(p.name for p in out.iterdir()), "bytes": sizes}
+
+
+@app.local_entrypoint()
+def phone_run(run: str = "ft-small-v1", base: str = "openai/whisper-small.en", coreml: bool = True):
+    print(json.dumps(export_phone.remote(run, base, coreml), indent=1))
+
+
 @app.local_entrypoint()
 def convert_run(run: str = "ft-base-v1"):
     print(convert.remote(run))
@@ -582,10 +750,12 @@ def _group(rows: list[dict]):
 def train_run(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs: float = 3.0,
               lr: float = 2.5e-5, batch: int = 64, eleven_rep: int = 2, max_steps: int = 0,
               eval_every: int = 300, val_max: int = 700, warmup: int = 300, tts_clean: float = 0.12,
-              real_clean: float = 0.12):
+              real_clean: float = 0.12, channel_version: int = 1, say_dirs: str = "/vol/say",
+              init_from: str = ""):
     res = train.remote(base=base, run=run, epochs=epochs, lr=lr, batch=batch, eleven_rep=eleven_rep,
                        max_steps=max_steps, eval_every=eval_every, val_max=val_max, warmup=warmup,
-                       tts_clean=tts_clean, real_clean=real_clean)
+                       tts_clean=tts_clean, real_clean=real_clean, channel_version=channel_version,
+                       say_dirs=say_dirs, init_from=init_from)
     res["ct2"] = convert.remote(run)
     print(json.dumps(res, indent=1))
     out = HERE / "results" / f"train_{run}.json"

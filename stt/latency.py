@@ -51,14 +51,17 @@ def main() -> int:
     logging.basicConfig(level=logging.WARNING)
     audio = bench_audio()
     print(f"{len(audio)} benchmark turns, mean {np.mean([len(a) for a in audio]) / 16000:.1f} s")
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    combos = (("mps", "float16"),) if "--mps-only" in sys.argv else (("cpu", "int8"), ("mps", "float16"))
+    out_name = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--out=")), "latency.json")
     rows = []
-    for ref in sys.argv[1:]:
-        for device, ct in (("cpu", "int8"), ("mps", "float16"), ("mps", "int8_float16")):
+    for ref in args:
+        for device, ct in combos:
             r = measure(ref, device, ct, audio)
             if r:
                 rows.append(r)
                 print(json.dumps(r))
-    (STT / "results" / "latency.json").write_text(json.dumps(rows, indent=1) + "\n")
+    (STT / "results" / out_name).write_text(json.dumps(rows, indent=1) + "\n")
     return 0
 
 

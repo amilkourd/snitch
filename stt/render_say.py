@@ -37,16 +37,29 @@ GERMAN_SHARE = 0.15
 
 
 def main() -> int:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--text", default=str(STT / "data" / "train_text.jsonl"))
+    ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--v2", action="store_true", help="round 2: English voices only, half the lines fast (220-290 wpm)")
+    ap.add_argument("--threads", type=int, default=4)
+    args = ap.parse_args()
+    out_dir = Path(args.out)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     assert not set(ENGLISH_VOICES + GERMAN_VOICES) & set(bc.BENCH_VOICES)
-    rows = [json.loads(l) for l in (STT / "data" / "train_text.jsonl").read_text().splitlines()]
-    rng = random.Random("snitch-say-render-v1")
+    rows = [json.loads(l) for l in Path(args.text).read_text().splitlines()]
+    rng = random.Random("snitch-say-render-v1" if not args.v2 else "snitch-say-render-v2")
     jobs = []
     for r in rows:
-        voice = rng.choice(GERMAN_VOICES) if rng.random() < GERMAN_SHARE else rng.choice(ENGLISH_VOICES)
-        rate = rng.randint(140, 230) if voice not in GERMAN_VOICES else rng.randint(130, 190)
+        if args.v2:
+            voice = rng.choice(ENGLISH_VOICES)
+            rate = rng.randint(220, 290) if rng.random() < 0.5 else rng.randint(150, 210)
+        else:
+            voice = rng.choice(GERMAN_VOICES) if rng.random() < GERMAN_SHARE else rng.choice(ENGLISH_VOICES)
+            rate = rng.randint(140, 230) if voice not in GERMAN_VOICES else rng.randint(130, 190)
         jobs.append((r, voice, rate))
-    OUT.mkdir(parents=True, exist_ok=True)
+    OUT_ = out_dir
+    OUT_.mkdir(parents=True, exist_ok=True)
     manifest = []
 
     def one(job):
@@ -62,22 +75,22 @@ def main() -> int:
 
     for s in range(0, len(jobs), SHARD):
         chunk = jobs[s:s + SHARD]
-        shard = f"shard_{s // SHARD:02d}"
-        if (OUT / f"{shard}.npz").exists():
-            manifest += [json.loads(l) for l in (OUT / f"{shard}.jsonl").read_text().splitlines()]
+        shard = f"{'v2_' if args.v2 else ''}shard_{s // SHARD:02d}"
+        if (OUT_ / f"{shard}.npz").exists():
+            manifest += [json.loads(l) for l in (OUT_ / f"{shard}.jsonl").read_text().splitlines()]
             continue
-        with ThreadPoolExecutor(4) as ex:
+        with ThreadPoolExecutor(args.threads) as ex:
             audio = list(ex.map(one, chunk))
         kept = [(job, a) for job, a in zip(chunk, audio) if a is not None]
         chunk, audio = [j for j, _ in kept], [a for _, a in kept]
-        np.savez_compressed(OUT / f"{shard}.npz", **{r["id"]: a for (r, _, _), a in zip(chunk, audio)})
+        np.savez_compressed(OUT_ / f"{shard}.npz", **{r["id"]: a for (r, _, _), a in zip(chunk, audio)})
         rows_out = [{"id": r["id"], "shard": shard, "source": "say", "voice": v, "rate_wpm": rate,
-                     "cat": r["cat"], "text": r["text"], "spoken": r["spoken"], "dur_s": round(len(a) / 16000, 2)}
+                     "cat": r.get("cat", "v2"), "text": r["text"], "spoken": r["spoken"], "dur_s": round(len(a) / 16000, 2)}
                     for (r, v, rate), a in zip(chunk, audio)]
-        (OUT / f"{shard}.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows_out))
+        (OUT_ / f"{shard}.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows_out))
         manifest += rows_out
         log.info("%s done (%d/%d)", shard, s + len(chunk), len(jobs))
-    (OUT / "manifest.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in manifest))
+    (OUT_ / "manifest.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in manifest))
     log.info("total %.1f h", sum(x["dur_s"] for x in manifest) / 3600)
     return 0
 

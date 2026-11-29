@@ -56,7 +56,7 @@ def table(names: list[str], sets: list[str], key: str = "wer") -> str:
     rows = ["| model | " + " | ".join(sets) + " |", "|---" * (len(sets) + 1) + "|"]
     for n in names:
         d = load(n)["sets"]
-        rows.append(f"| {n} | " + " | ".join(f"{d[s][key]:.3f}" if s in d else "" for s in sets) + " |")
+        rows.append(f"| {n} | " + " | ".join(f"{d[s][key]:.3f}" if s in d and key in d[s] else "" for s in sets) + " |")
     return "\n".join(rows)
 
 
@@ -78,6 +78,8 @@ def main() -> int:
     print(table(names, HELD_OUT))
     print("\nClean speech, no phone line (WER):\n")
     print(table(names, CLEAN))
+    print("\nCritical-word recall (scam-deciding words and numbers, stt/critical.py):\n")
+    print(table(names, HELD_OUT + CLEAN, key="crit_recall"))
     print("\nSame, each line's errors capped at its length (one runaway line can't dominate):\n")
     print(capped_table(names, HELD_OUT + CLEAN))
     print("\nDigits (OTP) and CPU latency per turn (bench_turns, mean audio "

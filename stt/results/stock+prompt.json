@@ -17,7 +17,9 @@
    "latency_p50_s": 0.252,
    "latency_p95_s": 0.276,
    "audio_mean_s": 4.7,
-   "rtf": 0.0536
+   "rtf": 0.0536,
+   "crit_said": 397,
+   "crit_recall": 0.8917
   },
   "bench_calls": {
    "n": 63,
@@ -29,7 +31,9 @@
    "latency_p50_s": 0.251,
    "latency_p95_s": 0.27,
    "audio_mean_s": 4.45,
-   "rtf": 0.0562
+   "rtf": 0.0562,
+   "crit_said": 112,
+   "crit_recall": 0.9018
   },
   "bench_clean": {
    "n": 230,
@@ -41,7 +45,9 @@
    "latency_p50_s": 0.247,
    "latency_p95_s": 0.267,
    "audio_mean_s": 4.2,
-   "rtf": 0.0593
+   "rtf": 0.0593,
+   "crit_said": 397,
+   "crit_recall": 0.9547
   },
   "digits": {
    "n": 120,
@@ -54,7 +60,9 @@
    "latency_p95_s": 0.243,
    "audio_mean_s": 2.94,
    "rtf": 0.0787,
-   "code_acc": 0.825
+   "code_acc": 0.825,
+   "crit_said": 180,
+   "crit_recall": 0.7389
   },
   "eleven_eval": {
    "n": 91,
@@ -66,7 +74,9 @@
    "latency_p50_s": 0.239,
    "latency_p95_s": 0.254,
    "audio_mean_s": 3.9,
-   "rtf": 0.0612
+   "rtf": 0.0612,
+   "crit_said": 108,
+   "crit_recall": 1.0
   },
   "eleven_eval_phone": {
    "n": 91,
@@ -78,7 +88,9 @@
    "latency_p50_s": 0.238,
    "latency_p95_s": 0.254,
    "audio_mean_s": 4.4,
-   "rtf": 0.054
+   "rtf": 0.054,
+   "crit_said": 108,
+   "crit_recall": 0.9722
   },
   "libri_clean": {
    "n": 200,
@@ -90,7 +102,9 @@
    "latency_p50_s": 0.251,
    "latency_p95_s": 0.313,
    "audio_mean_s": 5.84,
-   "rtf": 0.044
+   "rtf": 0.044,
+   "crit_said": 39,
+   "crit_recall": 0.8974
   },
   "libri_clean_phone": {
    "n": 200,
@@ -102,7 +116,9 @@
    "latency_p50_s": 0.251,
    "latency_p95_s": 0.313,
    "audio_mean_s": 6.34,
-   "rtf": 0.0402
+   "rtf": 0.0402,
+   "crit_said": 39,
+   "crit_recall": 0.8718
   },
   "vox_german": {
    "n": 200,
@@ -114,7 +130,9 @@
    "latency_p50_s": 0.258,
    "latency_p95_s": 0.315,
    "audio_mean_s": 7.43,
-   "rtf": 0.035
+   "rtf": 0.035,
+   "crit_said": 52,
+   "crit_recall": 0.7308
   },
   "vox_german_phone": {
    "n": 200,
@@ -126,7 +144,9 @@
    "latency_p50_s": 0.261,
    "latency_p95_s": 0.32,
    "audio_mean_s": 7.93,
-   "rtf": 0.0333
+   "rtf": 0.0333,
+   "crit_said": 52,
+   "crit_recall": 0.7115
   },
   "vox_accented": {
    "n": 200,
@@ -138,7 +158,9 @@
    "latency_p50_s": 0.261,
    "latency_p95_s": 0.32,
    "audio_mean_s": 8.07,
-   "rtf": 0.0328
+   "rtf": 0.0328,
+   "crit_said": 65,
+   "crit_recall": 0.6769
   },
   "vox_accented_phone": {
    "n": 200,
@@ -150,7 +172,9 @@
    "latency_p50_s": 0.262,
    "latency_p95_s": 0.321,
    "audio_mean_s": 8.57,
-   "rtf": 0.031
+   "rtf": 0.031,
+   "crit_said": 65,
+   "crit_recall": 0.7385
   }
  },
  "rescored": true

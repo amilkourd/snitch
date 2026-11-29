@@ -133,7 +133,7 @@ def main() -> int:
         if args.batch in jb and not args.force:
             print(f"REFUSED: {args.batch} was already generated ({jb[args.batch].get('gen_ids')}). Do not generate it again.")
             return 2
-        print(f"flow_id: {FLOW_ID}\nmodel_id: {MODEL}\nvoice_id: {b['voice_id']}\ngenerations_count: {b['takes']}\n"
+        print(f"flow_id: {FLOW_ID}\nmodel_id: {b.get('model', MODEL)}\nvoice_id: {b['voice_id']}\ngenerations_count: {b['takes']}\n"
               f"prompt (copy exactly, between the markers):\n<<<\n{b['prompt']}\n>>>")
         return 0
     if args.cmd == "record":

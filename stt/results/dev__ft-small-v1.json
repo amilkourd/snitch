@@ -1,0 +1,26 @@
+{
+ "name": "dev__ft-small-v1",
+ "model": "stt/models/ft-small-v1",
+ "device": "mps",
+ "beam": 1,
+ "prompt": "none",
+ "bench_decode": false,
+ "compute_type": "float16",
+ "threads": 4,
+ "sets": {
+  "dev_phone": {
+   "n": 960,
+   "wer": 0.1875,
+   "mean_utt_wer": 0.1998,
+   "median_utt_wer": 0.0392,
+   "bench_wer_mean": 0.2293,
+   "utt_with_errors": 482,
+   "latency_p50_s": 0.113,
+   "latency_p95_s": 0.174,
+   "audio_mean_s": 4.69,
+   "rtf": 0.0256,
+   "crit_said": 2838,
+   "crit_recall": 0.8344
+  }
+ }
+}

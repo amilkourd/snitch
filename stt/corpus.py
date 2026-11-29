@@ -732,9 +732,17 @@ def heldout_texts(bench: Path) -> list[str]:
                 if line.strip():
                     row = json.loads(line)
                     texts.append(row.get("input") or row.get("question") or row.get("text") or "")
-    for p in sorted((bench / "data" / "calls").glob("*.json")) + sorted((REPO / "data" / "calls").glob("*.json")):
+    call_files = []
+    for root in (bench, REPO):
+        for sub in ("calls", "calls_v2"):  # calls_v2: sealed held-out set (benchmark commit 8dec780)
+            call_files += [p for p in sorted((root / "data" / sub).glob("*.json"))
+                           if p.name not in ("FROZEN.json", "stt_manifest.json")]
+    for p in call_files:
         call = json.loads(p.read_text(encoding="utf-8"))
-        texts += [t.get("text", "") for t in call.get("turns", [])]
+        for t in call.get("turns", []):
+            texts.append(t.get("text", ""))
+            if isinstance(t.get("stt"), dict) and t["stt"].get("text"):
+                texts.append(t["stt"]["text"])
     texts += [c.replace("{c}", "") for c in DIGIT_EVAL_CARRIERS]
     eleven = STT / "eleven_eval_lines.txt"  # held-out ElevenLabs eval lines
     texts += [l.strip() for l in eleven.read_text(encoding="utf-8").splitlines()

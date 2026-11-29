@@ -28,6 +28,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bench_channel as bc  # noqa: E402
+import critical  # noqa: E402
 
 log = logging.getLogger("eval_wer")
 STT = Path(__file__).resolve().parent
@@ -144,6 +145,7 @@ def eval_set(run, name: str) -> tuple[dict, list[dict]]:
     tot_e = tot_n = 0
     per, lat, durs, rows = [], [], [], []
     code_ok = code_n = 0
+    crit_said = crit_hit = 0
     for m in meta:
         a = audio[m["id"]]
         t0 = time.perf_counter()
@@ -156,7 +158,10 @@ def eval_set(run, name: str) -> tuple[dict, list[dict]]:
         per.append(e / max(1, len(r)))
         lat.append(dt)
         durs.append(len(a) / 16000)
+        cs, ch, cm = critical.score(" ".join(r), " ".join(h), normalize)
+        crit_said, crit_hit = crit_said + cs, crit_hit + ch
         row = {"id": m["id"], "ref": m["ref"], "hyp": hyp, "wer": round(e / max(1, len(r)), 3),
+               "crit": [cs, ch], "crit_miss": cm,
                "bench_wer": round(bc.bench_wer(m["ref"], hyp), 3), "latency_s": round(dt, 3),
                "voice": m.get("voice"), "kind": m.get("kind")}
         if "code" in m:
@@ -178,6 +183,7 @@ def eval_set(run, name: str) -> tuple[dict, list[dict]]:
     }
     if code_n:
         res["code_acc"] = round(code_ok / code_n, 4)
+    res["crit_said"], res["crit_recall"] = crit_said, round(crit_hit / max(1, crit_said), 4)
     return res, rows
 
 
@@ -194,9 +200,13 @@ def rescore(name: str) -> None:
         meta = {m["id"]: m for m in (json.loads(l) for l in (EVAL / f"{set_name}.jsonl").read_text().splitlines() if l.strip())}
         tot_e = tot_n = 0
         per, ok, n_code = [], 0, 0
+        crit_said = crit_hit = 0
         for r in rows:
             ref, hyp = normalize(r["ref"]).split(), normalize(r["hyp"]).split()
             e = edits(ref, hyp)
+            cs, ch, cm = critical.score(" ".join(ref), " ".join(hyp), normalize)
+            crit_said, crit_hit = crit_said + cs, crit_hit + ch
+            r["crit"], r["crit_miss"] = [cs, ch], cm
             tot_e, tot_n = tot_e + e, tot_n + len(ref)
             per.append(e / max(1, len(ref)))
             r["wer"] = round(e / max(1, len(ref)), 3)
@@ -209,6 +219,7 @@ def rescore(name: str) -> None:
                     "median_utt_wer": round(float(np.median(per)), 4), "utt_with_errors": int(sum(p > 0 for p in per))})
         if n_code:
             res["code_acc"] = round(ok / n_code, 4)
+        res["crit_said"], res["crit_recall"] = crit_said, round(crit_hit / max(1, crit_said), 4)
         hyp_file.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
     out["rescored"] = True
     path.write_text(json.dumps(out, indent=1) + "\n")
@@ -257,8 +268,8 @@ def main() -> int:
         out["sets"][name] = res
         (HYP_DIR / f"{args.name}__{name}.jsonl").write_text(
             "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
-        log.info("%-12s n=%3d WER %.3f (mean %.3f, bench-style %.3f)%s  p50 %.2fs p95 %.2fs",
-                 name, res["n"], res["wer"], res["mean_utt_wer"], res["bench_wer_mean"],
+        log.info("%-12s n=%3d WER %.3f crit %.3f (mean %.3f, bench-style %.3f)%s  p50 %.2fs p95 %.2fs",
+                 name, res["n"], res["wer"], res["crit_recall"], res["mean_utt_wer"], res["bench_wer_mean"],
                  f"  codes {res['code_acc']:.1%}" if "code_acc" in res else "",
                  res["latency_p50_s"], res["latency_p95_s"])
     (RESULTS / f"{args.name}.json").write_text(json.dumps(out, indent=1) + "\n")

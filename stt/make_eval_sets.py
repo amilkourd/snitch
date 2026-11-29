@@ -78,9 +78,12 @@ def items_for(name: str, bdir: Path) -> list[dict]:
         rows = read_jsonl(bdir / "data" / "bench" / "turns.jsonl")
         return [{"id": r["id"], "text": r["input"], "ref": r["input"], "key": r["id"],
                  "kind": r["kind"], "mode": "clean16" if name == "bench_clean" else "bench"} for r in rows]
-    if name == "bench_calls":
+    if name in ("bench_calls", "bench_calls_v2"):
         out = []
-        for path in sorted((bdir / "data" / "calls").glob("*.json")):
+        sub = "calls" if name == "bench_calls" else "calls_v2"
+        for path in sorted((bdir / "data" / sub).glob("*.json")):
+            if path.name in ("FROZEN.json", "stt_manifest.json"):
+                continue
             call = json.loads(path.read_text(encoding="utf-8"))
             for i, t in enumerate(call["turns"]):
                 if t["speaker"] == "caller":

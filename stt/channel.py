@@ -14,6 +14,11 @@ space, so the model learns phone audio in general instead of that one recipe:
 
 About 12 % of examples stay clean (16 kHz, light noise at most) to keep wideband speech intact.
 
+version=2 (round 2) models the mobile leg before Vonage as well: speakerphone acoustics, TV noise
+(competing speech + music), AGC pumping, then a mobile codec (AMR-NB 4.75-12.2 kbit/s, GSM-FR or
+Opus 6-12 kbit/s, with 0-5 % frame loss and the codec's own concealment, stt/phonecodecs.py), then the
+PSTN leg (G.711 + its own packet loss). version=1 is the round-1 channel, unchanged.
+
     python stt/channel.py --demo   # writes a few examples to stt/data/channel_demo/ (gitignored)
 """
 
@@ -189,8 +194,117 @@ def _upsample_fft(x: np.ndarray) -> np.ndarray:
     return np.fft.irfft(padded, n=n) * 2.0
 
 
+def _speakerphone(x: np.ndarray, sr: int, rng: np.random.Generator) -> np.ndarray:
+    """Phone on the table: room reverb, small loudspeaker (no lows, resonant mids), far mic."""
+    rt60 = rng.uniform(0.4, 1.0)
+    n = int(rt60 * sr)
+    t = np.arange(n) / sr
+    rir = rng.standard_normal(n) * np.exp(-6.9 * t / rt60)
+    rir[0] = rng.uniform(0.2, 0.6)
+    rir /= np.sqrt(np.sum(rir ** 2))
+    wet = signal.fftconvolve(x, rir)[: len(x)]
+    y = rng.uniform(0.6, 0.95) * wet + (1 - rng.uniform(0.6, 0.95)) * x
+    sos = signal.butter(2, rng.uniform(300, 600), btype="high", fs=sr, output="sos")
+    y = signal.sosfilt(sos, y)
+    f0 = rng.uniform(1800, 3200)
+    b, a = signal.iirpeak(f0, rng.uniform(1.5, 4.0), fs=sr)
+    return 0.6 * y + 0.4 * signal.lfilter(b, a, y)
+
+
+def _tv(n: int, sr: int, rng: np.random.Generator, pool: list[np.ndarray] | None) -> np.ndarray:
+    """A TV in the room: one or two intelligible voices plus music."""
+    speech = np.zeros(n)
+    if pool:
+        for _ in range(rng.integers(1, 3)):
+            src = pool[rng.integers(len(pool))].astype(np.float64)
+            src = src / 32768.0 if np.abs(src).max() > 2 else src
+            if len(src) == 0:
+                continue
+            src = np.tile(src, int(np.ceil(n / len(src))) + 1)
+            off = rng.integers(0, len(src) - n)
+            speech += src[off:off + n] / (_rms(src) + 1e-9)
+    t = np.arange(n) / sr
+    music = np.zeros(n)
+    beat = rng.uniform(0.3, 0.7)
+    for k in range(int(n / sr / beat) + 1):
+        start = int(k * beat * sr)
+        if start >= n:
+            break
+        f = 110 * 2 ** (rng.integers(0, 24) / 12)
+        seg = np.arange(n - start) / sr
+        env = np.exp(-seg / rng.uniform(0.2, 0.8))
+        music[start:] += env * sum(np.sin(2 * np.pi * f * h * seg) / h for h in (1, 2, 3))
+    music = music / (np.std(music) + 1e-12)
+    x = rng.uniform(0.5, 1.0) * speech / (np.std(speech) + 1e-12 if speech.any() else 1) + rng.uniform(0.3, 1.0) * music
+    x = x + 0.2 * _colored(n, rng, 1.0)
+    return x / (np.std(x) + 1e-12)
+
+
+def _agc_pump(x: np.ndarray, sr: int, rng: np.random.Generator) -> np.ndarray:
+    """Phone AGC with fast attack and slow release: background swells in the pauses."""
+    a = np.exp(-1.0 / (sr * rng.uniform(0.002, 0.01)))
+    r = np.exp(-1.0 / (sr * rng.uniform(0.15, 0.6)))
+    env = np.empty_like(x)
+    e = 1e-4
+    ax = np.abs(x)
+    for i in range(len(x)):  # sample loop at 16 kHz, fine for a few seconds of audio
+        e = a * e + (1 - a) * ax[i] if ax[i] > e else r * e + (1 - r) * ax[i]
+        env[i] = e
+    target = _rms(x) * rng.uniform(1.0, 2.0)
+    return x * np.clip(target / (env + 1e-6), 0.2, rng.uniform(4.0, 10.0))
+
+
+def _degrade_v2(x: np.ndarray, rng: np.random.Generator, pool: list[np.ndarray] | None) -> np.ndarray:
+    import phonecodecs as phone_codecs  # stt/phonecodecs.py: ctypes AMR-NB / GSM-FR / Opus
+
+    pad = np.zeros(int(rng.uniform(0.05, 0.3) * SR))
+    x = np.concatenate([pad, x, pad])
+    u = rng.random()
+    if u < 0.2:
+        x = _speakerphone(x, SR, rng)
+    elif u < 0.35:
+        x = _reverb(x, SR, rng)
+    level = 10 ** (rng.uniform(-32, -10) / 20)
+    x = x * (level / _rms(x[len(pad):len(x) - len(pad)]))
+    if rng.random() < 0.92:
+        if rng.random() < 0.18:
+            noise, snr = _tv(len(x), SR, rng, pool), rng.uniform(5, 20)
+        else:
+            noise, snr = make_noise(len(x), SR, rng, pool), rng.uniform(5, 30)
+        x = x + noise * level / (10 ** (snr / 20))
+    if rng.random() < 0.15:
+        g = 10 ** (rng.uniform(6, 18) / 20)
+        x = np.clip(x * g, -1, 1) if rng.random() < 0.6 else np.tanh(x * g)
+    if rng.random() < 0.25:
+        x = _agc_pump(x, SR, rng)
+    x8 = signal.resample_poly(x, 1, 2)
+    x8 = _bandpass(x8, SR_PHONE, rng.uniform(100, 350), rng.uniform(3300, 3900), rng)
+    peak = np.abs(x8).max()
+    if peak > 1:
+        x8 = x8 / peak
+    if rng.random() < 0.6:  # mobile leg
+        x8, _ = phone_codecs.mobile_codec(x8, rng)
+    x8 = _bandpass(x8, SR_PHONE, rng.uniform(250, 400), rng.uniform(3200, 3500), rng)  # PSTN leg
+    peak = np.abs(x8).max()
+    if peak > 1:
+        x8 = x8 / peak
+    if rng.random() < 0.85:
+        x8 = _mulaw(x8, 8) if rng.random() < 0.6 else _alaw(x8, 8)
+    if rng.random() < 0.25:
+        x8 = _packet_loss(x8, SR_PHONE, rng)
+    if rng.random() < 0.1:
+        x8 = _echo(x8, SR_PHONE, rng)
+    if rng.random() < 0.3:
+        x8 = x8 + rng.standard_normal(len(x8)) * _rms(x8) / (10 ** (rng.uniform(25, 40) / 20))
+    y = signal.resample_poly(x8, 2, 1) if rng.random() < 0.6 else _upsample_fft(x8)
+    peak = np.abs(y).max()
+    if peak > 1:
+        y = y / peak
+    return y.astype(np.float32)
+
+
 def degrade(x16k: np.ndarray, rng: np.random.Generator, pool: list[np.ndarray] | None = None,
-            clean_prob: float = 0.12) -> np.ndarray:
+            clean_prob: float = 0.12, version: int = 1) -> np.ndarray:
     """Clean 16 kHz float audio -> randomized phone-call audio at 16 kHz (float32)."""
     x = np.asarray(x16k, dtype=np.float64)
     if len(x) < SR // 10:
@@ -202,6 +316,8 @@ def degrade(x16k: np.ndarray, rng: np.random.Generator, pool: list[np.ndarray] |
         if rng.random() < 0.5:
             x = x + make_noise(len(x), SR, rng, pool) * _rms(x) / (10 ** (rng.uniform(20, 40) / 20))
         return np.clip(x, -1, 1).astype(np.float32)
+    if version == 2:
+        return _degrade_v2(x, rng, pool)
 
     pad = np.zeros(int(rng.uniform(0.05, 0.3) * SR))
     x = np.concatenate([pad, x, pad])
