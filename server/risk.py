@@ -22,9 +22,9 @@ m[l] is the highest probability seen for tactic l across the caller's turns so f
 Why the ask gets a context prior
 --------------------------------
 Problem: red needs claim x ask >= 0.8, so an ask the tagger hedges on (p = 0.6, common under STT
-noise: "the court accepts a deposit") stays orange even when the claim is certain and the call
-has already shown secrecy or shock + urgency. In the benchmark's prosecutor call (STT split) red
-came two caller turns after the ask, i.e. after Oma had already been asked for the gold.
+noise when the ask is phrased indirectly) stays orange even when the claim is certain and the
+call has already shown secrecy or shock + urgency. In the benchmark's scam_prosecutor_gold call
+(STT split) red came two caller turns after the first ask (turn 6), after Oma had been asked.
 
 Reasoning: the tagger scores one turn with no context, so its p for an ask carries the prior of
 its training turns. Inside a call whose setup is already established (the contract's own orange

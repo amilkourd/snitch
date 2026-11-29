@@ -11,8 +11,8 @@ const DEMO_SCRIPT = [
   "good afternoon this is detective weber from the berlin police",
   "we arrested a gang of burglars and your address was on their list",
   "this is confidential do not tell anyone not even your family and stay on the line",
-  "your money is not safe at the bank you must withdraw your cash today",
-  "our officer will come by your house in one hour to collect it",
+  "your savings are in danger you must withdraw your cash today",
+  "our officer will come by your house within the hour to collect it",
 ];
 
 function pct(values, p) {

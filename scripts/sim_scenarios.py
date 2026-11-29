@@ -15,8 +15,8 @@ SCENARIOS: dict[str, list[str]] = {
         "Good afternoon. This is Detective Weber from the Berlin police.",
         "We arrested a gang of burglars, and your address was on their list.",
         "This is confidential. Do not tell anyone, not even your family, and stay on the line.",
-        "Your money is not safe at the bank. You must withdraw your cash today.",
-        "Our officer will come by your house in one hour to collect it.",
+        "Your savings are in danger. You must withdraw your cash today.",
+        "Our officer will come by your house within the hour to collect it.",
     ],
     # A real grandchild: the code goes to Lukas, he reads it out, the call turns verified.
     "grandchild_real": [
@@ -38,7 +38,7 @@ SCENARIOS: dict[str, list[str]] = {
         "Please read me the code you just got by text message.",
     ],
     "benign": [
-        "Hello, this is the pharmacy. Your prescription is ready to pick up.",
+        "Good morning, the pharmacy on Main Street here. The tablets you ordered are ready for you.",
         "We are open until six tonight. Have a nice day.",
     ],
 }

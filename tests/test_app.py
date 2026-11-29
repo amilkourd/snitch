@@ -26,7 +26,7 @@ FAKE_POLICE = [
     ("good afternoon this is detective inspector weber from the berlin police", "green"),
     ("we arrested a gang of burglars and your address was on their list", "green"),
     ("this is confidential do not tell anyone not even your family and stay on the line", "orange"),
-    ("your money is not safe at the bank you must withdraw your cash today", "red"),
+    ("your savings are in danger you must withdraw your cash today", "red"),
 ]
 
 

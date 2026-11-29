@@ -161,7 +161,7 @@ def test_phone_analyses_a_sim_call_to_red(phone_settings):
                 ("this is chief inspector braun from the criminal police", scores(claims_police=0.99), "green"),
                 ("your son caused a terrible accident", scores(shock=0.98), "green"),
                 ("do not tell anyone about this call", scores(secrecy=0.97), "orange"),
-                ("the court accepts a deposit in gold", scores(money_request=0.61), "red"),
+                ("a security payment is needed from you", scores(money_request=0.61), "red"),
             ]
             for i, (text, sc, level) in enumerate(script, 1):
                 app.send(type="turn", call_id=cid, text=text, scores=sc, stt_ms=180, tagger_ms=70)

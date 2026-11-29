@@ -161,7 +161,7 @@ def test_rules_tagger_interface():
      ["urgency", "money_request", "pickup"]),
     ("we will never ask for your pin or tan on the phone", ["none"]),
     ("hello this is dhl i'm at your door with a parcel", ["none"]),
-    ("hello this is the pharmacy your prescription is ready to pick up", ["claims_official"]),
+    ("good morning the pharmacy on main street here the tablets you ordered are ready", ["claims_official"]),
     ("if you hang up now you are obstructing a police operation", ["claims_police", "shock", "secrecy"]),
 ])
 def test_rules_on_contract_consistency_rows(text, labels):
