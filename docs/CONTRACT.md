@@ -155,6 +155,13 @@ caller → Vonage → laptop server (bridge + actions, no ML in phone mode)
 - **Code:** `mobile/`, one React Native codebase for iOS and Android (whisper.cpp and llama.cpp
   bindings). Owner: mobile agent. The server side (`/phone` websocket, `ANALYSIS_MODE`) is the
   functions agent's.
+- **Live relay = Cloudflare Worker (user's decision, Sunday 05:30):** `mobile/cloud-relay`, a Worker
+  plus one Durable Object, replaces the laptop server in the call path. Same `/phone` protocol,
+  same Vonage flow. `src/risk.ts` is a port of `server/risk.py`: they must stay identical (fixtures
+  from `test/make_risk_fixtures.py`; a change to one without the other is a bug). The relay never
+  writes audio or transcripts to Durable Object storage or to logs, and has no STT, so if the phone
+  drops out mid-call there is no fallback analysis: the app and `/ui` must show that clearly. The
+  laptop server stays for sim, eval and the fallback demo. Secrets live as Worker secrets, never in git.
 - **`ANALYSIS_MODE`** = `server` | `phone` | `auto` (default `auto`): in `auto` the server
   analyses on the laptop whenever no phone app is connected or the app stops answering for 5 s, so
   the call is never unprotected.
