@@ -89,6 +89,21 @@ export function TestScreen() {
     setRunning(false);
   }
 
+  // Parity check against llama-server: tag the script's clean caller text (no STT) and log the
+  // 10 probabilities. scripts/parity_check.py sends the same texts to the laptop's llama-server.
+  async function parity() {
+    if (!fx || running) {
+      return;
+    }
+    setRunning(true);
+    for (let i = 0; i < fx.expected.length; i++) {
+      const r = await engine.tagger.scores(fx.expected[i].text);
+      const p = TACTICS.map(t => r.scores[t].toFixed(4)).join(',');
+      console.log(`[snitch-parity] ${fx.id} turn=${i} ms=${Math.round(r.ms)} parse=${r.parseOk} p=${p}`);
+    }
+    setRunning(false);
+  }
+
   const stt = turns.map(t => t.sttMs);
   const tag = turns.filter(t => t.scores).map(t => t.taggerMs);
   const tot = turns.map(t => t.doneAt - t.endedAt);
@@ -114,6 +129,10 @@ export function TestScreen() {
         disabled={running || !engine.ready}
         style={[styles.run, (running || !engine.ready) && styles.runOff]}>
         <Text style={styles.runText}>{running ? 'Running...' : engine.ready ? `Run ${fx?.id ?? ''}` : 'Models loading...'}</Text>
+      </Pressable>
+
+      <Pressable onPress={parity} disabled={running || !engine.ready} style={[styles.par, (running || !engine.ready) && styles.runOff]}>
+        <Text style={styles.parText}>Parity check: tag the script text</Text>
       </Pressable>
 
       {turns.length > 0 && (
@@ -169,6 +188,8 @@ const styles = StyleSheet.create({
   run: {backgroundColor: '#2f7de1', borderRadius: 10, paddingVertical: 12, alignItems: 'center', marginTop: 4},
   runOff: {opacity: 0.5},
   runText: {color: '#fff', fontSize: 16, fontWeight: '700'},
+  par: {borderColor: '#3a4756', borderWidth: 1, borderRadius: 10, paddingVertical: 8, alignItems: 'center', marginTop: 8},
+  parText: {color: '#9fb0c0', fontSize: 13},
   sum: {color: '#ffd166', fontSize: 13, marginTop: 12},
   turn: {backgroundColor: '#18212b', borderRadius: 10, padding: 12, marginTop: 10},
   turnHead: {color: '#9fb0c0', fontSize: 12},

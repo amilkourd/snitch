@@ -1,97 +1,80 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Snitch phone app
 
-# Getting Started
+Speech-to-text and the scam-tactic tagger run **on Oma's phone** (docs/CONTRACT.md, "Phone app").
+The call still goes through Vonage and the laptop server, which forwards the caller's audio to the
+app over the `/phone` websocket. The app cuts turns (600 ms endpointing, the same code as
+`server/stt.py`), transcribes them with whisper.cpp, tags them with the Distil model in llama.cpp,
+and sends the 10 probabilities back. The server computes the risk (`server/risk.py`) and runs the
+actions; the app shows green / orange / red, the reason, and one big **Hang up** button.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+One React Native codebase (RN 0.88, new architecture) for iOS and Android:
 
-## Step 1: Start Metro
+| Part | Library | Notes |
+|---|---|---|
+| STT | `whisper.rn` 0.7.4 (whisper.cpp) | Core ML encoder on iOS, Metal/CPU decoder; greedy, temperature 0, no fallback |
+| Tagger | `llama.rn` 0.12.9 (llama.cpp) | LFM2.5-350M GGUF, Metal on iOS; frozen system prompt; temperature 0; top-5 token probs |
+| Settings | `react-native-keychain` | server URL + `PHONE_TOKEN` in the keychain / keystore |
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+`patches/llama.rn+0.12.9.patch` (applied by `patch-package` on `npm install`):
+1. At temperature 0, llama.rn reported p = 1 for the chosen token and 0 for all others, so the
+   contract's p("1") was always 0 or 1. The patch reports the softmax of the raw logits, which is
+   what llama-server returns, so the phone's probabilities match the laptop's.
+2. React Native 0.88 removed `RCTCxxBridge`; the iOS module reaches the JS runtime through a
+   protocol instead (the same approach whisper.rn uses).
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+Because of the patch, llama.rn is compiled from source (`RNLLAMA_BUILD_FROM_SOURCE=1` in the
+Podfile, `rnllamaBuildFromSource=true` in `android/gradle.properties`).
 
-```sh
-# Using npm
-npm start
+## Privacy
+Call audio and transcripts stay in memory. Nothing writes them to the phone's disk or to logs (the
+Test screen's console lines carry timings and tags only). Models and settings are the only files.
 
-# OR using Yarn
-yarn start
+## Setup (macOS)
+```bash
+brew install cocoapods openjdk@17          # what this Mac was missing
+cd mobile && npm install                   # also applies the llama.rn patch
+./scripts/prepare_models.sh                # models -> mobile/models (gitignored), prompt sha1 check
+npm run fixtures                           # synthetic test calls (gitignored audio)
+cd ios && pod install && cd ..
+```
+`prepare_models.sh` takes `TAGGER_GGUF`, `WHISPER_BIN` and `PROMPT_FILE` to swap models. The Core
+ML encoder `<name>-encoder.mlmodelc` next to `WHISPER_BIN` is copied along.
+
+### Swap a model without rebuilding
+A file in the app's `Documents/models/` (`tagger.gguf`, `whisper.bin`) wins over the bundled one:
+```bash
+# iOS Simulator
+cp new.gguf "$(xcrun simctl get_app_container booted com.snitchdemo.phone.bbh26 data)/Documents/models/tagger.gguf"
+# iPhone
+xcrun devicectl device copy to --device <udid> --domain-type appDataContainer \
+  --domain-identifier com.snitchdemo.phone.bbh26 --source new.gguf --destination Documents/models/tagger.gguf
 ```
 
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+## Run
+iOS Simulator (Debug, with Metro):
+```bash
+npx react-native start
+xcodebuild -workspace ios/SnitchPhone.xcworkspace -scheme SnitchPhone -configuration Debug \
+  -sdk iphonesimulator -destination 'name=iPhone 17 Pro' -derivedDataPath ios/build -jobs 4 build
+```
+Android emulator (models pushed with adb, not packed into the APK):
+```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17 ANDROID_HOME=~/Library/Android/sdk
+adb shell mkdir -p /sdcard/Android/data/com.snitchphone/files/models
+adb push models/tagger.gguf models/whisper.bin /sdcard/Android/data/com.snitchphone/files/models/
+npx react-native run-android
 ```
 
-### iOS
+## Screens
+- **Oma**: the big state, the short reason from the server, and **Hang up** (sends `hang_up`).
+- **Test**: runs a bundled synthetic call (benchmark scripts from `data/calls/`, rendered through the
+  benchmark's phone channel by `scripts/make_fixtures.py`) through the on-device pipeline and shows
+  the transcript, tags with probabilities and STT / tagger ms per turn. "Parity check" tags the
+  script text directly; `scripts/parity_check.py` sends the same text to the laptop's llama-server.
+- **Settings**: server URL (`wss://PUBLIC_URL`, or `host:8000` on the LAN) and `PHONE_TOKEN`.
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+## Fail soft
+If a model doesn't load, the Oma screen says so and the relay stays connected. On a model error
+the app sends nothing for that turn, so in `ANALYSIS_MODE=auto` the laptop takes over after 5 s.
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+Results on the device: `RESULTS.md`.

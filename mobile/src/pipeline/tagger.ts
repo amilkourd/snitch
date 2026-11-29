@@ -14,6 +14,7 @@ export type TagResult = {scores: Scores; ms: number; parseOk: boolean; raw: stri
 export class Tagger {
   private ctx: LlamaContext | null = null;
   info = '';
+  onStep: (step: string) => void = () => {};
 
   get ready(): boolean {
     return this.ctx !== null;
@@ -25,6 +26,7 @@ export class Tagger {
       throw new Error(`tagger model not found (${TAGGER_FILE})`);
     }
     const t0 = performance.now();
+    this.onStep('initLlama');
     this.ctx = await initLlama({
       model: model.path,
       n_ctx: 2048,
@@ -38,7 +40,9 @@ export class Tagger {
     const gpu = (this.ctx as unknown as {gpu?: boolean}).gpu;
     this.info = `${model.source}, load ${loadMs} ms, gpu ${gpu ? 'on' : 'off'}`;
     // Warm-up: compiles the GPU kernels and caches the system prompt for the first real turn.
+    this.onStep(`loaded in ${loadMs} ms, warm-up`);
     await this.scores('hello this is a warm up');
+    this.onStep('ready');
   }
 
   async scores(text: string): Promise<TagResult> {

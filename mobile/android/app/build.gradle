@@ -93,6 +93,12 @@ android {
             keyPassword 'android'
         }
     }
+    androidResources {
+        // Models as APK assets (opt-in, ANDROID_BUNDLE=1 scripts/prepare_models.sh) must stay
+        // uncompressed; the iOS-only Core ML encoder is never packed.
+        noCompress += ["gguf", "bin"]
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.mlmodelc:!MODELS.json"
+    }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug

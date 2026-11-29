@@ -40,3 +40,59 @@ index 030a522..a9dd3dc 100644
            llama_token_data_array cur_p = *common_sampler_get_candidates(ctx_sampling, true);
            for (size_t i = 0; i < std::min(cur_p.size, (size_t)n_probs); ++i)
            {
+diff --git a/node_modules/llama.rn/ios/RNLlama.mm b/node_modules/llama.rn/ios/RNLlama.mm
+index 6039042..3b83f97 100644
+--- a/node_modules/llama.rn/ios/RNLlama.mm
++++ b/node_modules/llama.rn/ios/RNLlama.mm
+@@ -73,6 +73,11 @@ MetalAvailability getMetalAvailability(bool skipGpuDevices) {
+ }
+ } // namespace rnllama_jsi
+ 
++@protocol RNLlamaBridgeRuntimeAccess <NSObject>
++@property (nonatomic, readonly) void *runtime;
++@property (nonatomic, readonly) std::shared_ptr<facebook::react::CallInvoker> jsCallInvoker;
++@end
++
+ @implementation RNLlama {
+     __unsafe_unretained RCTBridge *_bridge;
+ }
+@@ -96,11 +101,13 @@ - (void)setBridge:(RCTBridge *)bridge {
+         return;
+     }
+ 
+-    RCTCxxBridge *cxxBridge = (RCTCxxBridge *)bridge.batchedBridge;
++    // Snitch patch: React Native 0.88 removed RCTCxxBridge; reach the runtime through a protocol
++    // (the same approach as whisper.rn), which RCTBridgeProxy satisfies in bridgeless mode.
++    id<RNLlamaBridgeRuntimeAccess> cxxBridge = (id<RNLlamaBridgeRuntimeAccess>)bridge.batchedBridge;
+     if (!cxxBridge) {
+-        cxxBridge = (RCTCxxBridge *)bridge;
++        cxxBridge = (id<RNLlamaBridgeRuntimeAccess>)bridge;
+     }
+-    auto callInvoker = cxxBridge.jsCallInvoker ?: bridge.jsCallInvoker;
++    auto callInvoker = cxxBridge.jsCallInvoker;
+     if (!cxxBridge.runtime) {
+         resolve(@false);
+         return;
+@@ -109,15 +116,19 @@ - (void)setBridge:(RCTBridge *)bridge {
+     facebook::jsi::Runtime *runtime = static_cast<facebook::jsi::Runtime *>(cxxBridge.runtime);
+ 
+     if (callInvoker) {
+-        callInvoker->invokeAsync([runtime, callInvoker]() {
++        // Snitch patch: resolve only once the bindings exist (as whisper.rn does). Resolving first
++        // raced with the JS side, which then bound undefined globals and never got an answer.
++        RCTPromiseResolveBlock resolveBlock = [resolve copy];
++        callInvoker->invokeAsync([runtime, callInvoker, resolveBlock]() {
+             rnllama_jsi::installJSIBindings(*runtime, callInvoker);
++            dispatch_async(dispatch_get_main_queue(), ^{
++                resolveBlock(@true);
++            });
+         });
+     } else {
+         resolve(@false);
+         return;
+     }
+-
+-    resolve(@true);
+ }
+ 
+ - (void)invalidate {

@@ -25,6 +25,25 @@ export type TurnResult = {
 
 type Listener = (s: EngineStatus) => void;
 
+// A model that never finishes loading must not leave the app hanging: report it as an error.
+const LOAD_TIMEOUT_MS = 120000;
+
+function withTimeout<T>(p: Promise<T>, ms: number, what: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error(`${what} timed out after ${ms / 1000} s`)), ms);
+    p.then(
+      v => {
+        clearTimeout(t);
+        resolve(v);
+      },
+      err => {
+        clearTimeout(t);
+        reject(err);
+      },
+    );
+  });
+}
+
 class Engine {
   readonly stt = new Stt();
   readonly tagger = new Tagger();
@@ -53,14 +72,15 @@ class Engine {
       this.loading = (async () => {
         this.set('stt', {state: 'loading', detail: 'loading whisper'});
         try {
-          await this.stt.load();
+          await withTimeout(this.stt.load(), LOAD_TIMEOUT_MS, 'whisper load');
           this.set('stt', {state: 'ready', detail: this.stt.info});
         } catch (e) {
           this.set('stt', {state: 'error', detail: String((e as Error).message ?? e)});
         }
         this.set('tagger', {state: 'loading', detail: 'loading tagger'});
+        this.tagger.onStep = step => this.set('tagger', {state: 'loading', detail: step});
         try {
-          await this.tagger.load();
+          await withTimeout(this.tagger.load(), LOAD_TIMEOUT_MS, 'tagger load');
           this.set('tagger', {state: 'ready', detail: this.tagger.info});
         } catch (e) {
           this.set('tagger', {state: 'error', detail: String((e as Error).message ?? e)});

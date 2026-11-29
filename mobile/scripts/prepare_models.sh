@@ -8,7 +8,7 @@
 # The Core ML encoder <name>-encoder.mlmodelc next to WHISPER_BIN is copied as whisper-encoder.mlmodelc
 # (whisper.cpp derives it from the model path: whisper.bin -> whisper-encoder.mlmodelc).
 # Output: mobile/models/{tagger.gguf, whisper.bin, whisper-encoder.mlmodelc, MODELS.json},
-#         android/app/src/main/assets/models -> ../../../../../models (symlink),
+#         (ANDROID_BUNDLE=1) android/app/src/main/assets/models -> ../../../../../models,
 #         src/generated/{systemPrompt.ts, modelInfo.ts}
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -77,9 +77,12 @@ export const MODEL_INFO = {
 };
 EOF
 
-# Android: the same folder as APK assets (stored uncompressed, see android/app/build.gradle)
-mkdir -p android/app/src/main/assets
-ln -sfn ../../../../../models android/app/src/main/assets/models
+# Android: by default the models are pushed with adb (README), so a swap needs no reinstall.
+# ANDROID_BUNDLE=1 packs them into the APK instead (uncompressed assets, see android/app/build.gradle).
+if [ "${ANDROID_BUNDLE:-0}" = "1" ]; then
+  mkdir -p android/app/src/main/assets
+  ln -sfn ../../../../../models android/app/src/main/assets/models
+fi
 
 echo "tagger   $tagger_name  sha1 $tagger_sha"
 echo "whisper  $whisper_name sha1 $whisper_sha  encoder $enc_note"
