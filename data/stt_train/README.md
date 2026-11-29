@@ -27,6 +27,7 @@ um/uh removed from both sides); rows carry `wer` and `wer_content`, and `source_
 | shard | source lines | sentences | rows kept | garbled dropped | mean WER (content) |
 |---|---|---|---|---|---|
 | 01 | 1-500 | 448 (52 dropped for the benchmark) | 519 | 377 | 0.231 (0.227) |
+| 02 | 501-1000 | 456 (44 dropped for the benchmark) | 526 | 386 | 0.236 (0.232) |
 
 Every row carries `stt.wer`: filter tighter (e.g. `wer <= 0.4`) if the noisiest rows hurt training.
 
