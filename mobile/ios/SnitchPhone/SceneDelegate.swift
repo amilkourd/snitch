@@ -16,6 +16,9 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
       return
     }
 
+    // Oma's screen must stay on during a call, and the GPU stops working in the background.
+    UIApplication.shared.isIdleTimerDisabled = true
+
     dependencyProvider = RCTAppDependencyProvider()
     reactNativeFactory = RCTReactNativeFactory(delegate: self)
     window = UIWindow(windowScene: windowScene)
