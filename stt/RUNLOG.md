@@ -624,5 +624,25 @@ Export sizes (all on the Modal Volume `snitch-stt` at /runs/<run>/, local copies
 | ft-small-v4 | 240 MB | 175 MB | 264 MB | 168 MB |
 | ft-base-v5 | 80 MB | 55 MB | 82 MB | 39 MB |
 
-**On-phone latency: not measured** (no phone here). The laptop numbers in the round-2 latency table are
-proxies only (Mac Neural Engine for the Core ML encoder, laptop CPU cores for whisper.cpp on CPU).
+**On-phone latency: not measured by me** (no phone here). The laptop numbers in the round-2 latency table
+are proxies only (Mac Neural Engine for the Core ML encoder, laptop CPU cores for whisper.cpp on CPU).
+
+### On-device measurement by the mobile agent (2026-11-29)
+
+Source: `mobile/RESULTS.md` on branch `mobile` (commit e25ef4c), read and checked here.
+iPhone 16 Pro (iOS 26.6.1), whisper.rn (whisper.cpp) with the Core ML encoder and the decoder on Metal,
+q5_0 weights, two fixture calls from `data/calls/` (scam_police_bail, real_doctor_reminder; never
+calls_v2) through the benchmark channel, 14 caller turns, warm pass:
+
+| whisper | STT p50 / p95 per turn | tagger | exact tags vs script |
+|---|---|---|---|
+| ft-small-v1 | 602 / 643 ms | Qwen3-0.6B v3 | 28/28 |
+| stock small.en | 856 / 935 ms | Qwen3-0.6B v3 | 26/28 |
+| ft-small-v1 | 877 / 966 ms | LFM2.5-350M E2 | 26/28 |
+| stock small.en | 880 / 948 ms | LFM2.5-350M E2 | 26/28 |
+
+With fine-tuned v1 + Qwen3, end of turn to tactic scores is 1.04 s p50 / 1.11 s max on the phone, inside
+the 1.5 s budget. The STT time differs between runs on the same model (602 vs 877 ms for v1); the mobile
+agent notes thermal effects, so read the STT column as about 0.6-0.9 s per turn. ft-small-v4 is now the
+iPhone default in the app (e25ef4c) and ft-base-v5 is staged for Android; their on-device numbers are
+still to come from the mobile agent.
