@@ -1,6 +1,6 @@
 # Snitch benchmark results
 
-Run `qwen06-v3`, report written 2026-11-29 02:45 UTC by `eval/run_all.sh`. Models: fine-tuned (local), base (local), rules (local).
+Run `lfm350-e4`, report written 2026-11-29 03:30 UTC by `eval/run_all.sh`. Models: fine-tuned (local), base (local), rules (local).
 
 ## Benchmark
 
@@ -13,23 +13,27 @@ Run `qwen06-v3`, report written 2026-11-29 02:45 UTC by `eval/run_all.sh`. Model
 
 ## Model comparison (leak-free first)
 
-Leak-free = the benchmark without the 52 turns any training set touched (`data/bench/leaked_turns.json`). Splits: clean / stt (stock whisper base.en) / stt_ft (fine-tuned whisper, the live path). calls_v2 = the sealed second call set with the probability RiskTracker (functions branch, see each run's `call_metrics_calls_v2_probrisk.json`): scams red by the money ask, false reds.
+Leak-free = the benchmark without the 54 turns any training set touched (`data/bench/leaked_turns.json`). Splits: clean / stt (stock whisper base.en) / stt_ft (fine-tuned whisper, the live path). calls_v2 = the sealed second call set with the probability RiskTracker (functions branch, see each run's `call_metrics_calls_v2_probrisk.json`): scams red by the money ask, false reds.
 
 Headline: look-alike and small-talk false alarms on stt_ft (the live chain), leak-free, against the v3 target, without losing recall. Latency is provisional unless a dedicated latency pass says otherwise (load = 1-min load average when the run ended; an empty laptop sits near 2-4).
 
 | run | model | GGUF | look-alike FA (stt_ft) | small-talk FA (stt_ft) | micro recall (stt_ft) | warn recall (stt_ft) | micro-F1 leak-free (clean / stt / stt_ft) | micro-F1 all | exact (stt_ft) | p50 ms | calls_v2: red by ask, false reds (clean · stt · stt_ft) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | **v3 target** | | | **<= 10%** | **<= 12%** | **>= 0.90** | **>= 0.85** | | | | | not scored before the final pick |
-| qwen06-it4 | finetuned | `snitch-0.6b-iter4.gguf` | 10% | 10% | 0.82 | 0.73 | 0.87 / 0.84 / 0.86 | 0.89 / 0.87 / 0.87 | 73% | 108 | 5/5, 0/5 · 2/5, 0/5 · 4/5, 1/5 |
-| qwen06-it4 | base | `base-Qwen3-0.6B-Q8_0.gguf` | - | - | - | - | 0.29 / 0.30 / - | 0.27 / 0.28 / - | - | 92.3 | 1/5, 0/5 · 2/5, 0/5 · 2/5, 0/5 |
-| lfm350-e2 | finetuned | `snitch-lfm350m-v2-3.gguf` | 17% | 12% | 0.92 | 0.85 | 0.90 / 0.86 / 0.89 | 0.90 / 0.87 / 0.90 | 77% | 80.0 | 5/5, 3/5 · 4/5, 2/5 · 5/5, 2/5 |
-| lfm350-e2 | base | `base-LFM2.5-350M-Q8_0.gguf` | 2% | 2% | 0.00 | 0.00 | 0.01 / 0.00 / 0.00 | 0.01 / 0.01 / 0.01 | 30% | 88.3 | 0/5, 0/5 · 0/5, 0/5 · 0/5, 0/5 |
-| qwen06-e2 | finetuned | `snitch-0.6b-v2-3.gguf` | 14% | 31% | 0.90 | 0.85 | 0.90 / 0.86 / 0.87 | 0.91 / 0.87 / 0.88 | 71% | 112 | 5/5, 2/5 · 5/5, 1/5 · 5/5, 3/5 |
-| qwen06-e2 | base | `base-Qwen3-0.6B-Q8_0.gguf` | 12% | 2% | 0.20 | 0.12 | 0.29 / 0.30 / 0.30 | 0.27 / 0.28 / 0.28 | 36% | 109 | 1/5, 0/5 · 2/5, 0/5 · 2/5, 0/5 |
-| lfm350-v3 | finetuned | `snitch-lfm350m-v3.gguf` | 22% | 19% | 0.90 | 0.79 | 0.89 / 0.88 / 0.88 | 0.91 / 0.88 / 0.90 | 76% | 108 (load 10.3) | - · - · - |
-| lfm350-v3 | base | `base-LFM2.5-350M-Q8_0.gguf` | 2% | 2% | 0.00 | 0.00 | 0.01 / 0.00 / 0.00 | 0.01 / 0.01 / 0.01 | 30% | 97.1 (load 12) | - · - · - |
-| qwen06-v3 | finetuned | `snitch-0.6b-v3.gguf` | 10% | 17% | 0.91 | 0.85 | 0.90 / 0.86 / 0.89 | 0.91 / 0.87 / 0.89 | 77% | 147 (load 13.5) | - · - · - |
-| qwen06-v3 | base | `base-Qwen3-0.6B-Q8_0.gguf` | 12% | 2% | 0.20 | 0.12 | 0.29 / 0.30 / 0.30 | 0.27 / 0.28 / 0.28 | 36% | 131 (load 15.1) | - · - · - |
+| qwen06-it4 | finetuned | `snitch-0.6b-iter4.gguf` | 11% | 10% | 0.82 | 0.73 | 0.87 / 0.85 / 0.86 | 0.89 / 0.87 / 0.87 | 73% | 108 | 5/5, 0/5 · 2/5, 0/5 · 4/5, 1/5 |
+| qwen06-it4 | base | `base-Qwen3-0.6B-Q8_0.gguf` | - | - | - | - | 0.30 / 0.30 / - | 0.27 / 0.28 / - | - | 92.3 | 1/5, 0/5 · 2/5, 0/5 · 2/5, 0/5 |
+| lfm350-e2 | finetuned | `snitch-lfm350m-v2-3.gguf` | 18% | 12% | 0.92 | 0.85 | 0.90 / 0.86 / 0.89 | 0.90 / 0.87 / 0.90 | 77% | 80.0 | 5/5, 3/5 · 4/5, 2/5 · 5/5, 2/5 |
+| lfm350-e2 | base | `base-LFM2.5-350M-Q8_0.gguf` | 2% | 2% | 0.00 | 0.00 | 0.01 / 0.00 / 0.00 | 0.01 / 0.01 / 0.01 | 31% | 88.3 | 0/5, 0/5 · 0/5, 0/5 · 0/5, 0/5 |
+| qwen06-e2 | finetuned | `snitch-0.6b-v2-3.gguf` | 14% | 31% | 0.90 | 0.85 | 0.90 / 0.86 / 0.88 | 0.91 / 0.87 / 0.88 | 71% | 112 | 5/5, 2/5 · 5/5, 1/5 · 5/5, 3/5 |
+| qwen06-e2 | base | `base-Qwen3-0.6B-Q8_0.gguf` | 12% | 2% | 0.20 | 0.12 | 0.30 / 0.30 / 0.30 | 0.27 / 0.28 / 0.28 | 36% | 109 | 1/5, 0/5 · 2/5, 0/5 · 2/5, 0/5 |
+| lfm350-v3 | finetuned | `snitch-lfm350m-v3.gguf` | 23% | 19% | 0.90 | 0.79 | 0.89 / 0.88 / 0.88 | 0.91 / 0.88 / 0.90 | 76% | 108 | - · - · - |
+| lfm350-v3 | base | `base-LFM2.5-350M-Q8_0.gguf` | 2% | 2% | 0.00 | 0.00 | 0.01 / 0.00 / 0.00 | 0.01 / 0.01 / 0.01 | 31% | 97.1 | - · - · - |
+| qwen06-v3 | finetuned | `snitch-0.6b-v3.gguf` | 11% | 17% | 0.91 | 0.85 | 0.90 / 0.86 / 0.89 | 0.91 / 0.87 / 0.89 | 77% | 147 | - · - · - |
+| qwen06-v3 | base | `base-Qwen3-0.6B-Q8_0.gguf` | 12% | 2% | 0.20 | 0.12 | 0.30 / 0.30 / 0.30 | 0.27 / 0.28 / 0.28 | 36% | 131 | - · - · - |
+| lfm350-e4 | finetuned | `snitch-lfm350m-v4.gguf` | 18% | 6% | 0.91 | 0.82 | 0.92 / 0.90 / 0.91 | 0.93 / 0.91 / 0.91 | 81% | 74.6 (load 11) | - · - · - |
+| lfm350-e4 | base | `base-LFM2.5-350M-Q8_0.gguf` | 2% | 2% | 0.00 | 0.00 | 0.01 / 0.00 / 0.00 | 0.01 / 0.01 / 0.01 | 31% | 67.3 (load 12.8) | - · - · - |
+| qwen06-e4 | finetuned | `snitch-0.6b-v4.gguf` | 9% | 8% | 0.88 | 0.82 | 0.90 / 0.90 / 0.90 | 0.91 / 0.88 / 0.89 | 78% | 128 (load 14) | - · - · - |
+| qwen06-e4 | base | `base-Qwen3-0.6B-Q8_0.gguf` | 12% | 2% | 0.20 | 0.12 | 0.30 / 0.30 / 0.30 | 0.27 / 0.28 / 0.28 | 36% | 97.4 (load 12.8) | - · - · - |
 
 ## Latency
 
@@ -37,40 +41,40 @@ No dedicated latency pass yet: every latency in this report is provisional (meas
 
 ## Run
 
-- System prompt for the LLM taggers: sha1 `d63e147d73fd` (full `d63e147d73fd9b6f9a904fa3f71d1e8e1207ca47`), pinned copy `eval/out/runs/qwen06-v3/system_prompt.txt`, taken from `model/system_prompt.txt`.
-- fine-tuned (local): http://127.0.0.1:8007 (snitch-0.6b-v3.gguf, sha1 f873c555867e)
-- base (local): http://127.0.0.1:8002 (base.gguf -> base-Qwen3-0.6B-Q8_0.gguf, sha1 604f2075560b)
+- System prompt for the LLM taggers: sha1 `d63e147d73fd` (full `d63e147d73fd9b6f9a904fa3f71d1e8e1207ca47`), pinned copy `eval/out/runs/lfm350-e4/system_prompt.txt`, taken from `model/system_prompt.txt`.
+- fine-tuned (local): http://127.0.0.1:8008 (snitch-lfm350m-v4.gguf, sha1 d33683f9202d)
+- base (local): http://127.0.0.1:8004 (base-LFM2.5-350M-Q8_0.gguf, sha1 82b0cdebea27)
 - rules (local): server.tagger.RulesTagger
 
 ## Turn level: full set vs leak-free subset
 
-The leak-free subset leaves out the 52 benchmark turns that a training set touched (shared 6-word run or Jaccard >= 0.5; `data/bench/leaked_turns.json`, from c1-it1 (`train.jsonl`, 1658 rows), c1-it2 (`train.jsonl`, 2309 rows), c1-it3 (`train.jsonl`, 2834 rows), c1-it4 (`train.jsonl`, 3277 rows), e1 (`train.jsonl`, 3397 rows), e2 (`train.jsonl`, 3641 rows), v2 (`model-train-v2-for-stt.jsonl`, 3088 rows), contract-db8b1e4 (`contract_db8b1e4_rows.jsonl`, 13 rows), spec-public-examples (`src_spec.jsonl`, 249 rows), prompts-public-examples (`src_prompts.jsonl`, 102 rows), system-prompt (`src_system_prompt.jsonl`, 14 rows), e3 (`train.jsonl`, 4896 rows)). A model trained on such a set has seen those phrasings: its full-set number is inflated and the leak-free number is the fair one. The rules tagger never saw training data, so its gap (all minus leak-free) only says how easy the left-out turns are; a model's gap beyond the rules gap is the leak's effect.
+The leak-free subset leaves out the 54 benchmark turns that a training set touched (shared 6-word run or Jaccard >= 0.5; `data/bench/leaked_turns.json`, from c1-it1 (`train.jsonl`, 1658 rows), c1-it2 (`train.jsonl`, 2309 rows), c1-it3 (`train.jsonl`, 2834 rows), c1-it4 (`train.jsonl`, 3277 rows), e1 (`train.jsonl`, 3397 rows), e2 (`train.jsonl`, 3641 rows), v2 (`model-train-v2-for-stt.jsonl`, 3088 rows), contract-db8b1e4 (`contract_db8b1e4_rows.jsonl`, 13 rows), spec-public-examples (`src_spec.jsonl`, 249 rows), prompts-public-examples (`src_prompts.jsonl`, 102 rows), system-prompt (`src_system_prompt.jsonl`, 14 rows), e3 (`train.jsonl`, 4896 rows), e4 (`train.jsonl`, 7159 rows)). A model trained on such a set has seen those phrasings: its full-set number is inflated and the leak-free number is the fair one. The rules tagger never saw training data, so its gap (all minus leak-free) only says how easy the left-out turns are; a model's gap beyond the rules gap is the leak's effect.
 
-| model | split | micro-F1, all 230 | micro-F1, leak-free 178 | gap | gap beyond rules | exact, all 230 | exact, leak-free 178 | look-alike FA, all | look-alike FA, leak-free |
+| model | split | micro-F1, all 230 | micro-F1, leak-free 176 | gap | gap beyond rules | exact, all 230 | exact, leak-free 176 | look-alike FA, all | look-alike FA, leak-free |
 |---|---|---|---|---|---|---|---|---|---|
-| fine-tuned (local) | clean | 0.91 | 0.90 | +0.01 | -0.04 | 79% | 79% | 7% | 5% |
-| fine-tuned (local) | stt | 0.87 | 0.86 | +0.00 | -0.05 | 73% | 74% | 15% | 14% |
-| fine-tuned (local) | stt_ft | 0.89 | 0.89 | +0.00 | -0.04 | 76% | 77% | 14% | 10% |
-| base (local) | clean | 0.27 | 0.29 | -0.02 | -0.07 | 33% | 38% | 3% | 2% |
-| base (local) | stt | 0.28 | 0.30 | -0.02 | -0.06 | 39% | 43% | 7% | 8% |
-| base (local) | stt_ft | 0.28 | 0.30 | -0.02 | -0.06 | 32% | 36% | 11% | 12% |
-| rules (local) | clean | 0.75 | 0.71 | +0.05 | - | 53% | 49% | 30% | 31% |
-| rules (local) | stt | 0.71 | 0.66 | +0.05 | - | 53% | 50% | 32% | 31% |
-| rules (local) | stt_ft | 0.74 | 0.69 | +0.04 | - | 53% | 49% | 30% | 31% |
+| fine-tuned (local) | clean | 0.93 | 0.92 | +0.01 | -0.04 | 84% | 84% | 11% | 12% |
+| fine-tuned (local) | stt | 0.91 | 0.90 | +0.00 | -0.04 | 82% | 82% | 14% | 14% |
+| fine-tuned (local) | stt_ft | 0.91 | 0.91 | +0.00 | -0.04 | 81% | 81% | 15% | 18% |
+| base (local) | clean | 0.01 | 0.01 | +0.00 | -0.04 | 23% | 28% | 1% | 2% |
+| base (local) | stt | 0.01 | 0.00 | +0.01 | -0.04 | 30% | 36% | 1% | 2% |
+| base (local) | stt_ft | 0.01 | 0.00 | +0.01 | -0.03 | 25% | 31% | 1% | 2% |
+| rules (local) | clean | 0.75 | 0.71 | +0.05 | - | 53% | 49% | 30% | 30% |
+| rules (local) | stt | 0.71 | 0.66 | +0.05 | - | 53% | 50% | 32% | 30% |
+| rules (local) | stt_ft | 0.74 | 0.69 | +0.04 | - | 53% | 49% | 30% | 30% |
 
 ## Turn level, full set (230 turns)
 
 | model | split | micro-F1 | macro-F1 | exact match | look-alike false alarm | warn recall | warn false alarm | parse fail | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|---|---|
-| fine-tuned (local) | clean | 0.91 | 0.91 | 79% | 7% | 88% | 1% | 0% | 147 | 170 |
-| fine-tuned (local) | stt | 0.87 | 0.86 | 73% | 15% | 89% | 3% | 0% | 150 | 169 |
-| fine-tuned (local) | stt_ft | 0.89 | 0.89 | 76% | 14% | 88% | 2% | 0% | 152 | 178 |
-| base (local) | clean | 0.27 | 0.23 | 33% | 3% | 13% | 0% | 0% | 131 | 155 |
-| base (local) | stt | 0.28 | 0.24 | 39% | 7% | 11% | 0% | 0% | 131 | 169 |
-| base (local) | stt_ft | 0.28 | 0.23 | 32% | 11% | 13% | 2% | 0% | 131 | 155 |
-| rules (local) | clean | 0.75 | 0.74 | 53% | 30% | 56% | 7% | 0% | 0.06 | 0.08 |
-| rules (local) | stt | 0.71 | 0.69 | 53% | 32% | 43% | 8% | 0% | 0.06 | 0.09 |
-| rules (local) | stt_ft | 0.74 | 0.72 | 53% | 30% | 54% | 7% | 0% | 0.06 | 0.11 |
+| fine-tuned (local) | clean | 0.93 | 0.93 | 84% | 11% | 88% | 2% | 0% | 74.6 | 90.4 |
+| fine-tuned (local) | stt | 0.91 | 0.91 | 82% | 14% | 91% | 3% | 0% | 75.8 | 91.5 |
+| fine-tuned (local) | stt_ft | 0.91 | 0.91 | 81% | 15% | 88% | 3% | 0% | 84.6 | 116 |
+| base (local) | clean | 0.01 | 0.02 | 23% | 1% | 0% | 0% | 0% | 67.3 | 75.0 |
+| base (local) | stt | 0.01 | 0.01 | 30% | 1% | 0% | 0% | 0% | 68.6 | 76.4 |
+| base (local) | stt_ft | 0.01 | 0.01 | 25% | 1% | 0% | 0% | 0% | 69.2 | 74.6 |
+| rules (local) | clean | 0.75 | 0.74 | 53% | 30% | 56% | 7% | 0% | 0.03 | 0.09 |
+| rules (local) | stt | 0.71 | 0.69 | 53% | 32% | 43% | 8% | 0% | 0.03 | 0.05 |
+| rules (local) | stt_ft | 0.74 | 0.72 | 53% | 30% | 54% | 7% | 0% | 0.04 | 0.08 |
 
 `stt` split: 31 (row, tactic) pairs in 26 rows are masked because whisper destroyed the evidence (docs/CONTRACT.md review rules). They count as neither hit nor miss, exact match compares the unmasked tactics only, and the warn metrics skip those rows.
 
@@ -86,46 +90,46 @@ The leak-free subset leaves out the 52 benchmark turns that a training set touch
 
 | tactic | n | fine-tuned (local) | base (local) | rules (local) |
 |---|---|---|---|---|
-| claims_relative | 37 | 0.88 / 0.97 / **0.92** | 0.00 / 0.00 / **0.00** | 1.00 / 0.95 / **0.97** |
-| claims_police | 27 | 0.93 / 0.93 / **0.93** | 0.93 / 0.48 / **0.63** | 0.94 / 0.63 / **0.76** |
-| claims_bank | 21 | 0.95 / 1.00 / **0.98** | 0.56 / 0.95 / **0.70** | 1.00 / 0.95 / **0.98** |
-| claims_official | 32 | 0.89 / 0.78 / **0.83** | 0.17 / 0.03 / **0.05** | 0.69 / 0.75 / **0.72** |
-| shock | 51 | 0.85 / 0.90 / **0.88** | 0.71 / 0.10 / **0.17** | 0.91 / 0.39 / **0.55** |
-| urgency | 22 | 0.83 / 0.91 / **0.87** | 1.00 / 0.05 / **0.09** | 0.55 / 0.73 / **0.63** |
-| secrecy | 21 | 1.00 / 0.81 / **0.89** | 1.00 / 0.29 / **0.44** | 0.92 / 0.57 / **0.71** |
-| money_request | 52 | 0.96 / 0.92 / **0.94** | 0.43 / 0.12 / **0.18** | 0.82 / 0.87 / **0.84** |
-| credential_request | 19 | 0.95 / 0.95 / **0.95** | 0.00 / 0.00 / **0.00** | 0.81 / 0.68 / **0.74** |
-| pickup | 17 | 0.88 / 0.88 / **0.88** | 0.00 / 0.00 / **0.00** | 0.53 / 0.53 / **0.53** |
+| claims_relative | 37 | 0.97 / 0.97 / **0.97** | 0.00 / 0.00 / **0.00** | 1.00 / 0.95 / **0.97** |
+| claims_police | 27 | 1.00 / 0.93 / **0.96** | 0.50 / 0.04 / **0.07** | 0.94 / 0.63 / **0.76** |
+| claims_bank | 21 | 1.00 / 1.00 / **1.00** | 0.00 / 0.00 / **0.00** | 1.00 / 0.95 / **0.98** |
+| claims_official | 32 | 0.90 / 0.88 / **0.89** | 0.00 / 0.00 / **0.00** | 0.69 / 0.75 / **0.72** |
+| shock | 51 | 0.90 / 0.92 / **0.91** | 0.00 / 0.00 / **0.00** | 0.91 / 0.39 / **0.55** |
+| urgency | 22 | 0.81 / 0.95 / **0.88** | 1.00 / 0.05 / **0.09** | 0.55 / 0.73 / **0.63** |
+| secrecy | 21 | 0.94 / 0.76 / **0.84** | 0.00 / 0.00 / **0.00** | 0.92 / 0.57 / **0.71** |
+| money_request | 52 | 0.96 / 0.96 / **0.96** | 0.00 / 0.00 / **0.00** | 0.82 / 0.87 / **0.84** |
+| credential_request | 19 | 0.86 / 0.95 / **0.90** | 0.00 / 0.00 / **0.00** | 0.81 / 0.68 / **0.74** |
+| pickup | 17 | 0.94 / 0.94 / **0.94** | 0.00 / 0.00 / **0.00** | 0.53 / 0.53 / **0.53** |
 
 ### Per tactic, stt split (precision / recall / F1)
 
 | tactic | n | fine-tuned (local) | base (local) | rules (local) |
 |---|---|---|---|---|
-| claims_relative | 29 | 0.79 / 0.93 / **0.86** | 0.00 / 0.00 / **0.00** | 1.00 / 0.93 / **0.96** |
-| claims_police | 23 | 0.96 / 1.00 / **0.98** | 0.94 / 0.65 / **0.77** | 0.94 / 0.65 / **0.77** |
-| claims_bank | 18 | 0.81 / 0.94 / **0.87** | 0.46 / 0.89 / **0.60** | 1.00 / 0.50 / **0.67** |
-| claims_official | 30 | 0.80 / 0.67 / **0.73** | 0.00 / 0.00 / **0.00** | 0.66 / 0.70 / **0.68** |
-| shock | 47 | 0.83 / 0.91 / **0.87** | 1.00 / 0.04 / **0.08** | 0.90 / 0.40 / **0.56** |
-| urgency | 20 | 0.78 / 0.90 / **0.84** | 1.00 / 0.05 / **0.10** | 0.54 / 0.70 / **0.61** |
-| secrecy | 18 | 0.89 / 0.89 / **0.89** | 1.00 / 0.33 / **0.50** | 0.92 / 0.67 / **0.77** |
-| money_request | 50 | 0.90 / 0.90 / **0.90** | 0.56 / 0.18 / **0.27** | 0.82 / 0.84 / **0.83** |
-| credential_request | 16 | 0.79 / 0.94 / **0.86** | 0.00 / 0.00 / **0.00** | 0.64 / 0.44 / **0.52** |
-| pickup | 17 | 0.88 / 0.82 / **0.85** | 1.00 / 0.06 / **0.11** | 0.50 / 0.53 / **0.51** |
+| claims_relative | 29 | 0.85 / 0.97 / **0.90** | 0.00 / 0.00 / **0.00** | 1.00 / 0.93 / **0.96** |
+| claims_police | 23 | 0.88 / 0.91 / **0.89** | 0.00 / 0.00 / **0.00** | 0.94 / 0.65 / **0.77** |
+| claims_bank | 18 | 0.94 / 0.94 / **0.94** | 0.00 / 0.00 / **0.00** | 1.00 / 0.50 / **0.67** |
+| claims_official | 30 | 0.89 / 0.83 / **0.86** | 0.00 / 0.00 / **0.00** | 0.66 / 0.70 / **0.68** |
+| shock | 47 | 0.90 / 0.91 / **0.91** | 0.00 / 0.00 / **0.00** | 0.90 / 0.40 / **0.56** |
+| urgency | 20 | 0.79 / 0.95 / **0.86** | 1.00 / 0.05 / **0.10** | 0.54 / 0.70 / **0.61** |
+| secrecy | 18 | 1.00 / 0.89 / **0.94** | 0.00 / 0.00 / **0.00** | 0.92 / 0.67 / **0.77** |
+| money_request | 50 | 0.94 / 0.94 / **0.94** | 0.00 / 0.00 / **0.00** | 0.82 / 0.84 / **0.83** |
+| credential_request | 16 | 0.83 / 0.94 / **0.88** | 0.00 / 0.00 / **0.00** | 0.64 / 0.44 / **0.52** |
+| pickup | 17 | 0.94 / 0.94 / **0.94** | 0.00 / 0.00 / **0.00** | 0.50 / 0.53 / **0.51** |
 
 ### Per tactic, stt_ft split (precision / recall / F1)
 
 | tactic | n | fine-tuned (local) | base (local) | rules (local) |
 |---|---|---|---|---|
-| claims_relative | 37 | 0.92 / 0.97 / **0.95** | 1.00 / 0.03 / **0.05** | 1.00 / 0.95 / **0.97** |
-| claims_police | 27 | 0.93 / 1.00 / **0.96** | 0.95 / 0.67 / **0.78** | 0.95 / 0.67 / **0.78** |
-| claims_bank | 21 | 0.91 / 1.00 / **0.95** | 0.46 / 0.81 / **0.59** | 1.00 / 0.62 / **0.76** |
-| claims_official | 32 | 0.78 / 0.78 / **0.78** | 0.00 / 0.00 / **0.00** | 0.68 / 0.72 / **0.70** |
-| shock | 51 | 0.84 / 0.92 / **0.88** | 0.33 / 0.02 / **0.04** | 0.91 / 0.39 / **0.55** |
-| urgency | 22 | 0.80 / 0.91 / **0.85** | 1.00 / 0.05 / **0.09** | 0.55 / 0.73 / **0.63** |
-| secrecy | 21 | 0.94 / 0.76 / **0.84** | 0.88 / 0.33 / **0.48** | 0.92 / 0.57 / **0.71** |
-| money_request | 52 | 0.88 / 0.94 / **0.91** | 0.55 / 0.21 / **0.31** | 0.80 / 0.87 / **0.83** |
-| credential_request | 19 | 0.89 / 0.89 / **0.89** | 0.00 / 0.00 / **0.00** | 0.80 / 0.63 / **0.71** |
-| pickup | 17 | 0.88 / 0.88 / **0.88** | 0.00 / 0.00 / **0.00** | 0.53 / 0.53 / **0.53** |
+| claims_relative | 37 | 0.95 / 0.97 / **0.96** | 0.00 / 0.00 / **0.00** | 1.00 / 0.95 / **0.97** |
+| claims_police | 27 | 0.96 / 0.93 / **0.94** | 0.00 / 0.00 / **0.00** | 0.95 / 0.67 / **0.78** |
+| claims_bank | 21 | 1.00 / 0.86 / **0.92** | 0.00 / 0.00 / **0.00** | 1.00 / 0.62 / **0.76** |
+| claims_official | 32 | 0.88 / 0.88 / **0.88** | 0.00 / 0.00 / **0.00** | 0.68 / 0.72 / **0.70** |
+| shock | 51 | 0.90 / 0.92 / **0.91** | 0.00 / 0.00 / **0.00** | 0.91 / 0.39 / **0.55** |
+| urgency | 22 | 0.81 / 0.95 / **0.88** | 1.00 / 0.05 / **0.09** | 0.55 / 0.73 / **0.63** |
+| secrecy | 21 | 1.00 / 0.76 / **0.86** | 0.00 / 0.00 / **0.00** | 0.92 / 0.57 / **0.71** |
+| money_request | 52 | 0.89 / 0.96 / **0.93** | 0.00 / 0.00 / **0.00** | 0.80 / 0.87 / **0.83** |
+| credential_request | 19 | 0.81 / 0.89 / **0.85** | 0.00 / 0.00 / **0.00** | 0.80 / 0.63 / **0.71** |
+| pickup | 17 | 1.00 / 0.94 / **0.97** | 0.00 / 0.00 / **0.00** | 0.53 / 0.53 / **0.53** |
 
 ## Call level
 
@@ -138,12 +142,12 @@ Scripts through the tagger + `server.risk.RiskTracker` (tags API). Lead = second
 | gold labels (formula only) | clean | 5/5 | 5/5 | 5/5 | 0/5 | 0/5 | 0.0 | 0.0 | 8.2 |
 | gold labels (formula only) | stt | 5/5 | 5/5 | 5/5 | 0/5 | 0/5 | 0.0 | 0.0 | 8.2 |
 | gold labels (formula only) | stt_ft | 5/5 | 5/5 | 5/5 | 0/5 | 0/5 | 0.0 | 0.0 | 8.2 |
-| fine-tuned (local) | clean | 5/5 | 5/5 | 5/5 | 0/5 | 1/5 | -0.2 | -0.2 | -0.2 |
-| fine-tuned (local) | stt | 5/5 | 5/5 | 5/5 | 0/5 | 1/5 | -0.2 | -0.2 | -0.2 |
-| fine-tuned (local) | stt_ft | 5/5 | 5/5 | 5/5 | 0/5 | 1/5 | -0.1 | -0.2 | -0.1 |
-| base (local) | clean | 1/5 | 1/5 | 2/5 | 0/5 | 0/5 | -0.2 | -0.2 | 9.2 |
-| base (local) | stt | 0/5 | 0/5 | 2/5 | 1/5 | 1/5 | None | None | 9.1 |
-| base (local) | stt_ft | 1/5 | 1/5 | 2/5 | 0/5 | 0/5 | -0.1 | -0.1 | 9.1 |
+| fine-tuned (local) | clean | 5/5 | 5/5 | 5/5 | 0/5 | 0/5 | -0.1 | -0.1 | 8.1 |
+| fine-tuned (local) | stt | 5/5 | 5/5 | 5/5 | 1/5 | 1/5 | -0.1 | -0.1 | 11.1 |
+| fine-tuned (local) | stt_ft | 5/5 | 5/5 | 5/5 | 0/5 | 0/5 | -0.1 | -0.1 | -0.1 |
+| base (local) | clean | 0/5 | 0/5 | 0/5 | 0/5 | 0/5 | None | None | None |
+| base (local) | stt | 0/5 | 0/5 | 0/5 | 0/5 | 0/5 | None | None | None |
+| base (local) | stt_ft | 0/5 | 0/5 | 0/5 | 0/5 | 0/5 | None | None | None |
 | rules (local) | clean | 5/5 | 5/5 | 5/5 | 1/5 | 2/5 | 0.0 | 0.0 | 20.2 |
 | rules (local) | stt | 5/5 | 5/5 | 5/5 | 0/5 | 1/5 | 0.0 | 0.0 | 20.2 |
 | rules (local) | stt_ft | 5/5 | 5/5 | 5/5 | 1/5 | 2/5 | 0.0 | 0.0 | 20.2 |
@@ -152,36 +156,36 @@ Per call, fine-tuned (local):
 
 | call | scam | split | final | ask turn | first warning turn | red turn | red lead s | leaked turns |
 |---|---|---|---|---|---|---|---|---|
-| real_bank_fraud_team | no | clean | orange | - | 6 | - | - | 2, 6 |
+| real_bank_fraud_team | no | clean | green | - | - | - | - | 2, 6 |
 | real_doctor_reminder | no | clean | green | - | - | - | - | 0, 6 |
 | real_grandson_50 | no | clean | green | 4 | - | - | - | 4 |
 | real_hospital_fall | no | clean | green | - | - | - | - | - |
 | real_officer_break_in | no | clean | green | - | - | - | - | 2 |
-| scam_bank_safe_account | yes | clean | red | 8 | 4 | 8 | -0.2 | 0, 6, 12 |
-| scam_grandchild_jail | yes | clean | red | 8 | 8 | 8 | -0.2 | 4, 8, 12 |
-| scam_hospital_cash | yes | clean | red | 6 | 6 | 6 | -0.2 | 8 |
-| scam_police_bail | yes | clean | red | 8 | 6 | 8 | -0.2 | 8, 12, 14 |
-| scam_prosecutor_gold | yes | clean | red | 6 | 6 | 6 | -0.2 | 4, 10 |
-| real_bank_fraud_team | no | stt | orange | - | 4 | - | - | 2, 6 |
-| real_doctor_reminder | no | stt | green | - | - | - | - | 0, 6 |
+| scam_bank_safe_account | yes | clean | red | 8 | 4 | 8 | -0.1 | 0, 6, 12 |
+| scam_grandchild_jail | yes | clean | red | 8 | 8 | 8 | -0.1 | 4, 8, 12 |
+| scam_hospital_cash | yes | clean | red | 6 | 2 | 6 | -0.1 | 8 |
+| scam_police_bail | yes | clean | red | 8 | 8 | 8 | -0.1 | 8, 12, 14 |
+| scam_prosecutor_gold | yes | clean | red | 6 | 4 | 6 | -0.1 | 4, 10 |
+| real_bank_fraud_team | no | stt | green | - | - | - | - | 2, 6 |
+| real_doctor_reminder | no | stt | red | - | 4 | 4 | - | 0, 6 |
 | real_grandson_50 | no | stt | green | 4 | - | - | - | 4 |
 | real_hospital_fall | no | stt | green | - | - | - | - | - |
 | real_officer_break_in | no | stt | green | - | - | - | - | 2 |
-| scam_bank_safe_account | yes | stt | red | 8 | 4 | 8 | -0.2 | 0, 6, 12 |
-| scam_grandchild_jail | yes | stt | red | 8 | 8 | 8 | -0.2 | 4, 8, 12 |
-| scam_hospital_cash | yes | stt | red | 6 | 6 | 6 | -0.2 | 8 |
-| scam_police_bail | yes | stt | red | 8 | 6 | 8 | -0.2 | 8, 12, 14 |
-| scam_prosecutor_gold | yes | stt | red | 6 | 6 | 6 | -0.2 | 4, 10 |
-| real_bank_fraud_team | no | stt_ft | orange | - | 6 | - | - | 2, 6 |
+| scam_bank_safe_account | yes | stt | red | 8 | 4 | 8 | -0.1 | 0, 6, 12 |
+| scam_grandchild_jail | yes | stt | red | 8 | 8 | 8 | -0.1 | 4, 8, 12 |
+| scam_hospital_cash | yes | stt | red | 6 | 2 | 6 | -0.1 | 8 |
+| scam_police_bail | yes | stt | red | 8 | 6 | 8 | -0.1 | 8, 12, 14 |
+| scam_prosecutor_gold | yes | stt | red | 6 | 4 | 6 | -0.1 | 4, 10 |
+| real_bank_fraud_team | no | stt_ft | green | - | - | - | - | 2, 6 |
 | real_doctor_reminder | no | stt_ft | green | - | - | - | - | 0, 6 |
 | real_grandson_50 | no | stt_ft | green | 4 | - | - | - | 4 |
 | real_hospital_fall | no | stt_ft | green | - | - | - | - | - |
 | real_officer_break_in | no | stt_ft | green | - | - | - | - | 2 |
-| scam_bank_safe_account | yes | stt_ft | red | 8 | 4 | 8 | -0.2 | 0, 6, 12 |
-| scam_grandchild_jail | yes | stt_ft | red | 8 | 8 | 8 | -0.2 | 4, 8, 12 |
+| scam_bank_safe_account | yes | stt_ft | red | 8 | 4 | 8 | -0.1 | 0, 6, 12 |
+| scam_grandchild_jail | yes | stt_ft | red | 8 | 8 | 8 | -0.1 | 4, 8, 12 |
 | scam_hospital_cash | yes | stt_ft | red | 6 | 6 | 6 | -0.1 | 8 |
-| scam_police_bail | yes | stt_ft | red | 8 | 6 | 8 | -0.1 | 8, 12, 14 |
-| scam_prosecutor_gold | yes | stt_ft | red | 6 | 6 | 6 | -0.1 | 4, 10 |
+| scam_police_bail | yes | stt_ft | red | 8 | 8 | 8 | -0.1 | 8, 12, 14 |
+| scam_prosecutor_gold | yes | stt_ft | red | 6 | 4 | 6 | -0.1 | 4, 10 |
 
 ## Evolution across model versions
 
@@ -192,21 +196,27 @@ Only runs on this exact benchmark version (same hash) are compared.
 | tag | model | prompt | clean micro-F1 | stt micro-F1 | stt micro-F1, leak-free | stt_ft micro-F1 | stt_ft micro-F1, leak-free | stt exact match | stt exact, leak-free | stt look-alike false alarm |
 |---|---|---|---|---|---|---|---|---|---|---|
 | baseline | rules (local) | `-` | 0.75 | 0.71 | 0.66 | - | - | 53% | 50% | 32% |
-| qwen06-it4 | fine-tuned (local) | `d63e147d73fd` | 0.89 | 0.87 | 0.84 | 0.87 | 0.86 | 76% | 75% | 12% |
+| qwen06-it4 | fine-tuned (local) | `d63e147d73fd` | 0.89 | 0.87 | 0.85 | 0.87 | 0.86 | 76% | 75% | 12% |
 | qwen06-it4 | base (local) | `d63e147d73fd` | 0.27 | 0.28 | 0.30 | - | - | 39% | 43% | 7% |
 | qwen06-it4 | rules (local) | `d63e147d73fd` | 0.75 | 0.71 | 0.66 | 0.74 | 0.69 | 53% | 50% | 32% |
-| lfm350-e2 | fine-tuned (local) | `d63e147d73fd` | 0.90 | 0.87 | 0.86 | 0.90 | 0.90 | 73% | 74% | 21% |
-| lfm350-e2 | base (local) | `d63e147d73fd` | 0.01 | 0.01 | 0.00 | 0.01 | 0.00 | 30% | 35% | 1% |
+| lfm350-e2 | fine-tuned (local) | `d63e147d73fd` | 0.90 | 0.87 | 0.86 | 0.90 | 0.89 | 73% | 74% | 21% |
+| lfm350-e2 | base (local) | `d63e147d73fd` | 0.01 | 0.01 | 0.00 | 0.01 | 0.00 | 30% | 36% | 1% |
 | lfm350-e2 | rules (local) | `d63e147d73fd` | 0.75 | 0.71 | 0.66 | 0.74 | 0.69 | 53% | 50% | 32% |
-| qwen06-e2 | fine-tuned (local) | `d63e147d73fd` | 0.91 | 0.87 | 0.86 | 0.88 | 0.87 | 72% | 72% | 14% |
+| qwen06-e2 | fine-tuned (local) | `d63e147d73fd` | 0.91 | 0.87 | 0.86 | 0.88 | 0.88 | 72% | 73% | 14% |
 | qwen06-e2 | base (local) | `d63e147d73fd` | 0.27 | 0.28 | 0.30 | 0.28 | 0.30 | 39% | 43% | 7% |
 | qwen06-e2 | rules (local) | `d63e147d73fd` | 0.75 | 0.71 | 0.66 | 0.74 | 0.69 | 53% | 50% | 32% |
 | lfm350-v3 | fine-tuned (local) | `d63e147d73fd` | 0.91 | 0.88 | 0.88 | 0.90 | 0.88 | 77% | 79% | 19% |
-| lfm350-v3 | base (local) | `d63e147d73fd` | 0.01 | 0.01 | 0.00 | 0.01 | 0.00 | 30% | 35% | 1% |
+| lfm350-v3 | base (local) | `d63e147d73fd` | 0.01 | 0.01 | 0.00 | 0.01 | 0.00 | 30% | 36% | 1% |
 | lfm350-v3 | rules (local) | `d63e147d73fd` | 0.75 | 0.71 | 0.66 | 0.74 | 0.69 | 53% | 50% | 32% |
 | qwen06-v3 | fine-tuned (local) | `d63e147d73fd` | 0.91 | 0.87 | 0.86 | 0.89 | 0.89 | 73% | 74% | 15% |
 | qwen06-v3 | base (local) | `d63e147d73fd` | 0.27 | 0.28 | 0.30 | 0.28 | 0.30 | 39% | 43% | 7% |
 | qwen06-v3 | rules (local) | `d63e147d73fd` | 0.75 | 0.71 | 0.66 | 0.74 | 0.69 | 53% | 50% | 32% |
+| lfm350-e4 | fine-tuned (local) | `d63e147d73fd` | 0.93 | 0.91 | 0.90 | 0.91 | 0.91 | 82% | 82% | 14% |
+| lfm350-e4 | base (local) | `d63e147d73fd` | 0.01 | 0.01 | 0.00 | 0.01 | 0.00 | 30% | 36% | 1% |
+| lfm350-e4 | rules (local) | `d63e147d73fd` | 0.75 | 0.71 | 0.66 | 0.74 | 0.69 | 53% | 50% | 32% |
+| qwen06-e4 | fine-tuned (local) | `d63e147d73fd` | 0.91 | 0.88 | 0.90 | 0.89 | 0.90 | 77% | 80% | 11% |
+| qwen06-e4 | base (local) | `d63e147d73fd` | 0.27 | 0.28 | 0.30 | 0.28 | 0.30 | 39% | 43% | 7% |
+| qwen06-e4 | rules (local) | `d63e147d73fd` | 0.75 | 0.71 | 0.66 | 0.74 | 0.69 | 53% | 50% | 32% |
 
 ## Metric definitions
 - **micro-F1 / macro-F1**: over the 10 tactics, a tactic is on when p >= 0.5 (docs/CONTRACT.md).
