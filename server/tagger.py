@@ -61,6 +61,14 @@ class Tagger(Protocol):
         ...
 
 
+def normalize_stt(raw: str) -> str:
+    """The tagger's input (docs/CONTRACT.md): whisper text lowercased, whitespace collapsed,
+    punctuation and digits left as whisper wrote them. Exactly the benchmark's
+    eval/stt_pipeline.py::normalize_stt, which every model was trained and scored on.
+    Idempotent. Applied once per turn in server/calls.py::CallManager.process_turn."""
+    return " ".join(raw.lower().split())
+
+
 def normalize_tags(raw: list[str] | tuple[str, ...]) -> list[str]:
     """Keep known labels in LABELS order, dedupe, and apply the `none` rule."""
     found = {t.strip().lower() for t in raw if isinstance(t, str)} & _LABEL_SET
@@ -179,7 +187,7 @@ class RulesTagger:
     name = "rules"
 
     def tag(self, text: str) -> list[str]:
-        t = " ".join(text.lower().split())
+        t = normalize_stt(text)
         found = [label for label, pats in _COMPILED.items() if any(p.search(t) for p in pats)]
         if _NEGATED_ASK.search(t):
             found = [f for f in found if f not in {"credential_request", "money_request"}]

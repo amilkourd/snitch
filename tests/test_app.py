@@ -358,3 +358,40 @@ def test_signed_webhooks(vonage_settings):
         r = tc.get("/answer", params={"uuid": "c"}, headers={"authorization": f"Bearer {token}"})
         assert r.status_code == 200
         assert tc.post("/event", json={"uuid": "c"}).status_code == 401
+
+
+# ---- the tagger gets the contract's input: lowercase STT text ----------------------------------
+
+class RecordingModel:
+    """Stands in for the local model: records the exact text it is asked to tag."""
+
+    name = "local"
+
+    def __init__(self) -> None:
+        self.seen: list[str] = []
+
+    def scores(self, text: str) -> dict[str, float]:
+        self.seen.append(text)
+        return {"claims_police": 1.0} if "police" in text else {}
+
+
+def test_model_input_is_normalised_whisper_text(settings):
+    from server.tagger import FallbackTagger
+
+    model = RecordingModel()
+    s = replace(settings, stt_enabled=True)
+    stt = FakeTranscriber(["Good afternoon.  This is Detective Weber from the Berlin POLICE."])
+    app = create_app(s, tagger=FallbackTagger(model), transcriber=stt, load_stt=False)
+    with TestClient(app, client=LOCAL) as tc, ui_events(tc) as ws:
+        ui = UiReader(ws)
+        info = tc.post("/sim/call").json()
+        path = urlparse(info["audio_url"])
+        with tc.websocket_connect(f"{path.path}?{path.query}") as audio:
+            pcm = tone(1.2) + silence(0.8)
+            for i in range(0, len(pcm), 640):
+                audio.send_bytes(pcm[i:i + 640])
+            turn = ui.next(lambda e: e["type"] == "turn")
+        want = "good afternoon. this is detective weber from the berlin police."
+        assert model.seen == [want] and turn["text"] == want and turn["tagger"] == "local"
+        r = tc.post("/sim/turn", json={"text": "  Please read me the TAN!\n", "call_id": None}).json()
+        assert model.seen[-1] == "please read me the tan!" == r["turn"]["text"]

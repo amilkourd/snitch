@@ -23,7 +23,7 @@ from server.phone import PHONE_ANSWER_TIMEOUT_S, SAMPLE_RATE, BadMessage, PhoneL
 from server.risk import RiskState, RiskTracker
 from server.stt import END_SILENCE_MS, FRAME_BYTES, Endpointer, Segment, Transcriber
 from server.store import Store
-from server.tagger import FallbackTagger, tags_from_scores
+from server.tagger import FallbackTagger, normalize_stt, tags_from_scores
 from server.vonage_client import (
     VonageClient,
     VonageError,
@@ -622,6 +622,9 @@ class CallManager:
                            segment: Segment | None = None, scores: dict[str, float] | None = None,
                            tagger_ms: float = 0.0, speech_end: float | None = None) -> dict[str, Any]:
         """One caller turn. `scores` given = the phone app already tagged it (on the phone)."""
+        # The contract's tagger input, for every source (laptop whisper, /sim/turn, /phone):
+        # the tagger, the OTP check and the UI all see this same text.
+        text = normalize_stt(text)
         loop = asyncio.get_running_loop()
         async with call.lock:
             call.turn_idx += 1

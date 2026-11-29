@@ -380,3 +380,13 @@ def test_sim_say_feeds_the_phone(phone_settings):
         app.next(is_type("call_start", call_id=r["call_id"]))
         wait_for(lambda: len(app.frames) > 20)
         assert all(len(f) == 640 for f in app.frames)
+
+
+def test_raw_text_from_the_app_is_normalised(phone_settings):
+    with make_client(phone_settings) as tc, ui_events(tc) as uiws, \
+            tc.websocket_connect("/phone", headers=AUTH) as pws:
+        ui, app = UiReader(uiws), PhoneReader(pws)
+        cid = tc.post("/sim/call").json()["call_id"]
+        app.next(is_type("call_start"))
+        app.send(type="turn", call_id=cid, text="Hello  Grandma,\nIt's ME.", scores=scores())
+        assert ui.next(is_type("turn"))["text"] == "hello grandma, it's me."

@@ -172,3 +172,35 @@ def test_build_tagger_switch():
     assert build_tagger("rules", "http://x", "m", 1.0).kind == "rules"
     assert build_tagger("local", "http://127.0.0.1:1", "m", 0.2).kind == "local"
     assert build_tagger("bogus", "http://x", "m", 1.0).kind == "rules"
+
+
+# ---- tagger input normalisation (docs/CONTRACT.md: lowercase STT text) ----------------------
+
+from server.tagger import normalize_stt  # noqa: E402
+
+
+@pytest.mark.parametrize("raw, want", [
+    ("Good afternoon. This is Detective Weber.", "good afternoon. this is detective weber."),
+    ("  You must pay €15,000 by 3 PM!\n", "you must pay €15,000 by 3 pm!"),
+    ("Read me the TAN,  please", "read me the tan, please"),
+    ("Okay grandma,\tthe code is 4829.", "okay grandma, the code is 4829."),
+    ("", ""),
+])
+def test_normalize_stt_is_the_benchmarks(raw, want):
+    assert normalize_stt(raw) == want == " ".join(raw.lower().split())  # eval/stt_pipeline.py
+    assert normalize_stt(want) == want  # idempotent
+
+
+def test_rules_tagger_is_unchanged_by_normalisation():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from sim_scenarios import SCENARIOS
+
+    lines = [line for lines in SCENARIOS.values() for line in lines] + [
+        "This is Sparkasse Fraud Department. Please read me the TAN.",
+        "Hi Grandma, I had an ACCIDENT. Don't tell Mum, I need €3,000 TODAY.",
+    ]
+    rules = RulesTagger()
+    for line in lines:
+        assert rules.tag(line) == rules.tag(normalize_stt(line)), line
