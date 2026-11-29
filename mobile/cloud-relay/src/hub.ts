@@ -30,7 +30,9 @@ export interface Env {
   VONAGE_NUMBER?: string;
   OMA_NUMBER?: string;
   RELATIVES?: string;
-  VONAGE_SIGNATURE_SECRET?: string;
+  VONAGE_SIGNATURE_SECRET?: string; // verify Vonage's signed webhooks (preferred)
+  VONAGE_API_KEY?: string; // when set, the webhook JWT's api_key must match
+  WEBHOOK_KEY?: string; // fallback: a secret ?key= in the answer and event URLs
   VONAGE_API_BASE?: string;
   SMS_FROM?: string;
   WARNING_LANGUAGE?: string;
@@ -44,6 +46,9 @@ const PHONE_EVENTS = new Set(['action', 'risk', 'analyser']);
 const AUTH_TIMEOUT_MS = 5000;
 const SIM_PHONE_GRACE_MS = 3000;
 const MAX_TEXT = 2000;
+const PHONE_SILENCE_MS = 30000; // the app pings every 10 s; silence this long means it is gone
+const NO_PHONE = 'Not protected: no phone app connected';
+const PHONE_LOST = 'Not protected: phone disconnected';
 
 type Call = {
   callId: string;
@@ -66,6 +71,7 @@ type Call = {
   wsRequested: boolean;
   audio: WebSocket | null;
   phoneStarted: boolean;
+  unprotected: boolean;
   maxLevel: string;
 };
 
@@ -165,6 +171,9 @@ export class SnitchHub {
         case '/health':
           return json({ok: true});
         case '/status':
+          if (!this.uiAuthorized(request)) {
+            return json({error: 'unauthorized'}, 401);
+          }
           return json({
             phone_connected: this.phone !== null,
             calls: [...this.calls.values()].filter(c => !c.ended).length,
@@ -172,11 +181,12 @@ export class SnitchHub {
             oma_number_set: Boolean(this.env.OMA_NUMBER),
             relatives: Object.keys(this.relatives).length,
             sim: this.env.ENABLE_SIM === '1',
+            webhook_auth: this.env.VONAGE_SIGNATURE_SECRET ? 'signed' : this.env.WEBHOOK_KEY ? 'key' : 'none (webhooks refused)',
           });
         case '/answer':
           return await this.answer(request, url);
         case '/event':
-          return await this.event(request);
+          return await this.event(request, url);
         case '/audio':
           return upgrade ? this.audioSocket(url) : json({error: 'websocket only'}, 426);
         case '/phone':
@@ -215,9 +225,41 @@ export class SnitchHub {
     return Boolean(expected) && auth.startsWith('Bearer ') && safeEqual(auth.slice(7).trim(), expected);
   }
 
-  private async signedOk(request: Request): Promise<boolean> {
-    const secret = this.env.VONAGE_SIGNATURE_SECRET;
-    return !secret || (await verifySignedWebhook(request.headers.get('Authorization'), secret));
+  /**
+   * Vonage's answer and event webhooks fail closed: every configured check must pass (the signed
+   * JWT when VONAGE_SIGNATURE_SECRET is set, the ?key= when WEBHOOK_KEY is set), and with neither
+   * configured every webhook is refused, so nobody else can start a call (which rings Oma).
+   */
+  private async webhookOk(request: Request, url: URL, body: string): Promise<boolean> {
+    const secret = this.env.VONAGE_SIGNATURE_SECRET ?? '';
+    const key = this.env.WEBHOOK_KEY ?? '';
+    if (!secret && !key) {
+      console.warn('webhook refused', url.pathname, 'no VONAGE_SIGNATURE_SECRET or WEBHOOK_KEY set');
+      return false;
+    }
+    if (secret) {
+      const why = await verifySignedWebhook(
+        request.headers.get('Authorization'),
+        {secret, applicationId: this.env.VONAGE_APPLICATION_ID, apiKey: this.env.VONAGE_API_KEY},
+        request.method === 'POST' ? body : '',
+        m => console.warn('webhook', url.pathname, m),
+      );
+      if (why) {
+        console.warn('webhook refused', url.pathname, why);
+        return false;
+      }
+    }
+    if (key && !safeEqual(url.searchParams.get('key') ?? '', key)) {
+      console.warn('webhook refused', url.pathname, 'wrong or missing key');
+      return false;
+    }
+    return true;
+  }
+
+  /** Event URL for the legs this hub creates (carries the WEBHOOK_KEY when that is the check). */
+  private eventUrl(): string {
+    const key = this.env.WEBHOOK_KEY;
+    return `${this.base}/event${key ? `?key=${encodeURIComponent(key)}` : ''}`;
   }
 
   // ---- UI and phone fan-out -------------------------------------------------------------------
@@ -301,6 +343,7 @@ export class SnitchHub {
       wsRequested: false,
       audio: null,
       phoneStarted: false,
+      unprotected: false,
       maxLevel: 'green',
       ...init,
     };
@@ -309,13 +352,15 @@ export class SnitchHub {
   }
 
   private async answer(request: Request, url: URL): Promise<Response> {
-    if (!(await this.signedOk(request))) {
+    const body = request.method === 'POST' ? await request.text() : '';
+    if (!(await this.webhookOk(request, url, body))) {
       return json({error: 'unauthorized'}, 401);
     }
     const params: Record<string, unknown> = Object.fromEntries(url.searchParams);
-    if (request.method === 'POST') {
+    delete params.key;
+    if (body) {
       try {
-        Object.assign(params, await request.json());
+        Object.assign(params, JSON.parse(body));
       } catch {
         // query parameters only
       }
@@ -335,6 +380,9 @@ export class SnitchHub {
       this.legs.set(callerUuid, callerUuid);
       console.log('inbound call', call.callId);
       this.emitStatus(call, 'ringing');
+      if (!this.phone) {
+        this.emit(call, {type: 'analyser', analyser: 'phone', reason: NO_PHONE});
+      }
       this.state.waitUntil(this.bridge(call));
     }
     return json(callerNcco(call.convName));
@@ -346,7 +394,7 @@ export class SnitchHub {
       return;
     }
     try {
-      call.omaUuid = await this.vonage.createPhoneLeg(this.env.OMA_NUMBER, omaNcco(call.convName), `${this.base}/event`);
+      call.omaUuid = await this.vonage.createPhoneLeg(this.env.OMA_NUMBER, omaNcco(call.convName), this.eventUrl());
       this.legs.set(call.omaUuid, call.callId);
       this.emitStatus(call, 'dialing_oma');
     } catch (e) {
@@ -366,7 +414,7 @@ export class SnitchHub {
         uri,
         call.callId,
         websocketNcco(call.convName, call.callerUuid, call.omaUuid),
-        `${this.base}/event`,
+        this.eventUrl(),
       );
       this.legs.set(call.wsUuid, call.callId);
     } catch (e) {
@@ -375,13 +423,14 @@ export class SnitchHub {
     }
   }
 
-  private async event(request: Request): Promise<Response> {
-    if (!(await this.signedOk(request))) {
+  private async event(request: Request, url: URL): Promise<Response> {
+    const body = await request.text();
+    if (!(await this.webhookOk(request, url, body))) {
       return json({error: 'unauthorized'}, 401);
     }
     let payload: Record<string, unknown> = {};
     try {
-      payload = (await request.json()) as Record<string, unknown>;
+      payload = JSON.parse(body) as Record<string, unknown>;
     } catch {
       // empty body
     }
@@ -465,15 +514,32 @@ export class SnitchHub {
 
   /** The phone app analyses every call (ANALYSIS_MODE=phone: there is no laptop to fall back on). */
   private startAnalysis(call: Call) {
-    if (call.phoneStarted || !this.phone) {
-      if (!this.phone) {
-        this.emit(call, {type: 'analyser', analyser: 'phone', reason: 'no phone app connected: unprotected until it connects'});
-      }
+    if (call.phoneStarted) {
+      return;
+    }
+    if (!this.phone) {
+      this.markUnprotected(call, NO_PHONE);
       return;
     }
     call.phoneStarted = true;
-    this.phoneSend(call, {type: 'call_start', call_id: call.callId, analyser: 'phone', sim: call.sim, sample_rate: SAMPLE_RATE, ts: Date.now() / 1000});
+    const ts = Date.now() / 1000;
+    this.phoneSend(call, {type: 'call_start', call_id: call.callId, analyser: 'phone', sim: call.sim, sample_rate: SAMPLE_RATE, ts});
+    if (call.turnIdx > 0) {
+      // back after a drop-out: the app shows the level so far, not a fresh green
+      this.phoneSend(call, {type: 'risk', call_id: call.callId, risk: toUi(call.tracker.state()), ts});
+    }
     this.emit(call, {type: 'analyser', analyser: 'phone', reason: 'phone app connected'});
+    if (call.unprotected) {
+      call.unprotected = false;
+      this.emitStatus(call, 'protected', 'phone app reconnected');
+    }
+  }
+
+  /** No app is analysing this call: /ui must say so instead of showing the last (green) level. */
+  private markUnprotected(call: Call, detail: string) {
+    call.unprotected = true;
+    this.emit(call, {type: 'analyser', analyser: 'phone', reason: detail});
+    this.emitStatus(call, 'unprotected', detail);
   }
 
   // ---- sockets --------------------------------------------------------------------------------
@@ -530,6 +596,7 @@ export class SnitchHub {
     const [client, server] = [pair[0], pair[1]];
     server.accept();
     let authed = false;
+    let lastSeen = Date.now();
     const accept = () => {
       authed = true;
       const old = this.phone;
@@ -570,6 +637,7 @@ export class SnitchHub {
       }
     }, AUTH_TIMEOUT_MS);
     server.addEventListener('message', ev => {
+      lastSeen = Date.now();
       if (typeof ev.data !== 'string') {
         return; // the app sends JSON only
       }
@@ -600,18 +668,30 @@ export class SnitchHub {
     });
     const gone = () => {
       clearTimeout(authTimer);
+      clearInterval(watchdog);
       if (this.phone === server) {
         this.phone = null;
         console.log('phone app disconnected');
         for (const call of this.calls.values()) {
           call.phoneStarted = false;
           if (!call.ended) {
-            this.emit(call, {type: 'analyser', analyser: 'phone', reason: 'phone app disconnected: unprotected until it reconnects'});
+            this.markUnprotected(call, PHONE_LOST);
           }
         }
         this.broadcast({type: 'phone', connected: false, ts: Date.now() / 1000});
       }
     };
+    // A phone that loses its network without closing the socket: no ping for 30 s means gone.
+    const watchdog = setInterval(() => {
+      if (Date.now() - lastSeen > PHONE_SILENCE_MS) {
+        try {
+          server.close(4001, 'no ping');
+        } catch {
+          // already closed
+        }
+        gone();
+      }
+    }, 5000);
     server.addEventListener('close', gone);
     server.addEventListener('error', gone);
     return new Response(null, {status: 101, webSocket: client});

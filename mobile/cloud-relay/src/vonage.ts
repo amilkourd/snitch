@@ -184,24 +184,93 @@ export class Vonage {
   }
 }
 
-/** Vonage signed webhooks: HS256 JWT in `Authorization: Bearer ...` (only when a secret is set). */
-export async function verifySignedWebhook(auth: string | null, secret: string): Promise<boolean> {
-  if (!auth || !auth.toLowerCase().startsWith('bearer ')) {
+export type WebhookCheck = {
+  secret: string; // the account's signature secret
+  applicationId?: string; // when set, an application_id claim must match it
+  apiKey?: string; // when set, the api_key claim must match it
+  maxAgeS?: number;
+  nowS?: number; // tests
+};
+
+const WEBHOOK_MAX_AGE_S = 600;
+
+function b64urlJson(part: string): Record<string, unknown> {
+  const b64 = part.replace(/-/g, '+').replace(/_/g, '/');
+  return JSON.parse(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)));
+}
+
+function sameString(a: string, b: string): boolean {
+  if (a.length !== b.length) {
     return false;
   }
-  const parts = auth.slice(7).trim().split('.');
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+async function sha256Hex(text: string): Promise<string> {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * Vonage signed webhooks (Voice answer and event URLs): an HS256 JWT in `Authorization: Bearer`,
+ * signed with the account's signature secret, claims iss "Vonage", iat, jti, api_key, payload_hash
+ * and (optional) application_id. Returns null when the request is genuine, else a short reason
+ * (no secrets in it). payload_hash is optional over HTTPS (Vonage's docs); a POST body that does
+ * not match it is reported in `mismatch` but not refused.
+ */
+export async function verifySignedWebhook(
+  auth: string | null,
+  check: WebhookCheck,
+  body = '',
+  mismatch?: (why: string) => void,
+): Promise<string | null> {
+  if (!check.secret) {
+    return 'no signature secret';
+  }
+  if (!auth || !/^bearer\s+/i.test(auth)) {
+    return 'no bearer token';
+  }
+  const parts = auth.replace(/^bearer\s+/i, '').trim().split('.');
   if (parts.length !== 3) {
-    return false;
+    return 'not a JWT';
   }
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), {name: 'HMAC', hash: 'SHA-256'}, false, ['sign']);
-  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${parts[0]}.${parts[1]}`));
-  if (b64url(sig) !== parts[2]) {
-    return false;
-  }
+  let header: Record<string, unknown>;
+  let claims: Record<string, unknown>;
   try {
-    const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/'))) as {iat?: number};
-    return typeof payload.iat === 'number' && Math.abs(Date.now() / 1000 - payload.iat) < 3600;
+    header = b64urlJson(parts[0]);
+    claims = b64urlJson(parts[1]);
   } catch {
-    return false;
+    return 'unreadable JWT';
   }
+  if (header.alg !== 'HS256') {
+    return 'wrong algorithm';
+  }
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(check.secret), {name: 'HMAC', hash: 'SHA-256'}, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${parts[0]}.${parts[1]}`));
+  if (!sameString(b64url(sig), parts[2])) {
+    return 'bad signature';
+  }
+  if (claims.iss !== 'Vonage') {
+    return 'wrong issuer';
+  }
+  const now = check.nowS ?? Date.now() / 1000;
+  if (typeof claims.iat !== 'number' || Math.abs(now - claims.iat) > (check.maxAgeS ?? WEBHOOK_MAX_AGE_S)) {
+    return 'expired or missing iat';
+  }
+  if (check.applicationId && claims.application_id !== undefined && claims.application_id !== check.applicationId) {
+    return 'other application';
+  }
+  if (check.apiKey && claims.api_key !== check.apiKey) {
+    return 'other account';
+  }
+  if (body && typeof claims.payload_hash === 'string' && mismatch) {
+    if ((await sha256Hex(body)) !== claims.payload_hash.toLowerCase()) {
+      mismatch('payload_hash does not match the body');
+    }
+  }
+  return null;
 }

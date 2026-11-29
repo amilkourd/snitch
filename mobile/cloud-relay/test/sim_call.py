@@ -20,11 +20,12 @@ import wave
 import websockets
 
 FRAME = 640  # 20 ms of 16 kHz 16-bit mono
+UA = "snitch-sim/1.0"  # Cloudflare refuses the default Python-urllib user agent (error 1010)
 
 
 def post(url: str, token: str, body: dict) -> dict:
     req = urllib.request.Request(url, json.dumps(body).encode(), {
-        "Content-Type": "application/json", "Authorization": f"Bearer {token}"})
+        "Content-Type": "application/json", "Authorization": f"Bearer {token}", "User-Agent": UA})
     return json.load(urllib.request.urlopen(req, timeout=10))
 
 
