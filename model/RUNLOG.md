@@ -124,6 +124,10 @@ Cycle-1 models re-scored on test v2 (same predictions files):
 
 | Iteration | Hypothesis | Change | Trained on | SLM | Exact | micro-F1 | By group (exact stt / clean) | closed | vs best | Cost $ | Kept |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| v2-1 | train set under the contract rules | fresh 3,088 rows (settings v2) + 309 seeds | E1 6882c9d0 (3,397 rows) | M8 LFM2.5-350M 1eb07c4d | **0.852** | 0.957 | 0.843 / 0.861 | 1.00 | best; matches the teacher | 0.94 + 5.66 | yes |
+| v2-1 | same data | none | E1 | M9 Qwen3-0.6B 6ce444e5 | 0.806 | 0.946 | 0.783 / 0.832 | 0.94 | −0.046 vs M8 | 0.94 | yes (Qwen line) |
+| v2-2 | students underfit the rules the data teaches (Qwen most) | 5 epochs instead of 3 | E1 | M10 LFM2.5-350M 0ca78c1b | | | | | | 1.56 | |
+| v2-2 | same | 5 epochs | E1 | M11 Qwen3-0.6B 3ecbd864 | | | | | | 1.56 | |
 
 ## Ledger, test set v1 (model/dataset/test before the contract 85a61f9 fixes, 216 rows)
 Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact, training not measured · Base 0.130 exact / 0.225 micro-F1 (Qwen3-0.6B) · closed = (score − base) / (target − base), on exact match
@@ -280,3 +284,11 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
   (`TokenizersBackend`) and an `extra_special_tokens` list that transformers 4.57 lacks; patched a
   local copy (original kept as tokenizer_config.orig.json) to `PreTrainedTokenizerFast` without
   that key, then convert_hf_to_gguf works. Q8_0 379 MB, 88 ms p50 per turn, exact 0.102.
+- 2026-11-29 · Cycle 2, iteration 1 (train set E1 under the rules: 3,088 generated rows,
+  validator kept 3,088 of 3,395, plus 309 seeds): **LFM2.5-350M (M8) exact 0.852, micro-F1 0.957**
+  on test v2, the teacher's level (0.848 / 0.962), STT 0.843 / clean 0.861; on the laptop its Q8_0
+  GGUF (379 MB) gives 0.847 / 0.956 at **73 ms p50**, 88 ms p95. Qwen3-0.6B on the same data (M9):
+  0.806 / 0.946, no better than cycle 1's M7. The smaller model learned the same rows better:
+  Qwen still misses hand-over pickups and adds claims to third-person rows. Next change for both:
+  5 epochs (M10, M11). Asked the coordinator for whisper-noised copies of E1's rows (the benchmark
+  agent's eval/stt_train.py) for a top-up aimed at STT input.

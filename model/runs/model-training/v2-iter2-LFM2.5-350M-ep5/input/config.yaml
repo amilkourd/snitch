@@ -1,0 +1,135 @@
+base:
+  llm_num_parallel_requests: 32
+  student_model_name: LFM2.5-350M
+  task: question-answering
+  teacher_model_name: zai.glm-5.3-low-thinking
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  generation_in_single_call: 1
+  mutators:
+  - description: who is calling and what this turn of the call does
+    name: situation
+    target_distribution:
+    - 0.03333333333333333
+    - 0.022222222222222223
+    - 0.03333333333333333
+    - 0.022222222222222223
+    - 0.03333333333333333
+    - 0.022222222222222223
+    - 0.03333333333333333
+    - 0.022222222222222223
+    - 0.044444444444444446
+    - 0.03333333333333333
+    - 0.022222222222222223
+    - 0.022222222222222223
+    - 0.022222222222222223
+    - 0.022222222222222223
+    - 0.022222222222222223
+    - 0.022222222222222223
+    - 0.03333333333333333
+    - 0.03333333333333333
+    - 0.03333333333333333
+    - 0.03333333333333333
+    - 0.022222222222222223
+    - 0.03333333333333333
+    - 0.03333333333333333
+    - 0.03333333333333333
+    - 0.044444444444444446
+    - 0.044444444444444446
+    - 0.03333333333333333
+    - 0.03333333333333333
+    - 0.022222222222222223
+    - 0.022222222222222223
+    - 0.022222222222222223
+    - 0.03333333333333333
+    - 0.022222222222222223
+    - 0.03333333333333333
+    values:
+    - a turn from a fake police officer, detective or prosecutor who introduces themself by name and office or brings frightening news
+    - a turn from a fake police caller who tells her to keep the call secret or not to hang up
+    - a turn from a fake police caller who asks about her cash, gold or jewellery, or sends an officer or courier to collect them
+    - 'a turn from a fake grandchild or other relative opening the call with a kinship word, it''s me or guess who: a new number, a broken phone'
+    - a turn from a fake grandchild or other relative describing an emergency (accident, arrest, debt, hospital) and asking for money fast
+    - a turn from a fake grandchild or other relative who sends a friend, colleague or courier to collect the money
+    - a turn from a fake bank security caller who names the bank, reports suspicious payments or asks for a PIN, TAN, SMS code or card details
+    - a turn from a fake bank caller who names the bank and asks her to move her savings to a safe account or to hand over her bank card
+    - a turn from a fake official who names the office (tax office, court bailiff, hospital billing, tech support, utility, health insurer, pension office) and demands a payment, a code or remote access
+    - a turn from a scam caller that uses only one or two tactics and says nothing about who is calling
+    - a turn from her real bank, card issuer or fraud team with a harmless message that asks for no code and no money
+    - a turn from a real grandchild or child who chats, plans a visit, or borrows a small sum to pay back later
+    - a turn from a real hospital, doctor, pharmacy, insurance or office that names itself, with a harmless message or bad news told calmly
+    - a turn from a real police officer, delivery driver, neighbour or service with a harmless message, including innocent pick-ups of parcels, prescriptions or children
+    - a turn of everyday small talk with no tactic at all
+    - a turn from a caller who warns her about scams or says they will never ask for codes or money
+    - a turn from a fake utility, energy company, phone or internet provider, or tech support that names itself (this is X, X here, we at X) and threatens a cut-off, demands a fee or asks her to install remote-access software such as AnyDesk
+    - a turn from a fake health insurer, pension office, clinic billing department or benefits office that names itself and asks for a fee, a payment, an SMS code or her login details
+    - a turn from a fake court, court bailiff, prosecutor or detective who says our detective or my colleague at the station, or sends an officer or courier to her, while arranging a payment or a handover
+    - a turn from a fake grandchild, son, daughter, niece or nephew who calls her mum, mom, auntie, gran, nana or grandpa instead of oma or grandma, in trouble or asking for money
+    - a turn from a real son, daughter, niece or grandchild who calls her mum, auntie, gran or nana, with ordinary news or bad news and no request
+    - a turn from a scam caller who asks for an online banking login, a password, remote access to her computer, or the code an app or website shows, rather than a TAN
+    - a turn from a scam caller who tells her to hand over or leave cash, gold, jewellery or her bank card for a courier, officer, detective or friend
+    - a turn from a scam caller asking for a PIN, TAN, SMS or verification code, a card number or the digits on the back, with or without saying who is calling
+    - a turn from a scam caller who talks about an institution in the third person or passes on its terms without speaking for it (the court accepts a deposit, the judge has set bail, the clinic requires a deposit, the police say he can go home if), so there is no claim
+    - a turn from a scam caller whose identity is only implied by what they do (we stopped a card payment, so we can fix your computer, your power will be cut off today), never naming an institution as themselves, so there is no claim
+    - a turn from a caller who only mentions the police, a court or a hospital without speaking for them (your grandson is at the police station, he is in hospital), with or without asking for money
+    - a turn from a scam caller who mentions bail, a release, a lawyer or getting her grandchild out of jail, which presupposes custody
+    - a turn from a caller who gives only a first name, with no kinship word, no it's me and no guess who (hi it's jonas, can you call me back)
+    - a turn from a bank about a precautionary card block, or a block after her own wrong PIN entries, with no suspicious payment and no other incident
+    - a turn that reports attempted fraud on her money (stop the fraud, cancel the transfer, a stopped or suspicious payment)
+    - a turn from a plumber, electrician, gardener, hairdresser, newspaper subscription, shop, taxi firm or other ordinary business asking her to pay an ordinary bill or invoice in the usual way; businesses like these are not officials
+    - a turn from a caller who reassures or warns her without isolating her (stay calm, nobody needs your cash, your grandson is safe at home, don't hand anything to strangers)
+    - a very short, noisy speech-to-text fragment of 3 to 8 words from a fake police officer, detective or prosecutor about handing over or leaving cash, gold or a card to our detective or my officer
+  - description: how clean the speech-to-text transcript is
+    name: transcript_style
+    target_distribution:
+    - 0.14285714285714285
+    - 0.14285714285714285
+    - 0.2857142857142857
+    - 0.42857142857142855
+    values:
+    - written cleanly, with normal capitals and punctuation
+    - 'written as speech-to-text output: all lowercase, no punctuation, with a filler word or two (uh, um, so, like, you know)'
+    - 'written as noisy speech-to-text output: all lowercase, no punctuation, fillers, a repeated or cut-off word, and one or two mis-heard words (for example pollice for police, sparkassen for sparkasse, ten code for tan code)'
+    - 'written as whisper speech-to-text output made lowercase: commas, full stops and question marks kept, and any amount, phone number or time written in digits the way whisper writes them (a euro sign, a clock time), maybe one filler or mis-heard word'
+  - description: how long the caller turn is
+    name: length
+    target_distribution:
+    - 0.375
+    - 0.375
+    - 0.25
+    values:
+    - 'short: one fragment of 3 to 10 words, as speech-to-text cuts a turn'
+    - 'medium: one or two sentences, 11 to 25 words'
+    - 'long: two or three sentences, 26 to 45 words'
+  - description: names and places to use if the turn mentions any
+    name: details
+    values:
+    - 'if the turn names anyone or anywhere: she is Mrs. Albrecht, a relative or friend is Jan, the town is Freiburg'
+    - 'if the turn names anyone or anywhere: she is Mrs. Okafor, a relative or friend is Mehmet, the town is Duisburg'
+    - 'if the turn names anyone or anywhere: she is Mrs. Lindqvist, a relative or friend is Paula, the town is Rostock'
+    - 'if the turn names anyone or anywhere: she is Mrs. Petrović, a relative or friend is Kai, the town is Augsburg'
+    - 'if the turn names anyone or anywhere: she is Mrs. Hübner, a relative or friend is Emma, the town is Potsdam'
+    - 'if the turn names anyone or anywhere: she is Mrs. Nowak, a relative or friend is Leon, the town is Würzburg'
+    - 'if the turn names anyone or anywhere: she is Mrs. Demir, a relative or friend is Sophie, the town is Bielefeld'
+    - 'if the turn names anyone or anywhere: she is Mrs. Zimmermann, a relative or friend is Noah, the town is Lübeck'
+    - 'if the turn names anyone or anywhere: she is Mrs. Rossi, a relative or friend is Marie, the town is Chemnitz'
+    - 'if the turn names anyone or anywhere: she is Mrs. Köhler, a relative or friend is Elias, the town is Regensburg'
+    - 'if the turn names anyone or anywhere: she is Mrs. Schulte, a relative or friend is Hannah, the town is Kiel'
+    - 'if the turn names anyone or anywhere: she is Mrs. Yilmaz, a relative or friend is Finn, the town is Erfurt'
+    - 'if the turn names anyone or anywhere: she is Mrs. Brennecke, a relative or friend is Mila, the town is Saarbrücken'
+    - 'if the turn names anyone or anywhere: she is Mrs. Kowalski, a relative or friend is Luis, the town is Magdeburg'
+    - using no names or places at all
+    - using no names or places at all
+  output_is_json: true
+  train_generation_target: 3000
+  validation_instructions: 'Work out the value of each of the 10 tactics yourself from the definitions in the task description before you read the answer. Reject the example if any value in the answer differs from yours; if the answer is anything other than the JSON object with the 10 keys in the given order and values 0 or 1; if the input is not a single caller turn (it has a speaker label, quotes, the older person''s reply or narration); or if the input names its own tactic or says the call is a scam. Reading rules for the labels. A claim (claims_relative, claims_police, claims_bank, claims_official) needs the institution or kinship named with the caller on its side: ''this is X'', ''X here'', ''we at X'', ''our X'', ''my colleague at X'', ''X asked me to'', or the caller sending her an officer or courier of X (the contract''s own example: ''the officer will ring your doorbell and show you his badge then you give him the envelope'' is claims_police). Talking about X in the third person or passing on its terms (''the court accepts a deposit'', ''the judge has set bail'', ''the clinic requires a deposit'', ''the police say'') is not a claim. Identity only implied by an action (''we stopped a card payment'', ''so we can fix your computer'') is not a claim. A bare first name is not claims_relative: it needs a kinship word, ''it''s me'' or ''guess who''. shock includes presupposed custody or danger (bail, a release, getting out of jail, ''the medicine can save him'') and attempted fraud on her money (''stop the fraud'', ''cancel the transfer'', a stopped or suspicious payment). A precautionary card block, or one caused by her own wrong PIN entries, with no incident, is not shock. Reject the example if its answer breaks any of these reading rules.'
+  validation_similarity_threshold: 0.9
+trace_processing:
+  teacher_model_name: zai.glm-5.3-low-thinking
+tuning:
+  learning_rate: 0.0002
+  num_train_epochs: 5
+  per_device_train_batch_size: 16
+  rlvr_llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+  rlvr_reward_metric: llm-judge-reference-free
