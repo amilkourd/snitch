@@ -3,7 +3,7 @@
     python -m eval.run_call_eval --model-tag v1
     python -m eval.run_call_eval --model-tag v1 --calls-set calls_v2   # the second held-out call set
 
-Each caller turn is tagged (clean text, or the real-STT transcript for the `stt` split) and fed
+Each caller turn is tagged (clean text, or the STT transcript for the `stt` / `stt_ft` split) and fed
 to a fresh RiskTracker per call, imported from server/risk.py so the eval always measures the
 current formula. Oma's turns only advance the clock. The OTP check is not simulated: this
 measures the tagger and the formula alone.
@@ -43,7 +43,7 @@ def run_call(ad, call: dict, split: str) -> dict:
         ends.append(t)
         if turn["speaker"] != "caller":
             continue
-        text = turn["text"] if split == "clean" else turn["stt"]["text"]
+        text = turn["text"] if split == "clean" else turn[split]["text"]
         pred = timed(ad, text)
         lat.append(pred.latency_ms)
         state = tracker_update(tracker, pred.scores, new_api)
@@ -93,7 +93,7 @@ def main() -> int:
     ap.add_argument("--model-tag", default="dev")
     ap.add_argument("--models", default="rules,base,finetuned,gemini-decision-1,gemini-neon")
     ap.add_argument("--plugin", action="append", default=[])
-    ap.add_argument("--splits", default="clean,stt")
+    ap.add_argument("--splits", default="clean,stt,stt_ft")
     ap.add_argument("--timeout", type=float, default=30.0)
     ap.add_argument("--no-cache", action="store_true", help="re-query the cloud baselines")
     ap.add_argument("--limit", type=int, default=0, help=argparse.SUPPRESS)  # turn-eval flag, ignored here
@@ -111,8 +111,8 @@ def main() -> int:
         return 1
     splits = []
     for s in args.splits.split(","):
-        if s == "stt" and not all(t.get("stt") for c in calls for t in c["turns"] if t["speaker"] == "caller"):
-            log.warning("call scripts have no STT transcripts yet (python -m eval.stt_pipeline --calls); stt skipped")
+        if s != "clean" and not all(t.get(s) for c in calls for t in c["turns"] if t["speaker"] == "caller"):
+            log.warning("call scripts have no %s transcripts yet (eval.stt_pipeline --calls / eval.stt_ft); skipped", s)
             continue
         splits.append(s)
     bench = callset_status(args.calls_set)
@@ -128,8 +128,9 @@ def main() -> int:
         for t in c["turns"]:
             if t["speaker"] == "caller":
                 gold.set_gold(t["text"], t.get("labels", []))
-                if t.get("stt"):
-                    gold.set_gold(t["stt"]["text"], t.get("labels", []))
+                for s in ("stt", "stt_ft"):
+                    if t.get(s):
+                        gold.set_gold(t[s]["text"], t.get("labels", []))
     run_dir = OUT / "runs" / args.model_tag
     prompt = pin_system_prompt(args.system_prompt, run_dir)  # before the adapters read it
     adapters = [gold] + build_adapters([m for m in args.models.split(",") if m], args.plugin, args.timeout)

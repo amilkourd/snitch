@@ -23,7 +23,12 @@ import matplotlib.pyplot as plt  # noqa: E402
 import matplotlib.ticker  # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
 
-from eval.common import LABELS, OUT, bench_hashes, frozen_status, load_calls, load_turns, read_jsonl  # noqa: E402
+from eval.common import (  # noqa: E402
+    BENCH, LABELS, OUT, SPLITS, bench_hashes, frozen_status, load_calls, load_turns, read_jsonl,
+)
+
+HATCH = {"clean": None, "stt": "////", "stt_ft": "...."}
+SPLIT_NAME = {"clean": "clean text", "stt": "STT, stock whisper base.en", "stt_ft": "STT, fine-tuned whisper (live path)"}
 from eval.leak_guard import LEAKED_FILE, load_leaked  # noqa: E402
 
 INFLATION_FLAG = 0.02  # full-set micro-F1 this far above leak-free is flagged
@@ -94,13 +99,14 @@ def _legend(fig, handles) -> None:
 
 def chart_per_label(turn: dict, path: Path) -> None:
     models = ordered(turn["models"])
-    splits = [s for s in ("clean", "stt") if any(s in turn["models"][m] for m in models)]
+    splits = [s for s in SPLITS if any(s in turn["models"][m] for m in models)]
     fig = _fig(10, 0.42 * len(LABELS) * max(1, len(models)) ** 0.5 + HEADER_IN + FOOT_IN)
-    _title(fig, "Per-label F1 by model", "Held-out benchmark; left: clean text, right: real STT transcripts")
+    _title(fig, "Per-label F1 by model", "Held-out benchmark. Panels: " + " | ".join(SPLIT_NAME[s] for s in splits))
     n = len(models)
     h = 0.8 / max(n, 1)
+    width = 0.74 / len(splits) - 0.03
     for k, split in enumerate(splits):
-        ax = fig.add_axes(_box(fig, 0.2 + k * 0.4, 0.36))
+        ax = fig.add_axes(_box(fig, 0.2 + k * (width + 0.03), width))
         _style(ax)
         for j, m in enumerate(models):
             met = turn["models"][m].get(split)
@@ -108,8 +114,7 @@ def chart_per_label(turn: dict, path: Path) -> None:
                 continue
             ys = [i + (j - (n - 1) / 2) * h for i in range(len(LABELS))]
             vals = [met["per_label"][l]["f1"] for l in LABELS]
-            ax.barh(ys, vals, height=h, color=color(m), edgecolor=SURFACE, linewidth=1.5,
-                    hatch="////" if split == "stt" else None)
+            ax.barh(ys, vals, height=h, color=color(m), edgecolor=SURFACE, linewidth=1.5, hatch=HATCH[split])
             for y, v in zip(ys, vals):
                 if v == 0:  # an empty bar would read as missing data
                     ax.text(0.01, y, "0", va="center", fontsize=7, color=color(m))
@@ -127,29 +132,29 @@ def chart_clean_vs_stt(turn: dict, path: Path) -> None:
     models = ordered(turn["models"])
     metrics = [("micro_f1", "micro-F1"), ("exact_match", "exact match"),
                ("lookalike_false_alarm", "look-alike false alarms (lower is better)")]
-    fig = _fig(10, 0.9 * len(models) + HEADER_IN + FOOT_IN)
-    _title(fig, "Clean text vs real STT transcripts",
-           "Solid = clean text, hatched = the same rows spoken, sent over a phone line and transcribed by whisper base.en")
+    splits = [s for s in SPLITS if any(s in turn["models"][m] for m in models)]
+    fig = _fig(10, 0.35 * len(splits) * len(models) + 0.3 * len(models) + HEADER_IN + FOOT_IN)
+    _title(fig, "Clean text vs STT transcripts",
+           "The same rows spoken over a phone line; hatched = stock whisper base.en, dotted = fine-tuned whisper")
     for k, (key, label) in enumerate(metrics):
         ax = fig.add_axes(_box(fig, 0.2 + k * 0.27, 0.24))
         _style(ax)
         for j, m in enumerate(models):
-            for s_i, split in enumerate(("clean", "stt")):
+            bh = 0.8 / len(splits)
+            for s_i, split in enumerate(splits):
                 met = turn["models"][m].get(split)
                 if not met:
                     continue
                 v = met["micro"]["f1"] if key == "micro_f1" else met[key]
-                y = j + (s_i - 0.5) * 0.38
-                ax.barh(y, v, height=0.36, color=color(m), edgecolor=SURFACE, linewidth=1.5,
-                        hatch="////" if split == "stt" else None)
+                y = j + (s_i - (len(splits) - 1) / 2) * bh
+                ax.barh(y, v, height=bh * 0.95, color=color(m), edgecolor=SURFACE, linewidth=1.5, hatch=HATCH[split])
                 ax.text(v + 0.015, y, f"{v:.2f}", va="center", fontsize=7.5, color=INK2)
         ax.set_yticks(range(len(models)))
         ax.set_yticklabels([pretty(m) for m in models] if k == 0 else [""] * len(models), color=INK)
         ax.invert_yaxis()
         ax.set_xlim(0, 1.12)
         ax.set_title(label, loc="left", fontsize=9, color=INK)
-    _legend(fig, [Patch(facecolor="#bdbcb6", label="clean text"),
-                  Patch(facecolor="#bdbcb6", hatch="////", label="real STT transcript")])
+    _legend(fig, [Patch(facecolor="#bdbcb6", hatch=HATCH[s], label=SPLIT_NAME[s]) for s in splits])
     fig.savefig(path, facecolor=SURFACE)
     plt.close(fig)
 
@@ -158,7 +163,7 @@ def chart_latency(turn: dict, path: Path) -> None:
     models = ordered(turn["models"])
     rows = []
     for m in models:
-        lat = [turn["models"][m][s]["latency_ms"] for s in ("clean", "stt") if s in turn["models"][m]]
+        lat = [turn["models"][m][s]["latency_ms"] for s in SPLITS if s in turn["models"][m]]
         if not lat:
             continue
         p50 = statistics.mean(x["p50"] for x in lat)
@@ -272,6 +277,16 @@ def bench_section(bench: dict) -> list[str]:
                      f"degraded to an 8 kHz mu-law phone line with noise (SNR 12-28 dB), transcribed by faster-whisper "
                      f"base.en int8. Word error rate vs the clean text: mean {statistics.mean(w):.2f}, "
                      f"median {statistics.median(w):.2f} (number formatting such as \"€500\" counts as errors).")
+    mf = BENCH / "stt_ft_manifest.json"
+    if mf.exists() and load_turns("stt_ft"):
+        man = json.loads(mf.read_text())
+        chk = man.get("audio_check", {})
+        lines.append(f"- `stt_ft` split: the same audio (same text, voice, rate, SNR and noise seed; {chk.get('identical')}/"
+                     f"{chk.get('n')} stock transcripts reproduced word for word) through the fine-tuned whisper the live "
+                     f"path runs: `{Path(man['model_dir']).name}` (model.bin sha1 `{man['model_bin_sha1'][:12]}`), live "
+                     f"decoding (beam 1, temperature 0, no prompt, no hotwords). Mean WER: turns "
+                     f"{man['wer_mean']['turns']:.3f} vs stock {man['stock_wer_mean_same_scorer']['turns']:.3f}. "
+                     "Not part of the frozen hash; scored unmasked.")
     lines.append(f"- Call level: {sum(c['is_scam'] for c in calls)} scam and {sum(not c['is_scam'] for c in calls)} "
                  "real look-alike scripts (P4 format, seconds per turn).")
     return lines + [""]
@@ -298,7 +313,7 @@ def run_section(turn: dict, call: dict) -> list[str]:
 def leak_section(turn: dict) -> list[str]:
     """Full set vs leak-free subset, side by side (data/bench/leaked_turns.json)."""
     models = ordered(turn["models"])
-    lf_any = [m for m in models for s in ("clean", "stt") if turn["models"][m].get(s, {}).get("leak_free")]
+    lf_any = [m for m in models for s in SPLITS if turn["models"][m].get(s, {}).get("leak_free")]
     if not lf_any:
         return []
     info = turn.get("leak_free", {})
@@ -320,7 +335,7 @@ def leak_section(turn: dict) -> list[str]:
                  for s, x in turn["models"].get("rules", {}).items() if x.get("leak_free")}
     flagged = []
     for m in models:
-        for s in ("clean", "stt"):
+        for s in SPLITS:
             x = turn["models"][m].get(s)
             if not x or not x.get("leak_free"):
                 continue
@@ -348,14 +363,14 @@ def turn_section(turn: dict) -> list[str]:
            "warn false alarm | parse fail | p50 ms | p95 ms |",
            "|---|---|---|---|---|---|---|---|---|---|---|"]
     for m in models:
-        for s in ("clean", "stt"):
+        for s in SPLITS:
             x = turn["models"][m].get(s)
             if not x:
                 continue
             out.append(f"| {pretty(m)} | {s} | {f2(x['micro']['f1'])} | {f2(x['macro_f1'])} | {pct(x['exact_match'])} | "
                        f"{pct(x['lookalike_false_alarm'])} | {pct(x['warn_recall'])} | {pct(x['warn_false_alarm'])} | "
                        f"{pct(x['parse_fail_rate'])} | {ms(x['latency_ms']['p50'])} | {ms(x['latency_ms']['p95'])} |")
-    masked = {s: turn["models"][models[0]][s].get("masked_pairs", 0) for s in ("clean", "stt")
+    masked = {s: turn["models"][models[0]][s].get("masked_pairs", 0) for s in SPLITS
               if models and s in turn["models"][models[0]]}
     for s, n_m in masked.items():
         if n_m:
@@ -363,12 +378,15 @@ def turn_section(turn: dict) -> list[str]:
             out += ["", f"`{s}` split: {n_m} (row, tactic) pairs in {rows_m} rows are masked because whisper destroyed "
                     "the evidence (docs/CONTRACT.md review rules). They count as neither hit nor miss, exact match "
                     "compares the unmasked tactics only, and the warn metrics skip those rows."]
+    if models and "stt_ft" in turn["models"][models[0]]:
+        out += ["", "`stt_ft` split: scored **unmasked**. The masks were judged on the stock whisper transcripts and apply "
+                "to `stt` only; where the fine-tuned whisper keeps evidence that stock whisper lost, it counts."]
     skipped = {k: v for k, v in turn.get("skipped", {}).items() if k not in turn["models"]}
     if skipped:
         out += ["", "Skipped: " + "; ".join(f"{pretty(k)} ({v})" for k, v in skipped.items()) + "."]
     out += ["", "![per-label F1](per_label_f1.png)", "", "![clean vs stt](clean_vs_stt.png)", "",
             "![latency](latency.png)", ""]
-    for s in ("clean", "stt"):
+    for s in SPLITS:
         have = [m for m in models if s in turn["models"][m]]
         if not have:
             continue
@@ -385,7 +403,7 @@ def turn_section(turn: dict) -> list[str]:
     return out
 
 
-def call_section(call: dict, callset: str = "calls") -> list[str]:
+def call_section(call: dict, callset: str = "calls", tracker_note: str = "") -> list[str]:
     if not call:
         return []
     models = (["gold-labels"] if "gold-labels" in call["models"] else []) + ordered(call["models"])
@@ -399,9 +417,10 @@ def call_section(call: dict, callset: str = "calls") -> list[str]:
     else:
         state = (f"frozen on {b.get('frozen_on')}, hash `{b.get('hash')}`" if b.get("frozen") and b.get("matches")
                  else f"**not frozen** (hash `{b.get('hash')}`)" if not b.get("frozen") else "**modified after freezing**")
-        out = [f"## Call level, second held-out set (`data/{callset}`)", "",
-               f"{len(ids)} calls written after the v2 training data, with no 6-word run shared with any training file "
-               f"(checked with `eval/leak_guard.py overlap`); {state}.", ""]
+        out = [f"## Call level, second held-out set (`data/{callset}`)" + (", probability tracker" if tracker_note else ""),
+               "", f"{len(ids)} calls written after the v2 training data, with no 6-word run shared with any training file "
+               f"(checked with `eval/leak_guard.py overlap`); {state}. Sealed: its errors never go back to the model agent "
+               f"(`data/{callset}/README.md`)." + (f" Risk formula: {tracker_note}." if tracker_note else ""), ""]
     if leaked:
         out += [f"{n_calls_leaked} of {len(ids)} calls contain a turn a training set touched "
                 f"({len(leaked)} turns, `data/bench/leaked_turns.json`; column \"leaked turns\" below). Too few calls "
@@ -415,7 +434,7 @@ def call_section(call: dict, callset: str = "calls") -> list[str]:
            "| model | split | scams red | red by the ask | warned | false reds | false warnings | median red lead s | min red lead s | median warning lead s |",
            "|---|---|---|---|---|---|---|---|---|---|"]
     for m in models:
-        for s in ("clean", "stt"):
+        for s in SPLITS:
             x = call["models"][m].get(s)
             if not x:
                 continue
@@ -427,7 +446,7 @@ def call_section(call: dict, callset: str = "calls") -> list[str]:
         out += ["", f"Per call, {pretty(focus)}:", "",
                 "| call | scam | split | final | ask turn | first warning turn | red turn | red lead s | leaked turns |",
                 "|---|---|---|---|---|---|---|---|---|"]
-        for s in ("clean", "stt"):
+        for s in SPLITS:
             for c in call["models"][focus].get(s, {}).get("calls", []):
                 lk = ", ".join(str(n) for n in sorted(int(k.split("#")[1]) for k in leaked
                                                     if k.split("#")[0] == c["id"])) or "-"
@@ -445,17 +464,20 @@ def evolution_section(tags: list[str], latest: dict) -> list[str]:
     out = ["## Evolution across model versions", "",
            "Only runs on this exact benchmark version (same hash) are compared.", "",
            "![evolution](evolution.png)", "",
-           "| tag | model | prompt | clean micro-F1 | stt micro-F1 | stt micro-F1, leak-free | stt exact match | "
-           "stt exact, leak-free | stt look-alike false alarm |",
-           "|---|---|---|---|---|---|---|---|---|"]
+           "| tag | model | prompt | clean micro-F1 | stt micro-F1 | stt micro-F1, leak-free | stt_ft micro-F1 | "
+           "stt_ft micro-F1, leak-free | stt exact match | stt exact, leak-free | stt look-alike false alarm |",
+           "|---|---|---|---|---|---|---|---|---|---|---|"]
     for t in tags:
         for m in ordered({mm for (tt, mm, _) in latest if tt == t}):
             c, s = latest.get((t, m, "clean")), latest.get((t, m, "stt"))
             sha = (s or c or {}).get("prompt_sha1") or "-"
             lf = f2(s["lf_micro_f1"]) if s and "lf_micro_f1" in s else "-"
             lfx = pct(s["lf_exact_match"]) if s and "lf_exact_match" in s else "-"
+            ft = latest.get((t, m, "stt_ft"))
+            ftv = f2(ft["micro_f1"]) if ft else "-"
+            ftl = f2(ft["lf_micro_f1"]) if ft and "lf_micro_f1" in ft else "-"
             out.append(f"| {t} | {pretty(m)} | `{sha}` | {f2(c['micro_f1']) if c else '-'} | {f2(s['micro_f1']) if s else '-'} | "
-                       f"{lf} | {pct(s['exact_match']) if s else '-'} | {lfx} | "
+                       f"{lf} | {ftv} | {ftl} | {pct(s['exact_match']) if s else '-'} | {lfx} | "
                        f"{pct(s['lookalike_false_alarm']) if s else '-'} |")
     sets = {h.get("leak_set") for h in latest.values() if "lf_micro_f1" in h}
     if len(sets) > 1:
@@ -507,8 +529,11 @@ def main() -> int:
              "`eval/run_all.sh`. Models: " + ", ".join(pretty(m) for m in ordered(turn["models"])) + ".", ""]
     call_v2 = json.loads((run_dir / "call_metrics_calls_v2.json").read_text()) \
         if (run_dir / "call_metrics_calls_v2.json").exists() else {}
+    call_v2p = json.loads((run_dir / "call_metrics_calls_v2_probrisk.json").read_text()) \
+        if (run_dir / "call_metrics_calls_v2_probrisk.json").exists() else {}
     lines += bench_section(bench) + run_section(turn, call) + leak_section(turn) + turn_section(turn) + call_section(call) \
-        + call_section(call_v2, "calls_v2") + evolution_section(tags, latest)
+        + call_section(call_v2, "calls_v2") + call_section(call_v2p, "calls_v2", call_v2p.get("risk_source", "")) \
+        + evolution_section(tags, latest)
     lines.append(DEFINITIONS)
     (OUT / "results.md").write_text("\n".join(lines), encoding="utf-8")
     print(f"wrote {OUT / 'results.md'}")

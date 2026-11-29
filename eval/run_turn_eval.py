@@ -137,7 +137,7 @@ def main() -> int:
     ap.add_argument("--model-tag", default="dev", help="version label for this run (v1, v2, ...)")
     ap.add_argument("--models", default=DEFAULT_MODELS, help=f"comma list (default {DEFAULT_MODELS})")
     ap.add_argument("--plugin", action="append", default=[], help="extra model: name=package.module:Class")
-    ap.add_argument("--splits", default="clean,stt")
+    ap.add_argument("--splits", default="clean,stt,stt_ft")
     ap.add_argument("--limit", type=int, default=0, help="first N rows only (smoke test; not logged to history)")
     ap.add_argument("--timeout", type=float, default=30.0, help="per-request timeout for local endpoints (s)")
     ap.add_argument("--no-cache", action="store_true", help="re-query the cloud baselines")

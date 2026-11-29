@@ -1,0 +1,61 @@
+{
+ "split": "stt_ft",
+ "built_on": "2026-11-29",
+ "model_dir": "stt/models/ft-small-v1",
+ "model_bin_sha1": "07a97acf32b32ba229f293aec7d3965cc7a276ee",
+ "decoding": {
+  "language": "en",
+  "beam_size": 1,
+  "best_of": 1,
+  "temperature": 0.0,
+  "condition_on_previous_text": false,
+  "without_timestamps": true,
+  "vad_filter": false,
+  "no_speech_filter": "drop segment if no_speech_prob > 0.6 and avg_logprob < -1.0",
+  "hallucinations": [
+   "",
+   ".",
+   "...",
+   "bye",
+   "bye.",
+   "okay.",
+   "so",
+   "thank you",
+   "thank you.",
+   "thanks for watching!",
+   "thanks for watching.",
+   "you"
+  ],
+  "prompt": null,
+  "hotwords": null,
+  "compute_type": "int8",
+  "device": "cpu",
+  "cpu_threads": 4
+ },
+ "audio": "the stt split's audio, regenerated from the same text, voice, rate, SNR and noise seed",
+ "audio_check": {
+  "n": 24,
+  "identical": 24,
+  "mismatches": []
+ },
+ "masks": "none (stt masks apply to the stt split only)",
+ "files": {
+  "turns": "data/bench/turns_stt_ft.jsonl",
+  "calls": "data/calls/stt_ft.jsonl",
+  "calls_v2": "data/calls_v2/stt_ft.jsonl"
+ },
+ "wer_mean": {
+  "turns": 0.0708,
+  "calls": 0.061,
+  "calls_v2": 0.0888
+ },
+ "stock_wer_mean_same_scorer": {
+  "turns": 0.1454,
+  "calls": 0.1302,
+  "calls_v2": 0.1591
+ },
+ "latency_s": {
+  "p50": 0.841,
+  "mean": 0.843
+ }
+}

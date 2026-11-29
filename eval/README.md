@@ -24,6 +24,16 @@ python -m eval.leak_guard blocklist bench_6gram_sha1.txt         # hashed 6-word
 python -m eval.run_turn_eval --model-tag v1 --rescore            # recompute both views from saved predictions
 ```
 
+**`stt_ft` split (the live path's STT).** The same audio as `stt` (same text, voice, rate, SNR and noise seed,
+regenerated in memory and checked against the stock transcripts) through the fine-tuned whisper the live path
+runs, with the live decoding (beam 1, temperature 0, no prompt, no hotwords). Files: `data/bench/turns_stt_ft.jsonl`,
+`data/calls/stt_ft.jsonl`, `data/calls_v2/stt_ft.jsonl`, metadata (model dir, model.bin sha1, decoding, WER) in
+`data/bench/stt_ft_manifest.json`. Not part of the frozen hashes. Scored unmasked: the STT masks apply to `stt` only.
+
+```bash
+python -m eval.stt_ft --model /abs/path/to/stt/models/ft-small-v1   # rebuild with another whisper: new files, new run tag
+```
+
 **Second call set.** `data/calls_v2/` (10 calls, frozen with its own hash in `data/calls_v2/FROZEN.json`,
 review in `data/calls_v2/REVIEW.md`) was written after the v2 training data and shares no 6-word run with
 any training file. It sits next to the frozen `data/calls/` and replaces nothing:

@@ -62,12 +62,13 @@ def sha1(s: str) -> str:
 
 def bench_texts() -> list[tuple[str, str]]:
     """(turn key, text): t### for benchmark turns (clean and STT), <call>#<index> for call turns."""
-    out = [(r["id"], r["input"]) for r in load_turns("clean") + load_turns("stt")]
+    out = [(r["id"], r["input"]) for r in load_turns("clean") + load_turns("stt") + load_turns("stt_ft")]
     for c in (c for cs in CALL_SETS for c in load_calls(cs)):
         for i, t in enumerate(c["turns"]):
             out.append((f"{c['id']}#{i}", t["text"]))
-            if t.get("stt"):
-                out.append((f"{c['id']}#{i}", t["stt"]["text"]))
+            for s in ("stt", "stt_ft"):
+                if t.get(s):
+                    out.append((f"{c['id']}#{i}", t[s]["text"]))
     return out
 
 
@@ -163,7 +164,7 @@ def main() -> int:
         n = 0
         for c in load_calls(args.callset):
             for i, t in enumerate(c["turns"]):
-                for text in [t["text"]] + ([t["stt"]["text"]] if t.get("stt") else []):
+                for text in [t["text"]] + [t[s]["text"] for s in ("stt", "stt_ft") if t.get(s)]:
                     shared = sorted(r for r in runs(text) if r in train)
                     if shared:
                         n += 1

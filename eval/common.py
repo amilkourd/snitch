@@ -30,7 +30,9 @@ log = logging.getLogger("eval")
 LABELS: tuple[str, ...] = tuple(l for l in _ALL_LABELS if l != "none")
 THRESHOLD = 0.5
 BENCH = REPO / "data" / "bench"
-TURN_FILES = {"clean": BENCH / "turns.jsonl", "stt": BENCH / "turns_stt.jsonl"}
+TURN_FILES = {"clean": BENCH / "turns.jsonl", "stt": BENCH / "turns_stt.jsonl",
+              "stt_ft": BENCH / "turns_stt_ft.jsonl"}  # stt_ft: fine-tuned whisper (eval/stt_ft.py), not in the frozen hash
+SPLITS = ("clean", "stt", "stt_ft")
 CALLS_DIR = REPO / "data" / "calls"
 # Call sets: the frozen original (its hash lives in data/bench/FROZEN.json) and later held-out sets,
 # each frozen on its own in <dir>/FROZEN.json. A set never replaces another.
@@ -69,7 +71,18 @@ def call_files(callset: str = "calls") -> list[Path]:
 
 
 def load_calls(callset: str = "calls") -> list[dict]:
-    return [json.loads(p.read_text(encoding="utf-8")) for p in call_files(callset)]
+    """Call scripts; the stt_ft transcripts (<dir>/stt_ft.jsonl, eval/stt_ft.py) are attached as turn["stt_ft"]."""
+    calls = [json.loads(p.read_text(encoding="utf-8")) for p in call_files(callset)]
+    side = CALL_SETS[callset] / "stt_ft.jsonl"
+    if side.exists():
+        ft = {(d["call"], d["turn"]): d for d in (json.loads(l) for l in side.read_text(encoding="utf-8").splitlines()
+                                                  if l.strip())}
+        for c in calls:
+            for i, t in enumerate(c["turns"]):
+                d = ft.get((c["id"], i))
+                if d and d["clean"] == t["text"]:
+                    t["stt_ft"] = {k: v for k, v in d.items() if k not in ("call", "turn")}
+    return calls
 
 
 def callset_status(callset: str) -> dict[str, Any]:
@@ -293,6 +306,36 @@ def logprob_scores(content: str, tokens: list[dict]) -> dict[str, float] | None:
     return scores
 
 
+def gguf_file(model_path: str) -> Path | None:
+    """The real file behind llama-server's model_path. A relative path is relative to the server's cwd,
+    which we don't know: try this checkout and its sibling worktrees. Symlinks are resolved, because a
+    symlink can be re-pointed while the server keeps the file it loaded at start (compare with the
+    process start time if that matters)."""
+    p = Path(model_path)
+    for base in ([Path("/")] if p.is_absolute() else [REPO, *sorted(REPO.parent.iterdir())]):
+        cand = base / p
+        if cand.is_file():
+            return cand.resolve()
+    return None
+
+
+def file_sha1_cached(path: Path) -> str:
+    """sha1 of a (large) file, cached in eval/out/cache by path, size and mtime."""
+    cache = OUT / "cache" / "file_sha1.json"
+    st = path.stat()
+    key = f"{path}|{st.st_size}|{st.st_mtime_ns}"
+    data = json.loads(cache.read_text()) if cache.exists() else {}
+    if key not in data:
+        h = hashlib.sha1()
+        with path.open("rb") as f:
+            for chunk in iter(lambda: f.read(1 << 22), b""):
+                h.update(chunk)
+        data[key] = h.hexdigest()
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps(data, indent=1))
+    return data[key]
+
+
 class LlamaServerAdapter:
     """A model behind llama-server's OpenAI-compatible /v1/chat/completions (fine-tuned :8001, base :8002)."""
 
@@ -319,7 +362,7 @@ class LlamaServerAdapter:
         return False, f"no llama-server at {self.url}"
 
     def _model_file(self) -> str:
-        """Which gguf the server has loaded (llama-server /props), so every run says what it scored."""
+        """Which gguf the server has loaded (llama-server /props) and its sha1, so every run says what it scored."""
         import httpx
 
         try:
@@ -328,7 +371,14 @@ class LlamaServerAdapter:
             return "model file unknown"
         if self.name == "finetuned" and "base" in Path(path).name.lower():
             log.warning("%s serves %s, which looks like the BASE model", self.url, path)
-        return Path(path).name or "model file unknown"
+        if not path:
+            return "model file unknown"
+        real = gguf_file(path)
+        if real is None:
+            return f"{Path(path).name}, sha1 unknown"
+        self.gguf_sha1 = file_sha1_cached(real)
+        alias = f"{Path(path).name} -> {real.name}" if real.name != Path(path).name else real.name
+        return f"{alias}, sha1 {self.gguf_sha1[:12]}"
 
     def predict(self, text: str) -> Prediction:
         t0 = time.perf_counter()

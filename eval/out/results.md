@@ -1,6 +1,6 @@
 # Snitch benchmark results
 
-Run `qwen06-it4`, report written 2026-11-29 00:57 UTC by `eval/run_all.sh`. Models: fine-tuned (local), base (local), rules (local).
+Run `qwen06-it4`, report written 2026-11-29 01:11 UTC by `eval/run_all.sh`. Models: fine-tuned (local), base (local), rules (local).
 
 ## Benchmark
 
@@ -8,6 +8,7 @@ Run `qwen06-it4`, report written 2026-11-29 00:57 UTC by `eval/run_all.sh`. Mode
 - Turn level: 230 caller turns, 107 scam, 73 real look-alike, 50 small talk; 59 with no tactic.
 - Positives per tactic: claims_relative 37, claims_police 27, claims_bank 21, claims_official 32, shock 51, urgency 22, secrecy 21, money_request 52, credential_request 19, pickup 17.
 - `stt` split: the same 230 rows spoken by macOS `say` (11 voices, 145-235 wpm), degraded to an 8 kHz mu-law phone line with noise (SNR 12-28 dB), transcribed by faster-whisper base.en int8. Word error rate vs the clean text: mean 0.15, median 0.10 (number formatting such as "€500" counts as errors).
+- `stt_ft` split: the same audio (same text, voice, rate, SNR and noise seed; 24/24 stock transcripts reproduced word for word) through the fine-tuned whisper the live path runs: `ft-small-v1` (model.bin sha1 `07a97acf32b3`), live decoding (beam 1, temperature 0, no prompt, no hotwords). Mean WER: turns 0.071 vs stock 0.145. Not part of the frozen hash; scored unmasked.
 - Call level: 5 scam and 5 real look-alike scripts (P4 format, seconds per turn).
 
 ## Run
@@ -25,10 +26,12 @@ The leak-free subset leaves out the 30 benchmark turns that a training set touch
 |---|---|---|---|---|---|---|---|---|---|
 | fine-tuned (local) | clean | 0.89 | 0.87 | +0.02 | +0.00 | 77% | 75% | 11% | 11% |
 | fine-tuned (local) | stt | 0.87 | 0.85 | +0.02 | +0.00 | 76% | 74% | 12% | 12% |
+| fine-tuned (local) | stt_ft | 0.87 | 0.86 | +0.01 | +0.00 | 73% | 73% | 11% | 9% |
 | base (local) | clean | 0.27 | 0.30 | -0.03 | -0.05 | 33% | 37% | 3% | 2% |
 | base (local) | stt | 0.28 | 0.30 | -0.02 | -0.03 | 39% | 41% | 7% | 8% |
 | rules (local) | clean | 0.75 | 0.74 | +0.02 | - | 53% | 52% | 30% | 31% |
 | rules (local) | stt | 0.71 | 0.70 | +0.01 | - | 53% | 52% | 32% | 31% |
+| rules (local) | stt_ft | 0.74 | 0.72 | +0.01 | - | 53% | 52% | 30% | 31% |
 
 ## Turn level, full set (230 turns)
 
@@ -36,12 +39,16 @@ The leak-free subset leaves out the 30 benchmark turns that a training set touch
 |---|---|---|---|---|---|---|---|---|---|---|
 | fine-tuned (local) | clean | 0.89 | 0.88 | 77% | 11% | 85% | 2% | 0% | 108 | 117 |
 | fine-tuned (local) | stt | 0.87 | 0.86 | 76% | 12% | 80% | 3% | 0% | 105 | 117 |
+| fine-tuned (local) | stt_ft | 0.87 | 0.86 | 73% | 11% | 81% | 2% | 0% | 96.1 | 102 |
 | base (local) | clean | 0.27 | 0.23 | 33% | 3% | 13% | 0% | 0% | 92.3 | 109 |
 | base (local) | stt | 0.28 | 0.24 | 39% | 7% | 11% | 0% | 0% | 94.4 | 113 |
 | rules (local) | clean | 0.75 | 0.74 | 53% | 30% | 56% | 7% | 0% | 0.04 | 0.05 |
 | rules (local) | stt | 0.71 | 0.69 | 53% | 32% | 43% | 8% | 0% | 0.04 | 0.05 |
+| rules (local) | stt_ft | 0.74 | 0.72 | 53% | 30% | 54% | 7% | 0% | 0.03 | 0.05 |
 
 `stt` split: 31 (row, tactic) pairs in 26 rows are masked because whisper destroyed the evidence (docs/CONTRACT.md review rules). They count as neither hit nor miss, exact match compares the unmasked tactics only, and the warn metrics skip those rows.
+
+`stt_ft` split: scored **unmasked**. The masks were judged on the stock whisper transcripts and apply to `stt` only; where the fine-tuned whisper keeps evidence that stock whisper lost, it counts.
 
 ![per-label F1](per_label_f1.png)
 
@@ -79,6 +86,21 @@ The leak-free subset leaves out the 30 benchmark turns that a training set touch
 | credential_request | 16 | 0.83 / 0.94 / **0.88** | 0.00 / 0.00 / **0.00** | 0.64 / 0.44 / **0.52** |
 | pickup | 17 | 0.88 / 0.82 / **0.85** | 1.00 / 0.06 / **0.11** | 0.50 / 0.53 / **0.51** |
 
+### Per tactic, stt_ft split (precision / recall / F1)
+
+| tactic | n | fine-tuned (local) | rules (local) |
+|---|---|---|---|
+| claims_relative | 37 | 1.00 / 0.92 / **0.96** | 1.00 / 0.95 / **0.97** |
+| claims_police | 27 | 0.93 / 1.00 / **0.96** | 0.95 / 0.67 / **0.78** |
+| claims_bank | 21 | 0.82 / 0.86 / **0.84** | 1.00 / 0.62 / **0.76** |
+| claims_official | 32 | 0.69 / 0.75 / **0.72** | 0.68 / 0.72 / **0.70** |
+| shock | 51 | 0.94 / 0.86 / **0.90** | 0.91 / 0.39 / **0.55** |
+| urgency | 22 | 0.90 / 0.82 / **0.86** | 0.55 / 0.73 / **0.63** |
+| secrecy | 21 | 0.93 / 0.67 / **0.78** | 0.92 / 0.57 / **0.71** |
+| money_request | 52 | 0.92 / 0.85 / **0.88** | 0.80 / 0.87 / **0.83** |
+| credential_request | 19 | 0.89 / 0.84 / **0.86** | 0.80 / 0.63 / **0.71** |
+| pickup | 17 | 0.93 / 0.82 / **0.87** | 0.53 / 0.53 / **0.53** |
+
 ## Call level
 
 7 of 10 calls contain a turn a training set touched (13 turns, `data/bench/leaked_turns.json`; column "leaked turns" below). Too few calls would remain for a leak-free call view, so read call results of a model trained on a listed set as optimistic.
@@ -89,12 +111,15 @@ Scripts through the tagger + `server.risk.RiskTracker` (tags API). Lead = second
 |---|---|---|---|---|---|---|---|---|---|
 | gold labels (formula only) | clean | 5/5 | 5/5 | 5/5 | 0/5 | 0/5 | 0.0 | 0.0 | 8.2 |
 | gold labels (formula only) | stt | 5/5 | 5/5 | 5/5 | 0/5 | 0/5 | 0.0 | 0.0 | 8.2 |
+| gold labels (formula only) | stt_ft | 5/5 | 5/5 | 5/5 | 0/5 | 0/5 | 0.0 | 0.0 | 8.2 |
 | fine-tuned (local) | clean | 5/5 | 5/5 | 5/5 | 0/5 | 0/5 | -0.1 | -0.1 | 10.3 |
 | fine-tuned (local) | stt | 5/5 | 5/5 | 5/5 | 0/5 | 0/5 | -0.1 | -0.1 | 10.3 |
+| fine-tuned (local) | stt_ft | 5/5 | 5/5 | 5/5 | 0/5 | 0/5 | -0.1 | -0.1 | 10.3 |
 | base (local) | clean | 1/5 | 1/5 | 2/5 | 0/5 | 0/5 | -0.1 | -0.1 | 9.2 |
 | base (local) | stt | 0/5 | 0/5 | 2/5 | 1/5 | 1/5 | None | None | 9.2 |
 | rules (local) | clean | 5/5 | 5/5 | 5/5 | 1/5 | 2/5 | 0.0 | 0.0 | 20.2 |
 | rules (local) | stt | 5/5 | 5/5 | 5/5 | 0/5 | 1/5 | 0.0 | 0.0 | 20.2 |
+| rules (local) | stt_ft | 5/5 | 5/5 | 5/5 | 1/5 | 2/5 | 0.0 | 0.0 | 20.2 |
 
 Per call, fine-tuned (local):
 
@@ -120,10 +145,20 @@ Per call, fine-tuned (local):
 | scam_hospital_cash | yes | stt | red | 6 | 6 | 6 | -0.1 | 8 |
 | scam_police_bail | yes | stt | red | 8 | 6 | 8 | -0.1 | 8, 14 |
 | scam_prosecutor_gold | yes | stt | red | 6 | 4 | 6 | -0.1 | 4, 10 |
+| real_bank_fraud_team | no | stt_ft | green | - | - | - | - | 2, 6 |
+| real_doctor_reminder | no | stt_ft | green | - | - | - | - | 0, 6 |
+| real_grandson_50 | no | stt_ft | green | 4 | - | - | - | - |
+| real_hospital_fall | no | stt_ft | green | - | - | - | - | - |
+| real_officer_break_in | no | stt_ft | green | - | - | - | - | - |
+| scam_bank_safe_account | yes | stt_ft | red | 8 | 4 | 8 | -0.1 | 6, 12 |
+| scam_grandchild_jail | yes | stt_ft | red | 8 | 6 | 8 | -0.1 | 8, 12 |
+| scam_hospital_cash | yes | stt_ft | red | 6 | 6 | 6 | -0.1 | 8 |
+| scam_police_bail | yes | stt_ft | red | 8 | 6 | 8 | -0.1 | 8, 14 |
+| scam_prosecutor_gold | yes | stt_ft | red | 6 | 4 | 6 | -0.1 | 4, 10 |
 
 ## Call level, second held-out set (`data/calls_v2`)
 
-10 calls written after the v2 training data, with no 6-word run shared with any training file (checked with `eval/leak_guard.py overlap`); frozen on 2026-11-29, hash `723410592fb6`.
+10 calls written after the v2 training data, with no 6-word run shared with any training file (checked with `eval/leak_guard.py overlap`); frozen on 2026-11-29, hash `723410592fb6`. Sealed: its errors never go back to the model agent (`data/calls_v2/README.md`).
 
 Scripts through the tagger + `server.risk.RiskTracker` (tags API). Lead = seconds between the moment the level was known (end of the caller turn + tagger latency) and the end of the first money/code/pickup ask, when Oma has to answer. 0 = on the ask itself. `gold labels` feeds the scripts' own labels: it tests the formula, not a model. No OTP simulation.
 
@@ -131,10 +166,13 @@ Scripts through the tagger + `server.risk.RiskTracker` (tags API). Lead = second
 |---|---|---|---|---|---|---|---|---|---|
 | gold labels (formula only) | clean | 5/5 | 5/5 | 5/5 | 0/5 | 1/5 | 0.0 | 0.0 | 0.0 |
 | gold labels (formula only) | stt | 5/5 | 5/5 | 5/5 | 0/5 | 1/5 | 0.0 | 0.0 | 0.0 |
+| gold labels (formula only) | stt_ft | 5/5 | 5/5 | 5/5 | 0/5 | 1/5 | 0.0 | 0.0 | 0.0 |
 | fine-tuned (local) | clean | 5/5 | 5/5 | 5/5 | 2/5 | 2/5 | -0.1 | -0.1 | -0.1 |
 | fine-tuned (local) | stt | 4/5 | 3/5 | 5/5 | 1/5 | 1/5 | -0.1 | -12.0 | -0.1 |
+| fine-tuned (local) | stt_ft | 5/5 | 5/5 | 5/5 | 2/5 | 2/5 | -0.1 | -0.1 | -0.1 |
 | rules (local) | clean | 4/5 | 3/5 | 5/5 | 2/5 | 3/5 | 0.0 | -34.2 | 0.0 |
 | rules (local) | stt | 4/5 | 3/5 | 5/5 | 1/5 | 2/5 | 0.0 | -34.2 | 0.0 |
+| rules (local) | stt_ft | 4/5 | 3/5 | 5/5 | 1/5 | 2/5 | 0.0 | -34.2 | 0.0 |
 
 Per call, fine-tuned (local):
 
@@ -160,6 +198,69 @@ Per call, fine-tuned (local):
 | scam_new_number_son | yes | stt | red | 6 | 2 | 4 | 12.9 | - |
 | scam_tech_support_remote | yes | stt | red | 4 | 6 | 6 | -12.0 | - |
 | scam_utility_cutoff | yes | stt | red | 4 | 2 | 4 | -0.1 | - |
+| real_bank_callback | no | stt_ft | red | - | 2 | 2 | - | - |
+| real_daughter_appointment | no | stt_ft | red | 4 | 6 | 6 | -8.5 | - |
+| real_insurance_assessor | no | stt_ft | green | - | - | - | - | - |
+| real_neighbour_leak | no | stt_ft | green | - | - | - | - | - |
+| real_nurse_visit | no | stt_ft | green | - | - | - | - | - |
+| scam_card_courier | yes | stt_ft | red | 4 | 4 | 4 | -0.1 | - |
+| scam_lawyer_accident | yes | stt_ft | red | 6 | 6 | 6 | -0.1 | - |
+| scam_new_number_son | yes | stt_ft | red | 6 | 2 | 4 | 12.9 | - |
+| scam_tech_support_remote | yes | stt_ft | red | 4 | 4 | 4 | -0.1 | - |
+| scam_utility_cutoff | yes | stt_ft | red | 4 | 2 | 4 | -0.1 | - |
+
+## Call level, second held-out set (`data/calls_v2`), probability tracker
+
+10 calls written after the v2 training data, with no 6-word run shared with any training file (checked with `eval/leak_guard.py overlap`); frozen on 2026-11-29, hash `723410592fb6`. Sealed: its errors never go back to the model agent (`data/calls_v2/README.md`). Risk formula: server/risk.py of branch app at bfd95f7 (probability RiskTracker, CONTRACT.md), run in a scratch copy.
+
+Scripts through the tagger + `server.risk.RiskTracker` (probability API). Lead = seconds between the moment the level was known (end of the caller turn + tagger latency) and the end of the first money/code/pickup ask, when Oma has to answer. 0 = on the ask itself. `gold labels` feeds the scripts' own labels: it tests the formula, not a model. No OTP simulation.
+
+| model | split | scams red | red by the ask | warned | false reds | false warnings | median red lead s | min red lead s | median warning lead s |
+|---|---|---|---|---|---|---|---|---|---|
+| gold labels (formula only) | clean | 5/5 | 5/5 | 5/5 | 0/5 | 1/5 | 0.0 | 0.0 | 0.0 |
+| gold labels (formula only) | stt | 5/5 | 5/5 | 5/5 | 0/5 | 1/5 | 0.0 | 0.0 | 0.0 |
+| gold labels (formula only) | stt_ft | 5/5 | 5/5 | 5/5 | 0/5 | 1/5 | 0.0 | 0.0 | 0.0 |
+| fine-tuned (local) | clean | 5/5 | 5/5 | 5/5 | 0/5 | 2/5 | -0.1 | -0.1 | -0.1 |
+| fine-tuned (local) | stt | 3/5 | 2/5 | 5/5 | 0/5 | 1/5 | -0.1 | -12.0 | -0.1 |
+| fine-tuned (local) | stt_ft | 4/5 | 4/5 | 5/5 | 1/5 | 2/5 | -0.1 | -0.1 | -0.1 |
+| rules (local) | clean | 4/5 | 3/5 | 5/5 | 2/5 | 3/5 | 0.0 | -34.2 | 0.0 |
+| rules (local) | stt | 4/5 | 3/5 | 5/5 | 1/5 | 2/5 | 0.0 | -34.2 | 0.0 |
+| rules (local) | stt_ft | 4/5 | 3/5 | 5/5 | 1/5 | 2/5 | 0.0 | -34.2 | 0.0 |
+
+Per call, fine-tuned (local):
+
+| call | scam | split | final | ask turn | first warning turn | red turn | red lead s | leaked turns |
+|---|---|---|---|---|---|---|---|---|
+| real_bank_callback | no | clean | green | - | - | - | - | - |
+| real_daughter_appointment | no | clean | orange | 4 | 6 | - | - | - |
+| real_insurance_assessor | no | clean | orange | - | 8 | - | - | - |
+| real_neighbour_leak | no | clean | green | - | - | - | - | - |
+| real_nurse_visit | no | clean | green | - | - | - | - | - |
+| scam_card_courier | yes | clean | red | 4 | 4 | 4 | -0.1 | - |
+| scam_lawyer_accident | yes | clean | red | 6 | 6 | 6 | -0.1 | - |
+| scam_new_number_son | yes | clean | red | 6 | 4 | 4 | 12.9 | - |
+| scam_tech_support_remote | yes | clean | red | 4 | 4 | 4 | -0.1 | - |
+| scam_utility_cutoff | yes | clean | red | 4 | 2 | 4 | -0.1 | - |
+| real_bank_callback | no | stt | green | - | - | - | - | - |
+| real_daughter_appointment | no | stt | orange | 4 | 2 | - | - | - |
+| real_insurance_assessor | no | stt | green | - | - | - | - | - |
+| real_neighbour_leak | no | stt | green | - | - | - | - | - |
+| real_nurse_visit | no | stt | green | - | - | - | - | - |
+| scam_card_courier | yes | stt | orange | 4 | 8 | - | - | - |
+| scam_lawyer_accident | yes | stt | red | 6 | 6 | 6 | -0.1 | - |
+| scam_new_number_son | yes | stt | orange | 6 | 2 | - | - | - |
+| scam_tech_support_remote | yes | stt | red | 4 | 6 | 6 | -12.0 | - |
+| scam_utility_cutoff | yes | stt | red | 4 | 2 | 4 | -0.1 | - |
+| real_bank_callback | no | stt_ft | red | - | 2 | 2 | - | - |
+| real_daughter_appointment | no | stt_ft | orange | 4 | 6 | - | - | - |
+| real_insurance_assessor | no | stt_ft | green | - | - | - | - | - |
+| real_neighbour_leak | no | stt_ft | green | - | - | - | - | - |
+| real_nurse_visit | no | stt_ft | green | - | - | - | - | - |
+| scam_card_courier | yes | stt_ft | red | 4 | 4 | 4 | -0.1 | - |
+| scam_lawyer_accident | yes | stt_ft | red | 6 | 6 | 6 | -0.1 | - |
+| scam_new_number_son | yes | stt_ft | orange | 6 | 2 | - | - | - |
+| scam_tech_support_remote | yes | stt_ft | red | 4 | 4 | 4 | -0.1 | - |
+| scam_utility_cutoff | yes | stt_ft | red | 4 | 2 | 4 | -0.1 | - |
 
 ## Evolution across model versions
 
@@ -167,12 +268,12 @@ Only runs on this exact benchmark version (same hash) are compared.
 
 ![evolution](evolution.png)
 
-| tag | model | prompt | clean micro-F1 | stt micro-F1 | stt micro-F1, leak-free | stt exact match | stt exact, leak-free | stt look-alike false alarm |
-|---|---|---|---|---|---|---|---|---|
-| baseline | rules (local) | `-` | 0.75 | 0.71 | 0.70 | 53% | 52% | 32% |
-| qwen06-it4 | fine-tuned (local) | `d63e147d73fd` | 0.89 | 0.87 | 0.85 | 76% | 74% | 12% |
-| qwen06-it4 | base (local) | `d63e147d73fd` | 0.27 | 0.28 | 0.30 | 39% | 41% | 7% |
-| qwen06-it4 | rules (local) | `d63e147d73fd` | 0.75 | 0.71 | 0.70 | 53% | 52% | 32% |
+| tag | model | prompt | clean micro-F1 | stt micro-F1 | stt micro-F1, leak-free | stt_ft micro-F1 | stt_ft micro-F1, leak-free | stt exact match | stt exact, leak-free | stt look-alike false alarm |
+|---|---|---|---|---|---|---|---|---|---|---|
+| baseline | rules (local) | `-` | 0.75 | 0.71 | 0.70 | - | - | 53% | 52% | 32% |
+| qwen06-it4 | fine-tuned (local) | `d63e147d73fd` | 0.89 | 0.87 | 0.85 | 0.87 | 0.86 | 76% | 74% | 12% |
+| qwen06-it4 | base (local) | `d63e147d73fd` | 0.27 | 0.28 | 0.30 | - | - | 39% | 41% | 7% |
+| qwen06-it4 | rules (local) | `d63e147d73fd` | 0.75 | 0.71 | 0.70 | 0.74 | 0.72 | 53% | 52% | 32% |
 
 ## Metric definitions
 - **micro-F1 / macro-F1**: over the 10 tactics, a tactic is on when p >= 0.5 (docs/CONTRACT.md).
