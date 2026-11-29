@@ -5,6 +5,7 @@
 import React, {useState} from 'react';
 import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import DeviceInfo from 'react-native-device-info';
+import * as FS from '@dr.pogodin/react-native-fs';
 import {SHORT_LABEL, TACTICS, Tactic} from '../config';
 import {engine, TurnResult} from '../engine';
 import {Endpointer} from '../pipeline/endpointer';
@@ -12,6 +13,41 @@ import {FIXTURES} from '../generated/fixtures';
 import {MODEL_INFO} from '../generated/modelInfo';
 import {SYSTEM_PROMPT_SHA1} from '../generated/systemPrompt';
 import {useStore} from '../useStore';
+import type {Fixture} from '../fixtureTypes';
+
+type RunRecord = {
+  fixture: string;
+  pass: number;
+  summary: Record<string, number>;
+  turns: Array<Record<string, unknown>>;
+};
+
+// Timings, tags, probabilities and memory only: never audio or transcript text (CONTRACT: never on disk).
+async function saveResults(data: {runs: RunRecord[]; parity: unknown[]}): Promise<string> {
+  const dir = `${FS.DocumentDirectoryPath}/bench`;
+  const name = `run-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+  const doc = {
+    created: new Date().toISOString(),
+    device: {
+      model: DeviceInfo.getModel(),
+      deviceId: DeviceInfo.getDeviceId(),
+      system: `${DeviceInfo.getSystemName()} ${DeviceInfo.getSystemVersion()}`,
+      emulator: await DeviceInfo.isEmulator(),
+      totalMemoryMb: (await DeviceInfo.getTotalMemory()) / 1048576,
+    },
+    models: MODEL_INFO,
+    promptSha1: SYSTEM_PROMPT_SHA1,
+    engine: engine.state,
+    ...data,
+  };
+  try {
+    await FS.mkdir(dir);
+    await FS.writeFile(`${dir}/${name}`, JSON.stringify(doc, null, 1), 'utf8');
+    return `Documents/bench/${name}`;
+  } catch (e) {
+    return `not saved: ${(e as Error).message}`;
+  }
+}
 
 function decodePcm(b64: string): Int16Array {
   const bin = atob(b64);
@@ -41,17 +77,17 @@ export function TestScreen() {
   const [turns, setTurns] = useState<TurnResult[]>([]);
   const [running, setRunning] = useState(false);
   const [mem, setMem] = useState('');
+  const [saved, setSaved] = useState('');
   const fx = FIXTURES.find(f => f.id === fixture);
 
-  async function run() {
-    if (!fx || running) {
-      return;
+  // One pass of a fixture through the pipeline. Returns timings, tags and memory (no text).
+  async function runFixture(f: Fixture, pass: number, show: boolean): Promise<RunRecord> {
+    if (show) {
+      setTurns([]);
     }
-    setRunning(true);
-    setTurns([]);
     const before = await DeviceInfo.getUsedMemory();
     let peak = before;
-    const pcm = decodePcm(fx.pcmBase64);
+    const pcm = decodePcm(f.pcmBase64);
     const ep = new Endpointer();
     const segs = [];
     for (let off = 0; off < pcm.length; off += 320) {
@@ -67,10 +103,12 @@ export function TestScreen() {
       const seg = {...segs[i], endedAt: performance.now()};
       const r = await engine.analyse(seg, i);
       out.push(r);
-      setTurns([...out]);
+      if (show) {
+        setTurns([...out]);
+      }
       peak = Math.max(peak, await DeviceInfo.getUsedMemory());
       console.log(
-        `[snitch-test] ${fx.id} turn=${i} audio_s=${r.audioS.toFixed(2)} stt_ms=${Math.round(r.sttMs)} ` +
+        `[snitch-test] ${f.id} pass=${pass} turn=${i} audio_s=${r.audioS.toFixed(2)} stt_ms=${Math.round(r.sttMs)} ` +
           `tagger_ms=${Math.round(r.taggerMs)} total_ms=${Math.round(r.doneAt - r.endedAt)} parse=${r.parseOk} ` +
           `tags=${r.scores ? TACTICS.filter(t => r.scores![t] >= 0.5).join(',') || 'none' : '-'}` +
           (r.error ? ` error=${r.error}` : ''),
@@ -80,13 +118,63 @@ export function TestScreen() {
     const stt = out.map(t => t.sttMs);
     const tag = out.filter(t => t.scores).map(t => t.taggerMs);
     const tot = out.map(t => t.doneAt - t.endedAt);
-    console.log(
-      `[snitch-summary] ${fx.id} turns=${out.length} stt_p50=${Math.round(pct(stt, 50))} stt_p95=${Math.round(pct(stt, 95))} ` +
-        `tagger_p50=${Math.round(pct(tag, 50))} tagger_p95=${Math.round(pct(tag, 95))} total_p50=${Math.round(pct(tot, 50))} ` +
-        `total_p95=${Math.round(pct(tot, 95))} mem_before=${mb(before)} mem_peak=${mb(peak)} mem_after=${mb(after)}`,
-    );
-    setMem(`memory ${mb(before)} -> peak ${mb(peak)}`);
-    setRunning(false);
+    const summary = {
+      turns: out.length,
+      stt_p50: pct(stt, 50),
+      stt_p95: pct(stt, 95),
+      tagger_p50: pct(tag, 50),
+      tagger_p95: pct(tag, 95),
+      total_p50: pct(tot, 50),
+      total_p95: pct(tot, 95),
+      total_max: Math.max(...tot),
+      mem_before_mb: before / 1048576,
+      mem_peak_mb: peak / 1048576,
+      mem_after_mb: after / 1048576,
+    };
+    console.log(`[snitch-summary] ${f.id} pass=${pass} ${JSON.stringify(summary)}`);
+    if (show) {
+      setMem(`memory ${mb(before)} -> peak ${mb(peak)}`);
+    }
+    return {
+      fixture: f.id,
+      pass,
+      summary,
+      turns: out.map(t => ({
+        index: t.index,
+        audio_s: t.audioS,
+        stt_ms: t.sttMs,
+        tagger_ms: t.taggerMs,
+        total_ms: t.doneAt - t.endedAt,
+        parse_ok: t.parseOk,
+        scores: t.scores,
+        expected: f.expected[t.index]?.labels ?? null,
+        error: t.error ?? null,
+      })),
+    };
+  }
+
+  async function parityFixture(f: Fixture) {
+    const rows = [];
+    for (let i = 0; i < f.expected.length; i++) {
+      const r = await engine.tagger.scores(f.expected[i].text);
+      const p = TACTICS.map(t => r.scores[t]);
+      rows.push({fixture: f.id, turn: i, ms: r.ms, parse_ok: r.parseOk, p});
+      console.log(`[snitch-parity] ${f.id} turn=${i} ms=${Math.round(r.ms)} parse=${r.parseOk} p=${p.map(v => v.toFixed(4)).join(',')}`);
+    }
+    return rows;
+  }
+
+  async function run() {
+    if (!fx || running) {
+      return;
+    }
+    setRunning(true);
+    try {
+      const rec = await runFixture(fx, 1, true);
+      setSaved(await saveResults({runs: [rec], parity: []}));
+    } finally {
+      setRunning(false);
+    }
   }
 
   // Parity check against llama-server: tag the script's clean caller text (no STT) and log the
@@ -96,12 +184,34 @@ export function TestScreen() {
       return;
     }
     setRunning(true);
-    for (let i = 0; i < fx.expected.length; i++) {
-      const r = await engine.tagger.scores(fx.expected[i].text);
-      const p = TACTICS.map(t => r.scores[t].toFixed(4)).join(',');
-      console.log(`[snitch-parity] ${fx.id} turn=${i} ms=${Math.round(r.ms)} parse=${r.parseOk} p=${p}`);
+    try {
+      setSaved(await saveResults({runs: [], parity: await parityFixture(fx)}));
+    } finally {
+      setRunning(false);
     }
-    setRunning(false);
+  }
+
+  // Everything RESULTS.md needs: each fixture twice (cold, warm) plus the parity check.
+  async function bench() {
+    if (running) {
+      return;
+    }
+    setRunning(true);
+    try {
+      const runs: RunRecord[] = [];
+      for (const pass of [1, 2]) {
+        for (const f of FIXTURES) {
+          runs.push(await runFixture(f, pass, f.id === fixture));
+        }
+      }
+      const par = [];
+      for (const f of FIXTURES) {
+        par.push(...(await parityFixture(f)));
+      }
+      setSaved(await saveResults({runs, parity: par}));
+    } finally {
+      setRunning(false);
+    }
   }
 
   const stt = turns.map(t => t.sttMs);
@@ -134,6 +244,10 @@ export function TestScreen() {
       <Pressable onPress={parity} disabled={running || !engine.ready} style={[styles.par, (running || !engine.ready) && styles.runOff]}>
         <Text style={styles.parText}>Parity check: tag the script text</Text>
       </Pressable>
+      <Pressable onPress={bench} disabled={running || !engine.ready} style={[styles.par, (running || !engine.ready) && styles.runOff]}>
+        <Text style={styles.parText}>Benchmark: both calls twice + parity</Text>
+      </Pressable>
+      {saved ? <Text style={styles.meta}>results: {saved}</Text> : null}
 
       {turns.length > 0 && (
         <Text style={styles.sum}>

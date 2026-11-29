@@ -54,6 +54,9 @@ export function SettingsScreen() {
         autoCapitalize="none"
         autoCorrect={false}
         secureTextEntry
+        textContentType="oneTimeCode"
+        autoComplete="off"
+        importantForAutofill="no"
       />
       <Pressable style={styles.btn} onPress={save}>
         <Text style={styles.btnText}>Save and connect</Text>
