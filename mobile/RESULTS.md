@@ -21,37 +21,51 @@ risk round trip comes on top: one websocket message each way plus `server/risk.p
 
 ## iPhone 16 Pro
 
-iPhone17,1, iOS 26.6.1, 8 GB RAM, Release build (Hermes), whisper encoder on Core ML, whisper decoder
-and tagger on Metal. Run 2026-11-29 04:06-04:12 with "Benchmark all models", started from the Mac
-(`snitchphone://bench-all`); results file pulled with `devicectl` and printed with
-`scripts/device_results.py`. Tagger in "full" mode (the whole JSON object generated, as on the laptop).
+iPhone17,1, iOS 26.6.1, 8 GB RAM, Release build (Hermes). Whisper encoder on Core ML, whisper decoder
+and tagger on Metal. Each run is "Benchmark all models", started from the Mac
+(`snitchphone://bench-all`); the results file is pulled with `devicectl` and printed with
+`scripts/device_results.py`.
+
+### Shipping configuration: tagger in skeleton mode (run 2026-11-29 04:21-04:24)
 
 **Warm runs** (pass 2, both calls, 14 turns each, turns analysed back to back):
 
 | whisper | tagger | STT p50 / p95 ms | tagger p50 / p95 ms | turn end to scores p50 / p95 / max ms | peak memory MB | exact tags vs script (all passes) |
+|---|---|---|---|---|---|---|
+| **fine-tuned v1** | **Qwen3-0.6B v3** | **602 / 643** | **446 / 456** | **1043 / 1094 / 1106** | 1337 | **28/28** |
+| fine-tuned v1 | LFM2.5-350M E2 | 877 / 966 | 366 / 379 | 1238 / 1341 / 1344 | 878 | 26/28 |
+| stock | Qwen3-0.6B v3 | 856 / 935 | 629 / 660 | 1479 / 1578 / 1586 | 1317 | 26/28 |
+| stock | LFM2.5-350M E2 | 880 / 948 | 357 / 381 | 1243 / 1315 / 1322 | 1090 | 26/28 |
+
+- **Target met:** end of caller turn to scores is 1.04 s p50 / 1.11 s max with fine-tuned whisper +
+  Qwen3 v3. That leaves about 0.4 s for the `/phone` round trip and `server/risk.py` within the 1.5 s
+  budget.
+- Cold (pass 1) runs are within 5 % of the warm ones: the models are warmed up at load.
+- All 112 turns were scored in skeleton mode (no fallback to full generation).
+- **Skeleton vs full generation on the phone**, same text: max |dp| 0.0003 (Qwen) and 0.0010 (LFM),
+  identical tags on 14/14 turns each.
+- **Phone (skeleton) vs llama-server on the laptop**, same text, same GGUF and prompt (Qwen3 v3 vs :8007,
+  LFM E2 vs :8003): 140/140 (turn, tactic) pairs agree at 0.5 for both, max |dp| 0.003.
+- Memory is the app's resident size (`task_info`), models mmapped: about 1.3 GB with Qwen + whisper,
+  0.9-1.1 GB with LFM + whisper.
+- App size: Qwen 609 MB, LFM 361 MB, each whisper 167 MB + 169 MB Core ML encoder. Shipping one tagger
+  and one whisper: about 0.95 GB (Qwen) or 0.7 GB (LFM). The dev build bundles all four (1.6 GB).
+
+### Before: tagger in full mode (run 2026-11-29 04:06-04:12)
+
+The whole JSON object generated token by token (~60 decodes), as on the laptop. Same calls; this run
+also still had the llama.rn bug that returned every earlier completion's tokens with each new one.
+
+| whisper | tagger | STT p50 / p95 ms | tagger p50 / p95 ms | turn end to scores p50 / p95 / max ms | peak memory MB | exact tags vs script |
 |---|---|---|---|---|---|---|
 | fine-tuned v1 | Qwen3-0.6B v3 | 725 / 976 | 1463 / 1880 | 2227 / 2918 / 3493 | 1258 | 28/28 |
 | fine-tuned v1 | LFM2.5-350M E2 | 1375 / 1568 | 1105 / 1204 | 2638 / 2724 / 2737 | 823 | 26/28 |
 | stock | Qwen3-0.6B v3 | 1045 / 1191 | 1666 / 1734 | 2754 / 2920 / 3047 | 1305 | 26/28 |
 | stock | LFM2.5-350M E2 | 1434 / 1592 | 1086 / 1194 | 2632 / 2698 / 2710 | 1096 | 26/28 |
 
-- Cold (pass 1) runs are within 10 % of the warm ones: the models are warmed up at load.
-- Loads: whisper 0.2-0.3 s, Qwen 0.8-1.0 s, LFM 0.1-0.8 s (memory-mapped).
-- Memory is the app's resident size (`task_info`), models mmapped. With Qwen + whisper: about 1.25-1.3 GB;
-  with LFM + whisper: 0.8-1.1 GB.
-- The same STT model ran 0.7 s per turn in the first pair and 1.4 s later in the run. The pairs ran
-  one after another for 6 minutes, so this is most likely thermal throttling, not the tagger. A repeat
-  run per pair will tell.
-- App size: Qwen 609 MB, LFM 361 MB, each whisper 167 MB + 169 MB Core ML encoder. Shipping one
-  tagger and one whisper: about 0.95 GB (Qwen) or 0.7 GB (LFM).
-
-**Parity on the phone** (script text, no STT) vs llama-server on the laptop, same GGUF and prompt:
-Qwen3 v3 vs :8007 and LFM E2 vs :8003, 14 turns x 10 tactics each: 140/140 pairs agree at 0.5 for both,
-max |dp| 0.003.
-
-**Against the target** (end of caller turn to risk on screen at most 1.5 s): not met in full mode. Turn
-end to scores is 2.2 s p50 with the best pair. The tagger generates the whole object (~60 tokens), one
-decode per token, which is most of the time.
+Skeleton mode cut the tagger from 1.46 s to 0.45 s (Qwen) and from 1.1 s to 0.37 s (LFM). STT also ran
+faster in the second run (0.6 vs 0.7-1.4 s); the first run was hotter and longer, so part of that
+difference is likely thermal.
 
 ## iOS Simulator (iPhone 17 Pro, iOS 26.5, on the M-series Mac)
 
