@@ -125,6 +125,7 @@ eval imports `server.risk`, so it always measures the current formula.
 | functions agent | `server/`, `web/`, `tests/`, `scripts/sim_*`, `requirements.txt`, `.env.example` |
 | benchmark agent | `eval/` (incl. `eval/requirements.txt`), `data/test.jsonl`, `data/calls/`, `data/bench/` |
 | stt agent | `stt/` (incl. `stt/requirements.txt`; models and audio gitignored) |
+| mobile agent | `mobile/` (model files gitignored) |
 
 Don't edit files you don't own. Each agent works in its own git worktree and commits small,
 clear commits to its own branch.
@@ -141,6 +142,36 @@ benchmark. The coordinator hands them over.
   comparable. A fine-tuned whisper gets its own split (`stt_ft`), added by the benchmark agent.
 - Whisper fine-tuning text never includes benchmark lines (`data/bench/`, `data/test.jsonl`,
   `data/calls/`). Those lines are the held-out WER test.
+
+## Phone app
+The user's decision: speech-to-text and the tagger run **on the phone** (iPhone first, the user's
+iPhone 16 Pro; Android second). Phone apps can't read cellular call audio, so the call still goes
+through Vonage and the laptop server, which now only bridges the call and runs the actions.
+```
+caller → Vonage → laptop server (bridge + actions, no ML in phone mode)
+  ──caller PCM──▶ phone app: VAD → whisper (on device) → tagger (on device) → 10 probabilities
+  ◀──turn result── server: RiskTracker (server/risk.py, the one formula) → actions + risk back to app
+```
+- **Code:** `mobile/`, one React Native codebase for iOS and Android (whisper.cpp and llama.cpp
+  bindings). Owner: mobile agent. The server side (`/phone` websocket, `ANALYSIS_MODE`) is the
+  functions agent's.
+- **`ANALYSIS_MODE`** = `server` | `phone` | `auto` (default `auto`): in `auto` the server
+  analyses on the laptop whenever no phone app is connected or the app stops answering for 5 s, so
+  the call is never unprotected.
+- **`/phone` websocket** (the app connects to `wss://PUBLIC_URL/phone`, auth with `PHONE_TOKEN`
+  from `.env`, entered once in the app's settings and kept in the device keychain, never in git):
+  - server → app: `{"type":"call_start","call_id"}`, binary frames = caller audio exactly as Vonage
+    sends it (16 kHz, 16-bit little-endian mono PCM), `{"type":"call_end","call_id"}`, and after
+    each turn `{"type":"risk","call_id","risk":{level,score,claim,reason}}` plus the `action` events
+    the UI already gets.
+  - app → server: `{"type":"turn","call_id","text","scores":{10 tactics},"stt_ms","tagger_ms"}`
+    (text in memory only, same rule as the `/ui` event), and `{"type":"hang_up","call_id"}` when
+    Oma presses the button.
+- **On the phone:** same frozen system prompt, same output JSON, temperature 0, per-label
+  probability from the "1" token's logprob, same 600 ms endpointing. Models: the tagger GGUF the
+  benchmark picks (LFM2.5-350M today) and the STT agent's whisper.cpp export of its best model.
+- **Never on the phone's disk:** call audio and transcripts (models and settings are fine).
+- **Latency target:** end of caller turn → risk on screen ≤ 1.5 s on the iPhone 16 Pro.
 
 ## Environment
 - Ports: backend `8000`, web `3000`, fine-tuned model `8001`, base model `8002`, ClickHouse `8123`.
