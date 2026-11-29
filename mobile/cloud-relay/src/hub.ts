@@ -101,6 +101,31 @@ function parseRelatives(raw: string | undefined): Record<string, string> {
   }
 }
 
+function isBinary(x: unknown): boolean {
+  return typeof x === 'object' && x !== null && typeof (x as ArrayBuffer).byteLength === 'number' && !('type' in (x as object));
+}
+
+/** Binary frames as ArrayBuffers (newer compatibility dates deliver Blobs unless asked). */
+function arrayBuffers(ws: WebSocket) {
+  try {
+    (ws as unknown as {binaryType: string}).binaryType = 'arraybuffer';
+  } catch {
+    // older runtimes deliver ArrayBuffers already
+  }
+}
+
+/** A websocket frame as an ArrayBuffer, or null for text frames. */
+function asBinary(data: unknown): ArrayBuffer | null {
+  if (typeof data === 'string' || data === null || data === undefined) {
+    return null;
+  }
+  if (ArrayBuffer.isView(data)) {
+    const v = data as ArrayBufferView;
+    return v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength) as ArrayBuffer;
+  }
+  return isBinary(data) ? (data as ArrayBuffer) : null;
+}
+
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), {status, headers: {'content-type': 'application/json'}});
 
@@ -213,7 +238,7 @@ export class SnitchHub {
       return false;
     }
     try {
-      this.phone.send(event instanceof ArrayBuffer ? event : JSON.stringify(event));
+      this.phone.send(isBinary(event) ? (event as ArrayBuffer) : JSON.stringify(event));
       return true;
     } catch {
       return false;
@@ -462,12 +487,18 @@ export class SnitchHub {
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
     server.accept();
+    arrayBuffers(server);
     call.audio = server;
+    call.wsRequested = true; // audio has arrived (sim calls have no Vonage leg)
     this.emitStatus(call, 'listening');
     this.startAnalysis(call);
     server.addEventListener('message', ev => {
-      if (ev.data instanceof ArrayBuffer && !call.ended) {
-        this.phoneSend(call, ev.data); // the caller's PCM, as Vonage sends it, straight to the phone
+      // Binary frames are the caller's PCM, as Vonage sends it: straight to the phone. (Text frames
+      // are Vonage's websocket:connected event and DTMF.) No instanceof: the runtime's ArrayBuffer
+      // can come from another realm.
+      const pcm = asBinary(ev.data);
+      if (pcm && !call.ended) {
+        this.phoneSend(call, pcm);
       }
     });
     const closed = () => {
@@ -821,6 +852,11 @@ export class SnitchHub {
     if (url.pathname === '/sim/call' && request.method === 'POST') {
       const call = this.newCall(`sim-${token(4)}`, {sim: true, from: 'sim'});
       this.emitStatus(call, 'connected');
+      setTimeout(() => {
+        if (!call.ended && !call.wsRequested) {
+          this.endCall(call, 'sim call got no audio');
+        }
+      }, 30_000);
       const audioUrl = `${this.base.replace(/^https:/, 'wss:')}/audio?call=${encodeURIComponent(call.callId)}&token=${call.audioToken}`;
       return json({call_id: call.callId, audio_url: audioUrl, phone_connected: this.phone !== null});
     }
