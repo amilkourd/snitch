@@ -135,3 +135,121 @@ def test_to_ui_shape():
     _, s = run(["claims_police", "money_request"])
     ui = s.to_ui()
     assert {"level", "score", "claim", "reason"} <= set(ui)
+
+
+# ---- context prior on the ask (module docstring of server/risk.py) ----------------------------
+
+import random
+
+from server.tagger import ON_THRESHOLD, TACTICS
+
+# The prosecutor/gold pattern from the benchmark's STT split: certain claim, shock and secrecy
+# before the ask, then an ask the tagger hedges on.
+SETUP = [{"claims_police": 1.0}, {"shock": 1.0}, {"secrecy": 1.0}]
+
+
+def test_context_odds_come_from_the_thresholds():
+    assert risk.ASK_CONTEXT_ODDS == 4.0
+    assert risk.context_ask(0.5, 1.0) == pytest.approx(risk.RED_THRESHOLD)
+    assert risk.context_ask(0.0, 1.0) == 0.0 and risk.context_ask(1.0, 1.0) == 1.0
+    assert risk.context_ask(0.6, 0.0) == 0.6  # no setup, no change
+
+
+def test_uncertain_ask_after_the_setup_is_red():
+    _, s = run(*SETUP, {"money_request": 0.61})
+    assert s.level == "red" and s.score == pytest.approx(0.862, abs=1e-3)
+    assert s.reason == "claims police + asks for money"
+
+
+def test_uncertain_ask_without_setup_stays_orange():
+    _, s = run({"claims_police": 1.0}, {"money_request": 0.61})
+    assert s.level == "orange" and s.score == pytest.approx(0.61)
+
+
+def test_full_setup_moves_the_red_cut_to_the_taggers_own_threshold():
+    _, s = run(*SETUP, {"money_request": ON_THRESHOLD})
+    assert s.level == "red"
+    _, s = run(*SETUP, {"money_request": 0.49})
+    assert s.level == "orange"
+
+
+def test_partial_setup_gives_a_partial_boost():
+    # shock 1.0 x urgency 0.5 = setup 0.5 -> k = 2: 0.61 -> 0.758, not yet red
+    _, s = run({"claims_police": 1.0}, {"shock": 1.0, "urgency": 0.5}, {"money_request": 0.61})
+    assert s.score == pytest.approx(2 * 0.61 / (1 - 0.61 + 2 * 0.61)) and s.level == "orange"
+
+
+def test_credential_request_does_not_boost_itself():
+    _, s = run({"claims_police": 1.0}, {"credential_request": 0.6})
+    assert s.score == pytest.approx(0.6) and s.level == "orange"
+
+
+def test_setup_alone_never_reaches_red_with_probabilities():
+    full = {"claims_police": 1.0, "claims_bank": 1.0, "shock": 1.0, "urgency": 1.0, "secrecy": 1.0}
+    _, s = run(full)
+    assert s.level == "orange" and s.score == pytest.approx(risk.ORANGE_WEIGHT)
+    _, s = run(full, {"money_request": 0.05, "pickup": 0.05})  # faint asks stay faint (0.17)
+    assert s.level == "orange" and s.score == pytest.approx(risk.ORANGE_WEIGHT)
+
+
+def test_verified_relative_still_drops_the_relative_term():
+    t, s = run({"claims_relative": 1.0}, {"shock": 1.0, "urgency": 1.0}, {"money_request": 0.6})
+    assert s.level == "red" and s.reason.startswith("claims relative (unverified)")
+    s = t.mark_verified(True)
+    assert s.level == "orange" and s.score == pytest.approx(risk.ORANGE_WEIGHT)
+
+
+def test_failed_otp_is_still_one():
+    t, _ = run(*SETUP)
+    assert t.mark_verified(False).score == risk.OTP_FAILED_SCORE
+
+
+def _random_call(rng: random.Random) -> list[dict[str, float]]:
+    def p() -> float:
+        r = rng.random()
+        return 0.0 if r < 0.55 else 1.0 if r > 0.92 else round(rng.random(), 3)
+    return [{t: p() for t in TACTICS} for _ in range(rng.randint(1, 8))]
+
+
+def _replay(turns, as_tags=False):
+    tr = RiskTracker()
+    out = []
+    for turn in turns:
+        out.append(tr.update([t for t, v in turn.items() if v >= ON_THRESHOLD] if as_tags else turn))
+    return out
+
+
+def test_sandwich_between_the_product_formula_and_the_tag_list(monkeypatch):
+    """Per turn on random calls: product-formula red => red now => tag-list red, and the score
+    never drops below the product formula's."""
+    rng = random.Random(7)
+    calls = [_random_call(rng) for _ in range(3000)]
+    now = [_replay(c) for c in calls]
+    tags = [_replay(c, as_tags=True) for c in calls]
+    monkeypatch.setattr(risk, "ASK_CONTEXT_ODDS", 1.0)  # k = 1: the contract's product formula
+    product = [_replay(c) for c in calls]
+    checked = 0
+    for p_states, n_states, t_states in zip(product, now, tags):
+        for p_s, n_s, t_s in zip(p_states, n_states, t_states):
+            assert n_s.score >= p_s.score - 1e-12
+            if p_s.level == "red":
+                assert n_s.level == "red"
+            if n_s.level == "red":
+                assert t_s.level == "red"
+                checked += 1
+    assert checked > 200  # the property was exercised
+
+
+def test_tag_lists_score_exactly_as_before(monkeypatch):
+    rng = random.Random(11)
+    calls = [[[t for t in TACTICS if rng.random() < 0.25] for _ in range(rng.randint(1, 6))]
+             for _ in range(500)]
+    now = [[s.score for s in _replay_lists(c)] for c in calls]
+    monkeypatch.setattr(risk, "ASK_CONTEXT_ODDS", 1.0)
+    before = [[s.score for s in _replay_lists(c)] for c in calls]
+    assert now == before
+
+
+def _replay_lists(turns):
+    tr = RiskTracker()
+    return [tr.update(t) for t in turns]
