@@ -309,6 +309,8 @@ def degrade(x16k: np.ndarray, rng: np.random.Generator, pool: list[np.ndarray] |
     x = np.asarray(x16k, dtype=np.float64)
     if len(x) < SR // 10:
         return x.astype(np.float32)
+    if version == 3:  # mix: half round-1 channel, half round-2 mobile channel
+        version = 1 if rng.random() < 0.5 else 2
     if rng.random() < 0.3:
         x = _speed(x, rng)
     if rng.random() < clean_prob:

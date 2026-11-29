@@ -30,7 +30,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import eval_wer  # noqa: E402
 
 STT = Path(__file__).resolve().parent
-SERVER = STT / "data" / "tools" / "whisper.cpp" / "build" / "bin" / "whisper-server"
+SERVER = STT / "data" / "tools" / "whisper.cpp" / "build" / "bin" / "whisper-server"  # built with WHISPER_COREML
+SERVER_CPU = STT / "data" / "tools" / "whisper.cpp" / "build-cpu" / "bin" / "whisper-server"  # CPU only
 import os
 
 PORT = int(os.environ.get("WHISPERCPP_PORT", "8091"))  # never 8000-8002 (other agents)
@@ -68,15 +69,13 @@ def main() -> int:
     ap.add_argument("--sets", default=eval_wer.DEFAULT_SETS + ",bench_calls_v2")
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--no-coreml", action="store_true", help="hide the Core ML encoder (CPU-only, like Android)")
+    ap.add_argument("--limit", type=int, default=0, help="only the first N turns per set (latency runs)")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     model = Path(args.ggml).resolve()
     enc = model.with_name(model.name.replace(".bin", "").rsplit("-q", 1)[0] + "-encoder.mlmodelc")
-    hidden = None
-    if args.no_coreml and enc.exists():
-        hidden = enc.with_name(enc.name + ".off")
-        enc.rename(hidden)
-    cmd = [str(SERVER), "-m", str(model), "-t", str(args.threads), "-l", "en", "-bo", "1", "-nf", "-nt",
+    hidden = None  # the CPU-only build never looks for the Core ML encoder
+    cmd = [str(SERVER_CPU if args.no_coreml else SERVER), "-m", str(model), "-t", str(args.threads), "-l", "en", "-bo", "1", "-nf", "-nt",
            "--port", str(PORT), "--host", "127.0.0.1"]
 
     def start():
@@ -101,6 +100,8 @@ def main() -> int:
             if not (eval_wer.EVAL / f"{set_name}.npz").exists():
                 continue
             meta, audio = eval_wer.load_set(set_name)
+            if args.limit:
+                meta = meta[: args.limit]
             rows, lat, durs = [], [], []
             for m in meta:
                 a = audio[m["id"]]

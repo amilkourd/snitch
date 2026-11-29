@@ -304,7 +304,8 @@ def qc_tts() -> dict:
     out = Path("/vol/qc")
     out.mkdir(parents=True, exist_ok=True)
     stats = {}
-    for source, paths in [("say", sorted(Path("/vol/say").glob("shard_*.jsonl")) + sorted(Path("/vol/say_v2").glob("v2_shard_*.jsonl"))),
+    for source, paths in [("say", sorted(Path("/vol/say").glob("shard_*.jsonl")) + sorted(Path("/vol/say_v2").glob("v2_shard_*.jsonl"))
+                           + sorted(Path("/vol/say_v3").glob("v3_shard_*.jsonl"))),
                           ("eleven", [Path("/vol/eleven/segments.jsonl")])]:
         paths = [p for p in paths if p.exists()]
         if not paths:
@@ -343,7 +344,8 @@ def _group_by_shard(man: list[dict], source: str):
     groups: dict[str, list[dict]] = {}
     for r in man:
         if source == "say":
-            d = r.get("dir") or ("/vol/say_v2" if r["shard"].startswith("v2_") else "/vol/say")
+            d = r.get("dir") or ("/vol/say_v2" if r["shard"].startswith("v2_") else
+                                 "/vol/say_v3" if r["shard"].startswith("v3_") else "/vol/say")
             p = f"{d}/{r['shard']}.npz"
         else:
             p = f"/vol/eleven/seg/{r['key']}.npz"
@@ -396,25 +398,30 @@ def train(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs:
     # ---- load all clean audio + targets
     audio: dict[str, np.ndarray] = {}
     items: list[dict] = []
-    qc = {}
+    qc, qc_hyp = {}, {}
     for src in ("say", "eleven"):
         p = Path(f"/vol/qc/{src}.jsonl")
         if p.exists():
-            qc.update({j["key"]: j["wer"] for j in map(json.loads, p.read_text().splitlines()) if j})
+            for j in map(json.loads, p.read_text().splitlines()):
+                qc[j["key"]], qc_hyp[j["key"]] = j["wer"], j.get("hyp", "")
     dropped = {"say": 0, "eleven": 0}
     say_man = [json.loads(l) for d in say_dirs.split(",") for jl in sorted(Path(d).glob("*shard_*.jsonl"))
                for l in jl.read_text().splitlines() if l.strip()]
     for r in say_man:
-        r.setdefault("dir", "/vol/say_v2" if r["shard"].startswith("v2_") else "/vol/say")
+        r.setdefault("dir", "/vol/say_v2" if r["shard"].startswith("v2_") else
+                     "/vol/say_v3" if r["shard"].startswith("v3_") else "/vol/say")
     for shard, rows in _group_by_shard(say_man, "say"):
         with np.load(shard) as z:
             for r in rows:
                 k = _item_key(r, "say")
-                if qc.get(k, 0.0) > say_max_wer:
+                pseudo = r["shard"].startswith("v3_")  # lowercase source text: train on large-v3's transcript
+                if (qc.get(k, 1.0 if pseudo else 0.0) > (0.15 if pseudo else say_max_wer)
+                        or (pseudo and not qc_hyp.get(k))):
                     dropped["say"] += 1
                     continue
                 audio[k] = z[r["id"]]
-                items.append({"key": k, "text": r["text"], "source": "say", "line": r["id"]})
+                items.append({"key": k, "text": qc_hyp[k] if pseudo else r["text"], "source": "say",
+                              "line": r["id"].rstrip("b")})
     el_path = Path("/vol/eleven/segments.jsonl")
     if el_path.exists():
         el_man = [json.loads(l) for l in el_path.read_text().splitlines() if l.strip()]

@@ -43,8 +43,11 @@ def main() -> int:
     ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--v2", action="store_true", help="round 2: English voices only, half the lines fast (220-290 wpm)")
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--prefix", default=None, help="shard name prefix (default: v2_ with --v2, else none)")
     args = ap.parse_args()
     out_dir = Path(args.out)
+    if args.prefix is None:
+        args.prefix = "v2_" if args.v2 else ""
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     assert not set(ENGLISH_VOICES + GERMAN_VOICES) & set(bc.BENCH_VOICES)
     rows = [json.loads(l) for l in Path(args.text).read_text().splitlines()]
@@ -75,7 +78,7 @@ def main() -> int:
 
     for s in range(0, len(jobs), SHARD):
         chunk = jobs[s:s + SHARD]
-        shard = f"{'v2_' if args.v2 else ''}shard_{s // SHARD:02d}"
+        shard = f"{args.prefix}shard_{s // SHARD:02d}"
         if (OUT_ / f"{shard}.npz").exists():
             manifest += [json.loads(l) for l in (OUT_ / f"{shard}.jsonl").read_text().splitlines()]
             continue

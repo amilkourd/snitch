@@ -73,6 +73,20 @@ def digits_latency(names: list[str]) -> str:
     return "\n".join(rows)
 
 
+def pooled(names: list[str], sets: list[str]) -> str:
+    """Critical recall pooled over sets (hits / said across all of them), with the number of terms."""
+    rows = ["| model | sets | critical terms said | pooled critical recall | pooled WER (mean of sets) |",
+            "|---|---|---|---|---|"]
+    for n in names:
+        d = load(n)["sets"]
+        have = [s for s in sets if s in d and "crit_said" in d[s]]
+        said = sum(d[s]["crit_said"] for s in have)
+        hit = sum(d[s]["crit_said"] * d[s]["crit_recall"] for s in have)
+        wer = sum(d[s]["wer"] for s in have) / max(1, len(have))
+        rows.append(f"| {n} | {len(have)} | {said} | {hit / max(1, said):.3f} | {wer:.3f} |")
+    return "\n".join(rows)
+
+
 def main() -> int:
     names = sys.argv[1:]
     print("Held-out, phone channel (WER):\n")

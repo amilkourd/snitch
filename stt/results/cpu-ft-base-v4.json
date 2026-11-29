@@ -1,0 +1,25 @@
+{
+ "name": "cpu-ft-base-v4",
+ "model": "stt/models/phone/ft-base-v4/ggml-ft-base-v4-q5_0.bin",
+ "runtime": "whisper.cpp cpu",
+ "threads": 4,
+ "beam": 1,
+ "sets": {
+  "bench_turns": {
+   "n": 80,
+   "latency_p50_s": 0.24,
+   "latency_p95_s": 0.27,
+   "audio_mean_s": 4.78,
+   "rtf": 0.05,
+   "bench_wer_mean": 0.0,
+   "wer": 0.0916,
+   "mean_utt_wer": 0.0933,
+   "median_utt_wer": 0.0541,
+   "utt_with_errors": 43,
+   "crit_said": 186,
+   "crit_recall": 0.9624
+  }
+ },
+ "server_restarts": 0,
+ "rescored": true
+}
