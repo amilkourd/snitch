@@ -1081,14 +1081,130 @@
      "similar": 1
     }
    }
+  },
+  {
+   "name": "spec-public-examples",
+   "file": "src_spec.jsonl",
+   "sha1": "a10debb74524",
+   "rows": 249,
+   "checked_on": "2026-11-29",
+   "models": "every agent and model (docs/SPEC.md at main b882513, the user's product spec)",
+   "turns": {
+    "t001": {
+     "ngram": 1,
+     "similar": 1
+    },
+    "t002": {
+     "ngram": 1,
+     "similar": 1
+    },
+    "t003": {
+     "ngram": 1,
+     "similar": 1
+    },
+    "t004": {
+     "ngram": 1,
+     "similar": 1
+    },
+    "t005": {
+     "ngram": 1,
+     "similar": 1
+    },
+    "t006": {
+     "ngram": 1,
+     "similar": 1
+    },
+    "t007": {
+     "ngram": 1,
+     "similar": 1
+    },
+    "t008": {
+     "ngram": 1,
+     "similar": 1
+    },
+    "t009": {
+     "ngram": 1,
+     "similar": 1
+    },
+    "t010": {
+     "ngram": 1,
+     "similar": 1
+    },
+    "t011": {
+     "ngram": 1,
+     "similar": 1
+    },
+    "t012": {
+     "ngram": 1,
+     "similar": 1
+    },
+    "t013": {
+     "ngram": 1,
+     "similar": 1
+    },
+    "t014": {
+     "ngram": 1,
+     "similar": 1
+    },
+    "t015": {
+     "ngram": 1,
+     "similar": 1
+    },
+    "t016": {
+     "ngram": 1,
+     "similar": 1
+    }
+   }
+  },
+  {
+   "name": "prompts-public-examples",
+   "file": "src_prompts.jsonl",
+   "sha1": "6d9fbf5ac143",
+   "rows": 102,
+   "checked_on": "2026-11-29",
+   "models": "every agent and model (prompts/PROMPTS.md at main b882513)",
+   "turns": {}
+  },
+  {
+   "name": "system-prompt",
+   "file": "src_system_prompt.jsonl",
+   "sha1": "a951522cde41",
+   "rows": 14,
+   "checked_on": "2026-11-29",
+   "models": "every model served with the frozen prompt d63e147d73fd (base, teacher, fine-tuned alike)",
+   "turns": {
+    "scam_bank_safe_account#12": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t024": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t109": {
+     "ngram": 1,
+     "similar": 0
+    }
+   }
   }
  ],
  "turns": [
+  "t001",
+  "t002",
   "t003",
+  "t004",
+  "t005",
+  "t006",
   "t007",
+  "t008",
   "t009",
   "t010",
+  "t011",
+  "t012",
+  "t013",
+  "t014",
   "t015",
+  "t016",
   "t022",
   "t024",
   "t027",
@@ -1192,7 +1308,8 @@
    "c1-it3",
    "c1-it4",
    "e1",
-   "v2"
+   "v2",
+   "system-prompt"
   ],
   "scam_bank_safe_account#6": [
    "e1",
@@ -1268,9 +1385,25 @@
    "e1",
    "v2"
   ],
+  "t001": [
+   "spec-public-examples"
+  ],
+  "t002": [
+   "spec-public-examples"
+  ],
   "t003": [
    "e1",
-   "v2"
+   "v2",
+   "spec-public-examples"
+  ],
+  "t004": [
+   "spec-public-examples"
+  ],
+  "t005": [
+   "spec-public-examples"
+  ],
+  "t006": [
+   "spec-public-examples"
   ],
   "t007": [
    "c1-it1",
@@ -1278,15 +1411,33 @@
    "c1-it3",
    "c1-it4",
    "e1",
-   "v2"
+   "v2",
+   "spec-public-examples"
+  ],
+  "t008": [
+   "spec-public-examples"
   ],
   "t009": [
    "e1",
    "e2",
-   "v2"
+   "v2",
+   "spec-public-examples"
   ],
   "t010": [
-   "contract-db8b1e4"
+   "contract-db8b1e4",
+   "spec-public-examples"
+  ],
+  "t011": [
+   "spec-public-examples"
+  ],
+  "t012": [
+   "spec-public-examples"
+  ],
+  "t013": [
+   "spec-public-examples"
+  ],
+  "t014": [
+   "spec-public-examples"
   ],
   "t015": [
    "c1-it1",
@@ -1296,7 +1447,11 @@
    "e1",
    "e2",
    "v2",
-   "contract-db8b1e4"
+   "contract-db8b1e4",
+   "spec-public-examples"
+  ],
+  "t016": [
+   "spec-public-examples"
   ],
   "t022": [
    "c1-it4"
@@ -1307,7 +1462,8 @@
    "c1-it3",
    "c1-it4",
    "e1",
-   "v2"
+   "v2",
+   "system-prompt"
   ],
   "t027": [
    "c1-it3",
@@ -1442,7 +1598,8 @@
    "c1-it3",
    "c1-it4",
    "e1",
-   "v2"
+   "v2",
+   "system-prompt"
   ],
   "t110": [
    "e1",
