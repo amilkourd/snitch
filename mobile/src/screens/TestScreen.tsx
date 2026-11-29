@@ -1,0 +1,184 @@
+// Developer screen: runs a bundled synthetic call through the same on-device pipeline the relay
+// uses (600 ms endpointing -> whisper -> tagger) and shows transcript, tags and per-turn latency.
+// Fixtures are synthetic benchmark scripts (never real calls); nothing is written to disk.
+
+import React, {useState} from 'react';
+import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import DeviceInfo from 'react-native-device-info';
+import {SHORT_LABEL, TACTICS, Tactic} from '../config';
+import {engine, TurnResult} from '../engine';
+import {Endpointer} from '../pipeline/endpointer';
+import {FIXTURES} from '../generated/fixtures';
+import {MODEL_INFO} from '../generated/modelInfo';
+import {SYSTEM_PROMPT_SHA1} from '../generated/systemPrompt';
+import {useStore} from '../useStore';
+
+function decodePcm(b64: string): Int16Array {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) {
+    bytes[i] = bin.charCodeAt(i);
+  }
+  return new Int16Array(bytes.buffer, 0, bytes.length >> 1);
+}
+
+function pct(xs: number[], q: number): number {
+  if (xs.length === 0) {
+    return 0;
+  }
+  const s = [...xs].sort((a, b) => a - b);
+  const pos = (q / 100) * (s.length - 1);
+  const lo = Math.floor(pos);
+  const hi = Math.ceil(pos);
+  return s[lo] + (s[hi] - s[lo]) * (pos - lo);
+}
+
+const mb = (b: number) => `${Math.round(b / 1048576)} MB`;
+
+export function TestScreen() {
+  const e = useStore(engine);
+  const [fixture, setFixture] = useState(FIXTURES[0]?.id ?? '');
+  const [turns, setTurns] = useState<TurnResult[]>([]);
+  const [running, setRunning] = useState(false);
+  const [mem, setMem] = useState('');
+  const fx = FIXTURES.find(f => f.id === fixture);
+
+  async function run() {
+    if (!fx || running) {
+      return;
+    }
+    setRunning(true);
+    setTurns([]);
+    const before = await DeviceInfo.getUsedMemory();
+    let peak = before;
+    const pcm = decodePcm(fx.pcmBase64);
+    const ep = new Endpointer();
+    const segs = [];
+    for (let off = 0; off < pcm.length; off += 320) {
+      segs.push(...ep.feed(pcm.subarray(off, off + 320)));
+    }
+    const last = ep.flush();
+    if (last) {
+      segs.push(last);
+    }
+    const out: TurnResult[] = [];
+    for (let i = 0; i < segs.length; i++) {
+      // Each segment as if it had just ended: latency is measured from here, like on a live call.
+      const seg = {...segs[i], endedAt: performance.now()};
+      const r = await engine.analyse(seg, i);
+      out.push(r);
+      setTurns([...out]);
+      peak = Math.max(peak, await DeviceInfo.getUsedMemory());
+      console.log(
+        `[snitch-test] ${fx.id} turn=${i} audio_s=${r.audioS.toFixed(2)} stt_ms=${Math.round(r.sttMs)} ` +
+          `tagger_ms=${Math.round(r.taggerMs)} total_ms=${Math.round(r.doneAt - r.endedAt)} parse=${r.parseOk} ` +
+          `tags=${r.scores ? TACTICS.filter(t => r.scores![t] >= 0.5).join(',') || 'none' : '-'}` +
+          (r.error ? ` error=${r.error}` : ''),
+      );
+    }
+    const after = await DeviceInfo.getUsedMemory();
+    const stt = out.map(t => t.sttMs);
+    const tag = out.filter(t => t.scores).map(t => t.taggerMs);
+    const tot = out.map(t => t.doneAt - t.endedAt);
+    console.log(
+      `[snitch-summary] ${fx.id} turns=${out.length} stt_p50=${Math.round(pct(stt, 50))} stt_p95=${Math.round(pct(stt, 95))} ` +
+        `tagger_p50=${Math.round(pct(tag, 50))} tagger_p95=${Math.round(pct(tag, 95))} total_p50=${Math.round(pct(tot, 50))} ` +
+        `total_p95=${Math.round(pct(tot, 95))} mem_before=${mb(before)} mem_peak=${mb(peak)} mem_after=${mb(after)}`,
+    );
+    setMem(`memory ${mb(before)} -> peak ${mb(peak)}`);
+    setRunning(false);
+  }
+
+  const stt = turns.map(t => t.sttMs);
+  const tag = turns.filter(t => t.scores).map(t => t.taggerMs);
+  const tot = turns.map(t => t.doneAt - t.endedAt);
+
+  return (
+    <ScrollView style={styles.root} contentContainerStyle={styles.content}>
+      <Text style={styles.h}>On-device pipeline</Text>
+      <Text style={styles.meta}>whisper: {e.stt.state} {e.stt.detail}</Text>
+      <Text style={styles.meta}>tagger: {e.tagger.state} {e.tagger.detail}</Text>
+      <Text style={styles.meta}>
+        {MODEL_INFO.tagger} · {MODEL_INFO.whisper} · prompt sha1 {SYSTEM_PROMPT_SHA1.slice(0, 12)}
+      </Text>
+
+      <View style={styles.row}>
+        {FIXTURES.map(f => (
+          <Pressable key={f.id} onPress={() => setFixture(f.id)} style={[styles.pick, f.id === fixture && styles.pickOn]}>
+            <Text style={styles.pickText}>{f.isScam ? 'scam' : 'real'}: {f.title}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Pressable
+        onPress={run}
+        disabled={running || !engine.ready}
+        style={[styles.run, (running || !engine.ready) && styles.runOff]}>
+        <Text style={styles.runText}>{running ? 'Running...' : engine.ready ? `Run ${fx?.id ?? ''}` : 'Models loading...'}</Text>
+      </Pressable>
+
+      {turns.length > 0 && (
+        <Text style={styles.sum}>
+          {turns.length} turns · STT p50 {Math.round(pct(stt, 50))} ms · tagger p50 {Math.round(pct(tag, 50))} ms · turn
+          end to scores p50 {Math.round(pct(tot, 50))} ms, max {Math.round(Math.max(...tot))} ms {mem ? `· ${mem}` : ''}
+        </Text>
+      )}
+
+      {turns.map(t => {
+        const exp = fx?.expected[t.index];
+        return (
+          <View key={t.index} style={styles.turn}>
+            <Text style={styles.turnHead}>
+              turn {t.index + 1} · {t.audioS.toFixed(1)} s audio · STT {Math.round(t.sttMs)} ms · tagger {Math.round(t.taggerMs)} ms
+              {t.parseOk || !t.scores ? '' : ' · unparseable'}
+            </Text>
+            <Text style={styles.text}>{t.text || '(no words)'}</Text>
+            {t.error ? <Text style={styles.err}>{t.error}</Text> : null}
+            {t.scores && (
+              <View style={styles.chips}>
+                {TACTICS.filter(k => t.scores![k] >= 0.05).map(k => (
+                  <View key={k} style={[styles.chip, t.scores![k] >= 0.5 ? styles.chipOn : styles.chipWeak]}>
+                    <Text style={styles.chipText}>
+                      {SHORT_LABEL[k]} {t.scores![k].toFixed(2)}
+                    </Text>
+                  </View>
+                ))}
+                {TACTICS.every(k => t.scores![k] < 0.05) && <Text style={styles.none}>no tactic</Text>}
+              </View>
+            )}
+            {exp && (
+              <Text style={styles.exp}>
+                script: {exp.labels.length ? exp.labels.map(l => SHORT_LABEL[l as Tactic] ?? l).join(', ') : 'no tactic'}
+              </Text>
+            )}
+          </View>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {flex: 1, backgroundColor: '#0f141a'},
+  content: {padding: 16, paddingBottom: 40},
+  h: {color: '#fff', fontSize: 22, fontWeight: '700', marginBottom: 6},
+  meta: {color: '#9fb0c0', fontSize: 12, marginBottom: 2},
+  row: {flexDirection: 'row', flexWrap: 'wrap', marginTop: 12},
+  pick: {borderColor: '#3a4756', borderWidth: 1, borderRadius: 8, paddingVertical: 8, paddingHorizontal: 10, marginRight: 8, marginBottom: 8},
+  pickOn: {backgroundColor: '#25415e', borderColor: '#4f8fd6'},
+  pickText: {color: '#fff', fontSize: 13},
+  run: {backgroundColor: '#2f7de1', borderRadius: 10, paddingVertical: 12, alignItems: 'center', marginTop: 4},
+  runOff: {opacity: 0.5},
+  runText: {color: '#fff', fontSize: 16, fontWeight: '700'},
+  sum: {color: '#ffd166', fontSize: 13, marginTop: 12},
+  turn: {backgroundColor: '#18212b', borderRadius: 10, padding: 12, marginTop: 10},
+  turnHead: {color: '#9fb0c0', fontSize: 12},
+  text: {color: '#fff', fontSize: 15, marginTop: 6},
+  err: {color: '#ff6b6b', fontSize: 13, marginTop: 4},
+  chips: {flexDirection: 'row', flexWrap: 'wrap', marginTop: 8},
+  chip: {borderRadius: 12, paddingVertical: 3, paddingHorizontal: 8, marginRight: 6, marginBottom: 6},
+  chipOn: {backgroundColor: '#c0262d'},
+  chipWeak: {backgroundColor: '#3a4756'},
+  chipText: {color: '#fff', fontSize: 12, fontWeight: '600'},
+  none: {color: '#7CFC9A', fontSize: 12},
+  exp: {color: '#7f8fa0', fontSize: 12, marginTop: 2},
+});
