@@ -1,6 +1,6 @@
-"""Assemble train set v3 (E3): E2's seeds and generated rows minus the coordinator's
-paraphrase-level lines, the v3 generated rows, and every whisper-noised shard collected so far
-(model/dataset/stt_aug/v2_stt.jsonl, from stt_shards.py). Every row is checked against the
+"""Assemble train set v3 (E3): E2's seeds and generated rows minus the paraphrase-level source
+lines (stt_shards.PARAPHRASE_LINES), the v3 generated rows, and every whisper-noised shard
+collected so far (model/dataset/stt_aug/v2_stt.jsonl, from stt_shards.py). Every row is checked against the
 benchmark's hashed 6-word runs; the counts go to model/RUNLOG.md.
 
     .venv/bin/python model/scripts/build_e3.py <v3-download-dir> <out-dir>
@@ -19,14 +19,14 @@ from stt_shards import PARAPHRASE_LINES
 
 ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / "model" / "artifacts"
-NOTES = Path("model/artifacts")
+STT_SRC = ART / "model-train-v2-for-stt.jsonl"  # the v2 train text sent for STT noising (gitignored)
 
 
 def main() -> None:
     v3_dir, out = Path(sys.argv[1]), Path(sys.argv[2])
     block = {l.strip() for l in open(ART / "bench_6gram_sha1.txt") if l.strip() and not l.startswith("#")}
     leaks = lambda text: any(hashlib.sha1(r.encode()).hexdigest() in block for r in runs(text))
-    src = [json.loads(l)["input"] for l in open(NOTES / "model-train-v2-for-stt.jsonl")]
+    src = [json.loads(l)["input"] for l in open(STT_SRC)]
     paraphrase = {src[i - 1] for i in PARAPHRASE_LINES if i <= len(src)}
 
     e2 = [json.loads(l) for l in open(ART / "dataset-uploads/v2-train-2/train.jsonl")]

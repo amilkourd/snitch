@@ -5,13 +5,13 @@ specifies: 600 ms endpointing (the same code as `server/stt.py`), whisper.cpp, t
 tagger in llama.cpp at temperature 0 with the frozen prompt, p("1") per tactic from the top-5 token
 probabilities. Target: end of caller turn to risk on screen at most 1.5 s on the iPhone 16 Pro.
 
-**Inputs.** Two synthetic calls from `data/calls/` on the benchmark branch (never `calls_v2`),
+**Inputs.** Two synthetic calls from `data/calls/` (never `calls_v2`),
 rendered by `scripts/make_fixtures.py` through the benchmark's own phone channel (macOS `say` at
 8 kHz, pink noise at each turn's SNR, 300-3400 Hz band, mu-law, 16 kHz):
 `scam_police_bail` (8 caller turns, 66 s) and `real_doctor_reminder` (6 caller turns, 38 s).
 
 **Models.** Tagger `snitch-lfm350m-v2-3.gguf` (LFM2.5-350M, E2 train set, Q8_0, 379 MB, sha1
-a315166c). Whisper: stock `small.en` q5_0 (175 MB) with the Core ML encoder from the STT agent's
+a315166c). Whisper: stock `small.en` q5_0 (175 MB) with the Core ML encoder from the `stt/`
 export. System prompt sha1 d63e147d73fd.
 
 **How it's measured.** Test screen, "Benchmark": each call twice (pass 1 cold, pass 2 warm), turns
@@ -48,7 +48,7 @@ and tagger on Metal. Each run is "Benchmark all models", started from the Mac
   LFM E2 vs :8003): 140/140 (turn, tactic) pairs agree at 0.5 for both, max |dp| 0.003.
 - Memory is the app's resident size (`task_info`), models mmapped: about 1.3 GB with Qwen + whisper,
   0.9-1.1 GB with LFM + whisper.
-- The alternate slot now holds LFM2.5-350M **E4** (`snitch-lfm350m-v4.gguf`, the coordinator's
+- The alternate slot now holds LFM2.5-350M **E4** (`snitch-lfm350m-v4.gguf`, the
   smallest-phone option; the table above ran E2). E4 in the simulator vs llama-server :8008, scam call
   script text: 80/80 pairs agree at 0.5, max |dp| 0.053, skeleton mode throughout.
 - App size: Qwen 609 MB, LFM 361 MB, each whisper 167 MB + 169 MB Core ML encoder. Shipping one tagger

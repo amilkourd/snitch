@@ -4914,6 +4914,6 @@
   "scam_new_number_son#8"
  ],
  "skipped": {},
- "risk_source": "server/risk.py of branch app at 4e4717b (probability RiskTracker incl. bdd1f15 context prior and 4e4717b lowercase fix), run in a scratch copy",
+ "risk_source": "server/risk.py at 4e4717b (probability RiskTracker incl. bdd1f15 context prior and 4e4717b lowercase fix), run in a scratch copy",
  "final": true
 }

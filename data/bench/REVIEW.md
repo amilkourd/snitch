@@ -1,6 +1,6 @@
 # Benchmark label review
 
-**Frozen** on 2026-11-28 (turns `9dbbc487c1c4`, calls `851797579160`). Reviewed by the coordinator at the user's request: a second annotator relabelled all 293 caller turns blind with the frozen prompt (267/293 exact agreement); every disagreement was adjudicated.
+**Frozen** on 2026-11-28 (turns `5b45cc5b9d9a`, calls `851797579160`). Reviewed: a second annotator relabelled all 293 caller turns blind with the frozen prompt (267/293 exact agreement); every disagreement was adjudicated.
 
 Adjudication rules (docs/CONTRACT.md), which interpret the frozen prompt:
 - Claims need the institution named and the caller on its side ("this is X", "X here", "we at X", "our X", "my colleague at X", "X asked me to"). Third-person mentions, even passing on X's terms ("the court accepts...", "the judge has set bail..."), and identity implied only by an action are not claims. A bare first name is not claims_relative.

@@ -6,13 +6,14 @@ same format as the app's [snitch-parity] log lines, so the two can be diffed.
 
     python3 mobile/scripts/parity_check.py --port 8003 scam_police_bail
 """
-import argparse, json, math, re, subprocess, urllib.request
+import argparse, json, math, re, urllib.request
 from pathlib import Path
 
 TACTICS = ["claims_relative", "claims_police", "claims_bank", "claims_official", "shock", "urgency",
            "secrecy", "money_request", "credential_request", "pickup"]
 VALUE_RE = re.compile(r'"(' + "|".join(TACTICS) + r')"\s*:\s*"?([01])')
 MOBILE = Path(__file__).resolve().parent.parent
+CALLS = MOBILE.parent / "data" / "calls"
 
 
 def prompt() -> str:
@@ -48,8 +49,7 @@ def main():
     a = ap.parse_args()
     sp = prompt()
     for cid in a.calls:
-        call = json.loads(subprocess.run(["git", "show", f"benchmark:data/calls/{cid}.json"],
-                                         capture_output=True, text=True, check=True, cwd=MOBILE).stdout)
+        call = json.loads((CALLS / f"{cid}.json").read_text(encoding="utf-8"))
         turns = [t["text"] for t in call["turns"] if t["speaker"] == "caller"]
         for i, t in enumerate(turns):
             print(f"[server-parity] {cid} turn={i} p=" + ",".join(f"{v:.4f}" for v in scores(a.port, sp, t)))

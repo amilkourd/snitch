@@ -1,13 +1,13 @@
 """Train-generation settings v4: hard negatives (model/RUNLOG.md, cycle 2, train set E4).
 
-Goal from the coordinator: look-alike false alarms <= 10% on the benchmark while keeping recall.
-On the agent's own test, E3 (v3) raised false alarms through urgency on harmless time words
+Goal: look-alike false alarms <= 10% on the benchmark while keeping recall.
+On my own test set, E3 (v3) raised false alarms through urgency on harmless time words
 ("this afternoon", "running late", a train time): one value and one rule aim at that.
-The values below follow the benchmark agent's text-free tally of where E2 over-tags real calls
+The values below follow the benchmark's text-free tally of where E2 over-tags real calls
 (claims_official on shops and third-person office mentions; shock on good or neutral news;
 credential_request on PIN, code or ID words with no request; pickup on harmless visits;
 claims_police on a warning about the police; claims_relative and money_request in a friend's
-chat), plus the coordinator's list of real callers. All in this agent's own words; every
+chat), plus a list of real callers. All in my own words; every
 generated row still goes through the local leak guard.
 """
 from __future__ import annotations

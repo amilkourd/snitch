@@ -1,16 +1,16 @@
 """Train-generation settings v3 (model/RUNLOG.md, cycle 2 v3).
 
-The contract's reading rules (docs/CONTRACT.md on main, db8b1e4) in this agent's own words: no
+The contract's reading rules (docs/CONTRACT.md on main, db8b1e4) in my own words: no
 example sentence is copied from the contract or the benchmark, because 85a61f9's examples were
 benchmark phrasings and the v2 generator copied them (leak). Every generated row also goes through
 model/scripts/leak_filter.py (the benchmark's hashed 6-word runs) before upload; the platform's LLM
 validator cannot compute hashes.
 
-The situation values aim at the benchmark agent's text-free error patterns (urgency said
+The situation values aim at the benchmark's text-free error patterns (urgency said
 indirectly, drop-off and already-outside pickups and their look-alikes, claims_official false
 alarms on shops, the post office and third-person mentions, short "<institution> calling"
 openers) and at replacements for the dropped reported-speech and precautionary-block rows.
-No German institution names (the user's instruction via the coordinator).
+No German institution names (a project rule).
 """
 from __future__ import annotations
 

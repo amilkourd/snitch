@@ -28,7 +28,7 @@ from dotenv import dotenv_values
 
 APPS = "https://api.nexmo.com/v2/applications"
 NUMBERS = "https://rest.nexmo.com/account/numbers"
-DEFAULT_ENV = Path("/Users/amil/Documents/snitch/.env")
+DEFAULT_ENV = Path(__file__).resolve().parents[2] / ".env"  # the repo root's .env
 
 
 def mask(url: str) -> str:

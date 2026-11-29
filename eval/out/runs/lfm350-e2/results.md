@@ -4,7 +4,7 @@ Run `lfm350-e2`, report written 2026-11-29 03:36 UTC by `eval/run_all.sh`. Model
 
 ## Benchmark
 
-- Status: **frozen** on 2026-11-28. Hash: turns `9dbbc487c1c4`, calls `851797579160`.
+- Status: **frozen** on 2026-11-28. Hash: turns `5b45cc5b9d9a`, calls `851797579160`.
 - Turn level: 230 caller turns, 107 scam, 73 real look-alike, 50 small talk; 59 with no tactic.
 - Positives per tactic: claims_relative 37, claims_police 27, claims_bank 21, claims_official 32, shock 51, urgency 22, secrecy 21, money_request 52, credential_request 19, pickup 17.
 - `stt` split: the same 230 rows spoken by macOS `say` (11 voices, 145-235 wpm), degraded to an 8 kHz mu-law phone line with noise (SNR 12-28 dB), transcribed by faster-whisper base.en int8. Word error rate vs the clean text: mean 0.15, median 0.10 (number formatting such as "€500" counts as errors).
@@ -15,7 +15,7 @@ Run `lfm350-e2`, report written 2026-11-29 03:36 UTC by `eval/run_all.sh`. Model
 
 ![every version on the live chain](pitch.png)
 
-Leak-free = the benchmark without the 54 turns any training set touched (`data/bench/leaked_turns.json`). Splits: clean / stt (stock whisper base.en) / stt_ft (fine-tuned whisper, the live path). calls_v2 = the sealed second call set with the probability RiskTracker (functions branch, see each run's `call_metrics_calls_v2_probrisk.json`): scams red by the money ask, false reds.
+Leak-free = the benchmark without the 54 turns any training set touched (`data/bench/leaked_turns.json`). Splits: clean / stt (stock whisper base.en) / stt_ft (fine-tuned whisper, the live path). calls_v2 = the sealed second call set with the probability RiskTracker (server/risk.py, see each run's `call_metrics_calls_v2_probrisk.json`): scams red by the money ask, false reds.
 
 Headline: look-alike and small-talk false alarms on stt_ft (the live chain), leak-free, against the v3 target, without losing recall. Latency is provisional unless a dedicated latency pass says otherwise (load = 1-min load average when the run ended; an empty laptop sits near 2-4).
 
@@ -39,7 +39,7 @@ Headline: look-alike and small-talk false alarms on stt_ft (the live chain), lea
 
 ## Latency (dedicated pass)
 
-Pass `20261129T033238Z`: 230 requests per model, round-robin with a rotating order, same request as the live path. Load average (1/5/15 min) before [5.0, 9.5, 13.3], after [7.1, 8.4, 12.2], 18 CPUs. Note: benchmark agent's STT build finished; no benchmark job running; other agents' work unknown (load recorded).
+Pass `20261129T033238Z`: 230 requests per model, round-robin with a rotating order, same request as the live path. Load average (1/5/15 min) before [5.0, 9.5, 13.3], after [7.1, 8.4, 12.2], 18 CPUs. Note: the STT build had finished; no benchmark job running; other jobs on the machine unknown (load recorded).
 
 | model | p50 ms | p95 ms | mean ms | GGUF |
 |---|---|---|---|---|
@@ -201,7 +201,7 @@ Per call, fine-tuned (local):
 
 ## Call level, second held-out set (`data/calls_v2`)
 
-10 calls written after the v2 training data, with no 6-word run shared with any training file (checked with `eval/leak_guard.py overlap`); frozen on 2026-11-29, hash `723410592fb6`. Sealed: its errors never go back to the model agent (`data/calls_v2/README.md`).
+10 calls written after the v2 training data, with no 6-word run shared with any training file (checked with `eval/leak_guard.py overlap`); frozen on 2026-11-29, hash `723410592fb6`. Sealed: its errors never go back into training (`data/calls_v2/README.md`).
 
 1 of 10 calls contain a turn a training set touched (2 turns, `data/bench/leaked_turns.json`; column "leaked turns" below). Too few calls would remain for a leak-free call view, so read call results of a model trained on a listed set as optimistic.
 
@@ -259,7 +259,7 @@ Per call, fine-tuned (local):
 
 ## Call level, second held-out set (`data/calls_v2`), probability tracker
 
-10 calls written after the v2 training data, with no 6-word run shared with any training file (checked with `eval/leak_guard.py overlap`); frozen on 2026-11-29, hash `723410592fb6`. Sealed: its errors never go back to the model agent (`data/calls_v2/README.md`). Risk formula: server/risk.py of branch app at bdd1f15 (probability RiskTracker with the context prior on the ask), run in a scratch copy.
+10 calls written after the v2 training data, with no 6-word run shared with any training file (checked with `eval/leak_guard.py overlap`); frozen on 2026-11-29, hash `723410592fb6`. Sealed: its errors never go back into training (`data/calls_v2/README.md`). Risk formula: server/risk.py at bdd1f15 (probability RiskTracker with the context prior on the ask), run in a scratch copy.
 
 1 of 10 calls contain a turn a training set touched (2 turns, `data/bench/leaked_turns.json`; column "leaked turns" below). Too few calls would remain for a leak-free call view, so read call results of a model trained on a listed set as optimistic.
 

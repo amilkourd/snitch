@@ -62,7 +62,7 @@ def model_sha1(model_dir: Path) -> str:
 def load_ft(model_dir: Path):
     from faster_whisper import WhisperModel
 
-    # 4 threads, 1 worker: the model and app agents share this laptop (coordinator rule)
+    # 4 threads, 1 worker: other jobs share this laptop
     return WhisperModel(str(model_dir), device="cpu", compute_type="int8", cpu_threads=4, num_workers=1)
 
 

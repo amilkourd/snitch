@@ -102,7 +102,7 @@ DEBATABLE = {
     ("full-2", 94): "'energy company just read me the code': fragment read as 'energy company here'",
     ("full-2", 97): "'leave your gold for the detective outside': claim kept (caller sends the detective)",
     ("full-2", 108): "'an officer is on his way, have the gold ready': claim kept (caller sends the officer)",
-    ("full-1", 131): "pickup 'around four' read as urgency and the envelope as money (agent's fix)",
+    ("full-1", 131): "pickup 'around four' read as urgency and the envelope as money (my fix)",
     ("full-1", 99): "'move your savings to our safe account today': claims_bank only implied by 'our'",
     ("full-1", 31): "'your cardiology appointment is thursday at ten': speaker implied, not named",
     ("full-2", 89): "'her surgery cannot wait until tomorrow': urgency 1 by the teacher",

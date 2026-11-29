@@ -5,7 +5,7 @@ One command scores every reachable model on the frozen held-out benchmark:
 ```bash
 eval/run_all.sh v1          # label the run "v1"; later versions: v2, enc1, ...
 eval/run_all.sh qwen06-it4 --models rules,base,finetuned \
-  --system-prompt ../model-distil-a5b50d/model/system_prompt.txt   # the prompt the model was trained with
+  --system-prompt model/system_prompt.txt   # the prompt the model was trained with
 ```
 
 Output: `eval/out/results.md` plus charts (`per_label_f1.png`, `clean_vs_stt.png`, `latency.png`,
@@ -20,7 +20,7 @@ the left-out turns are). Calls containing a leaked turn are flagged.
 
 ```bash
 python -m eval.leak_guard leaked path/to/train.jsonl --name v3   # extend leaked_turns.json with a new train set
-python -m eval.leak_guard blocklist bench_6gram_sha1.txt         # hashed 6-word blocklist for the model agent
+python -m eval.leak_guard blocklist bench_6gram_sha1.txt         # hashed 6-word blocklist for training-data validators
 python -m eval.run_turn_eval --model-tag v1 --rescore            # recompute both views from saved predictions
 ```
 
@@ -46,8 +46,8 @@ python -m eval.stt_pipeline --calls --calls-set calls_v2              # its STT 
 **What is a clean test, and what is not (read before quoting a number).**
 - `data/calls_v2` is the clean held-out test: written after the v2 training data, sealed, scored once on the
   final model (qwen06-v3) for the quoted result. See `data/calls_v2/README.md` for its usage log.
-- The frozen turn benchmark (`data/bench`) is **partly a validation set since Update 5** of the benchmark agent's
-  hand-over note (2026-11-29): text-free error patterns from it fed the E3 and E4 training rounds (hard negatives
+- The frozen turn benchmark (`data/bench`) is **partly a validation set since the error-analysis notes**
+  (2026-11-29): text-free error patterns from it fed the E3 and E4 training rounds (hard negatives
   were written to them), and E3/E4/v3 were compared and chosen on it. E3/E4 numbers on it are therefore slightly
   optimistic. It stays the instrument for comparing versions, not the place for the headline claim.
 - `data/calls` (the first call set) is compromised for every model: all 10 calls contain a turn that some training
@@ -68,7 +68,7 @@ and reads that copy, so the run can be reproduced. Its sha1 goes into the run me
 | gemini-neon | `GEMINI_MODEL_REASON`, JSON mode, same system prompt as the local model (P5b) | no key or model id |
 | plug-in | `--plugin name=package.module:Class`, `Class().scores(text) -> {tactic: p}` | import fails |
 
-## Data (benchmark agent only; never used for training)
+## Data (benchmark only; never used for training)
 - `data/bench/turns.jsonl`: 230 caller turns, `{"id", "input", "labels", "kind", "split": "clean", "style", "source", "note"?}`.
 - `data/bench/turns_stt.jsonl`: the same rows spoken by macOS `say`, sent through an 8 kHz mu-law phone
   line with noise and transcribed by faster-whisper base.en int8 (`eval/stt_pipeline.py`,

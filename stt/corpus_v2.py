@@ -1,5 +1,5 @@
 """Round-2 training text: English phone-call lines dense in the critical words (stt/critical.py),
-in many contexts, with no German words or names (coordinator, round 2).
+in many contexts, with no German words or names (round 2).
 
 Each critical word appears in scam lines, real look-alike lines and neutral talk, so the model
 learns the word, not the scam. `--boost word1,word2` raises the share of templates that contain

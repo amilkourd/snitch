@@ -34,7 +34,7 @@ SERVER = STT / "data" / "tools" / "whisper.cpp" / "build" / "bin" / "whisper-ser
 SERVER_CPU = STT / "data" / "tools" / "whisper.cpp" / "build-cpu" / "bin" / "whisper-server"  # CPU only
 import os
 
-PORT = int(os.environ.get("WHISPERCPP_PORT", "8091"))  # never 8000-8002 (other agents)
+PORT = int(os.environ.get("WHISPERCPP_PORT", "8091"))  # never 8000-8002 (backend and tagger servers)
 log = logging.getLogger("eval_whispercpp")
 
 

@@ -76,14 +76,14 @@ export const HALLUCINATIONS = new Set([
 // in the app's Documents/models/ folder wins, so a new tagger is a file copy, not a rebuild.
 export type TaggerSlot = 'qwen' | 'lfm';
 export const TAGGERS: Record<TaggerSlot, {file: string; label: string}> = {
-  qwen: {file: 'tagger-qwen.gguf', label: 'Qwen3-0.6B v3'}, // provisional phone model (coordinator)
+  qwen: {file: 'tagger-qwen.gguf', label: 'Qwen3-0.6B v3'}, // provisional phone model
   lfm: {file: 'tagger-lfm.gguf', label: 'LFM2.5-350M E4'}, // smallest-phone option
 };
 export const DEFAULT_TAGGER: TaggerSlot = 'qwen';
 // Core ML encoder: <name>-encoder.mlmodelc next to each .bin (whisper.cpp derives the name).
 export type WhisperSlot = 'ft' | 'stock';
 export const WHISPERS: Record<WhisperSlot, {file: string; label: string}> = {
-  ft: {file: 'whisper-ft.bin', label: 'fine-tuned'}, // STT agent's phone export (small v4; base v5 on Android)
+  ft: {file: 'whisper-ft.bin', label: 'fine-tuned'}, // stt/ phone export (small v4; base v5 on Android)
   stock: {file: 'whisper-stock.bin', label: 'small.en stock'},
 };
 export const DEFAULT_WHISPER: WhisperSlot = 'ft';

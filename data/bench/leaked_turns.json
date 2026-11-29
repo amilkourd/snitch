@@ -1070,7 +1070,7 @@
    "sha1": "b2e2adf415c7",
    "rows": 13,
    "checked_on": "2026-11-29",
-   "models": "every model (the contract's consistency-rule table, in every agent's context)",
+   "models": "every model (the contract's consistency-rule table, in view while every training set was written)",
    "turns": {
     "t010": {
      "ngram": 1,
@@ -1088,7 +1088,7 @@
    "sha1": "a10debb74524",
    "rows": 249,
    "checked_on": "2026-11-29",
-   "models": "every agent and model (docs/SPEC.md at main b882513, the user's product spec)",
+   "models": "every model (docs/SPEC.md at main b882513, the product spec)",
    "turns": {
     "t001": {
      "ngram": 1,
@@ -1162,7 +1162,7 @@
    "sha1": "6d9fbf5ac143",
    "rows": 102,
    "checked_on": "2026-11-29",
-   "models": "every agent and model (prompts/PROMPTS.md at main b882513)",
+   "models": "every model (prompts/PROMPTS.md at main b882513)",
    "turns": {}
   },
   {

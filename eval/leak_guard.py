@@ -11,7 +11,7 @@ clean and STT, caller and Oma).
 
 A benchmark turn is leaked by a training set when its clean or STT text shares a 6-word run with a
 training row, or when a training row's word set has Jaccard >= 0.5 with it. The blocklist file holds
-hashes only, never benchmark text, so it can go to the model agent.
+hashes only, never benchmark text, so training-data validators can use it.
 """
 
 from __future__ import annotations
@@ -150,7 +150,7 @@ def main() -> int:
         log.info("wrote %s: %d hashes", args.out, len(hashes))
         return 0
 
-    if args.cmd == "overlap":  # benchmark-agent only: prints benchmark text
+    if args.cmd == "overlap":  # benchmark side only: prints benchmark text
         train = {}
         for f in args.train:
             for l in Path(f).read_text(encoding="utf-8").splitlines():

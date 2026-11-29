@@ -21,7 +21,7 @@ import tempfile
 from pathlib import Path
 from urllib.parse import quote
 
-ENV_FILE = Path("/Users/amil/Documents/snitch/.env")
+ENV_FILE = Path(__file__).resolve().parents[2] / ".env"  # the repo root's .env
 
 
 def token_from_env_file(path: Path) -> str:

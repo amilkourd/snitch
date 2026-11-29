@@ -63,7 +63,7 @@ TRAIN_ROBOTIC = [
     "Rocko (English (UK))", "Kathy", "Albert", "Junior",
 ]
 JACCARD_MAX = 0.5
-NEAR_JACCARD = 0.8  # the coordinator's isolation rule; the guard below it is stricter
+NEAR_JACCARD = 0.8  # the data-isolation rule; the guard below it is stricter
 TIERS = ("exact", "near", "similar", "ngram")
 SHARED_NGRAM = 6
 
@@ -119,7 +119,7 @@ def parse_row(row: dict) -> tuple[str, list[str], dict] | None:
 class BenchGuard:
     """Says how close a sentence is to the benchmark. Never exposes benchmark text.
 
-    Same normalization and text set as eval/leak_guard.py (the hashed blocklist the model agent checks).
+    Same normalization and text set as eval/leak_guard.py (the hashed blocklist training data is checked against).
     """
 
     def __init__(self) -> None:
@@ -173,7 +173,7 @@ def main() -> int:
     ap.add_argument("--shard-size", type=int, default=0, help="source lines per output shard (0 = one file)")
     ap.add_argument("--shard", type=int, default=0, help="1-based shard to build (0 = all, one after the other)")
     ap.add_argument("--isolation-report", default="", help="write per-line isolation results (json) here; "
-                    "keep it outside the repo and away from the model agent")
+                    "keep it outside the repo and out of every training input")
     ap.add_argument("--check-only", action="store_true", help="isolation check and shard plan only, no audio")
     ap.add_argument("--drop", default=",".join(TIERS), help=f"benchmark tiers to drop (default {','.join(TIERS)})")
     args = ap.parse_args()

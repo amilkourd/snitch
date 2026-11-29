@@ -6,7 +6,7 @@
 # latency (0.6B: 241 -> 110 ms p50 per turn on an M5 Max).
 #
 #   bash model/serve.sh            # start :8001 and :8002
-#   bash model/serve.sh extra      # also start the comparison ports :8003-:8009 (coordinator's list)
+#   bash model/serve.sh extra      # also start the comparison ports :8003-:8009
 #   bash model/serve.sh stop       # stop every port this script starts (8001-8009)
 #
 # Comparison ports (EXTRA_* override the files):

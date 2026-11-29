@@ -67,7 +67,7 @@ def main() -> int:
 
     def one(job):
         r, voice, rate = job
-        for attempt in range(3):  # `say` sometimes hangs when other sessions use speech too
+        for attempt in range(3):  # `say` sometimes hangs when other processes use speech too
             try:
                 with tempfile.TemporaryDirectory(prefix="snitch-say-") as td:
                     a = bc.synthesize(r["spoken"], voice, rate, Path(td), sr=16000)

@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 log = logging.getLogger("corpus")
 STT = Path(__file__).resolve().parent
 REPO = STT.parent
-DEFAULT_BENCH = Path(".")
+DEFAULT_BENCH = REPO  # the checkout that holds data/bench/
 
 # ------------------------------------------------------------------------------- numbers
 

@@ -1,8 +1,7 @@
-"""Collect the benchmark agent's whisper-noised train rows (data/stt_train/v2_part*.jsonl on branch
-benchmark, read with git show: never touch its worktree) into
-model/dataset/stt_aug/v2_stt.jsonl, keeping rows that are not dropped, have content WER <= 0.4,
-do not come from the source lines the coordinator listed as paraphrase-level overlap (plus 381 and
-802, which the benchmark agent removed), and pass the leak guard.
+"""Collect the whisper-noised train rows (data/stt_train/v2_part*.jsonl, read from the committed tree
+with git show) into model/dataset/stt_aug/v2_stt.jsonl, keeping rows that are not dropped, have
+content WER <= 0.4, do not come from the source lines listed as paraphrase-level overlap (plus 381
+and 802, which were removed from the STT rows), and pass the leak guard.
 
     .venv/bin/python model/scripts/stt_shards.py
 """
@@ -16,7 +15,7 @@ from pathlib import Path
 from leak_filter import runs
 
 ROOT = Path(__file__).resolve().parents[2]
-BRANCH = "benchmark"
+REV = "HEAD"
 PARAPHRASE_LINES = {44, 448, 664, 894, 1086, 1332, 1524, 1603, 1607, 1622, 1883, 1978, 1998, 2036,
                     2115, 2276, 2279, 2307, 2459, 2852, 2896, 2990, 381, 802}
 
@@ -27,11 +26,11 @@ def git(*args: str) -> str:
 
 def main() -> None:
     block = {l.strip() for l in open(ROOT / "model/artifacts/bench_6gram_sha1.txt") if l.strip() and not l.startswith("#")}
-    shards = sorted(p for p in git("ls-tree", "--name-only", BRANCH, "data/stt_train/").split()
+    shards = sorted(p for p in git("ls-tree", "--name-only", REV, "data/stt_train/").split()
                     if Path(p).name.startswith("v2_part"))
     kept, counts = [], {"dropped": 0, "wer": 0, "paraphrase": 0, "leak": 0}
     for shard in shards:
-        for line in git("show", f"{BRANCH}:{shard}").splitlines():
+        for line in git("show", f"{REV}:{shard}").splitlines():
             r = json.loads(line)
             if r.get("dropped"):
                 counts["dropped"] += 1
@@ -45,7 +44,7 @@ def main() -> None:
                 kept.append(r)
     out = ROOT / "model/dataset/stt_aug/v2_stt.jsonl"
     out.write_text("".join(json.dumps(r) + "\n" for r in kept))
-    print(f"{len(shards)} shards at {git('rev-parse', '--short', BRANCH).strip()}: kept {len(kept)}; skipped {counts}")
+    print(f"{len(shards)} shards at {git('rev-parse', '--short', REV).strip()}: kept {len(kept)}; skipped {counts}")
 
 
 if __name__ == "__main__":

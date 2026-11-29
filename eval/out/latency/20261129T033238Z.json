@@ -1,6 +1,6 @@
 {
  "at": "20261129T033238Z",
- "note": "benchmark agent's STT build finished; no benchmark job running; other agents' work unknown (load recorded)",
+ "note": "the STT build had finished; no benchmark job running; other jobs on the machine unknown (load recorded)",
  "cpus": 18,
  "system_prompt_sha1": "d63e147d73fd",
  "load_before": [

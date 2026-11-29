@@ -1,5 +1,5 @@
 """Build the v4 root Dataset (model/dataset/<name>/): frozen prompt, test set v2, the 62 seeds plus
-the benchmark agent's STT-noised seed variants (model/dataset/stt_aug), and settings_v4.
+the STT-noised seed variants (model/dataset/stt_aug), and settings_v4.
 
     .venv/bin/python model/scripts/build_root_v4.py r6 --target 1200
 """

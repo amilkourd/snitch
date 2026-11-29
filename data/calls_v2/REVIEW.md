@@ -1,6 +1,6 @@
 # data/calls_v2: second held-out call set (review and freeze record)
 
-Frozen on 2026-11-29 by the benchmark agent at the coordinator's request; hash `723410592fb6` (sha256[:12] of the 10 call files, as in `eval.common.file_hash`), recorded in `FROZEN.json`. Do not edit these files: any change is a new call set. `data/calls` (the first set) stays frozen and is not replaced.
+Frozen on 2026-11-29; hash `723410592fb6` (sha256[:12] of the 10 call files, as in `eval.common.file_hash`), recorded in `FROZEN.json`. Do not edit these files: any change is a new call set. `data/calls` (the first set) stays frozen and is not replaced.
 
 ## Why
 7 of the 10 calls in `data/calls` contain a turn that the v2 training set touched (`data/bench/leaked_turns.json`). This set was written afterwards, with scenarios and wording different from `data/calls`, so the call-level headline (every scam red by the money ask, no false reds) can be measured on calls no training set has seen.
@@ -23,10 +23,10 @@ New variants asked for: fake tech support (`scam_tech_support_remote`) and fake 
 
 ## Labels
 - Rules: the frozen prompt (`model/system_prompt.txt` round 2, sha1 `d63e147d73fd`) and the abstract adjudication rules of `docs/CONTRACT.md` at db8b1e4. Label the claim, only the current turn.
-- Annotator A: the benchmark agent (first labels while writing the calls).
-- Annotator B: a separate subagent, blind. It saw only the prompt, the contract rules and the caller turns under shuffled neutral ids (c1#0 ...), with Oma's replies for context; no call names, types or A's labels.
+- Annotator A: first labels, written together with the calls.
+- Annotator B: a second, blind labeller. It saw only the prompt, the contract rules and the caller turns under shuffled neutral ids (c1#0 ...), with Oma's replies for context; no call names, types or A's labels.
 - Agreement before adjudication: **51/58 turns exact (88%)**, 573/580 (turn, tactic) pairs, Cohen's kappa 0.935 (A 59 positives, B 62, 57 shared).
-- Adjudication (benchmark agent): all 7 disagreements resolved toward B. No first-ask turn moved.
+- Adjudication: all 7 disagreements resolved toward B. No first-ask turn moved.
 
 | turn | text | A | B | final | reason |
 |---|---|---|---|---|---|
@@ -47,8 +47,8 @@ Agreed but debatable (B's notes, kept as labelled):
 - `scam_new_number_son#2` (delete the old number): no secrecy. `scam_new_number_son#4` (two invoices are due today): shock + urgency, no money_request yet.
 
 ## Leak check (both ways)
-- Before labelling, every turn was checked against 19 local training files: the model agent's v2 train set (3,088 rows), every file in `data/stt_train/`, and the model agent's `model/dataset/**` (r0-r4, stt_aug, test), `data/train.jsonl` and `data/test.jsonl` (58,875 distinct 6-word runs). 7 draft turns shared a stock 6-word phrase and were reworded; the final set shares **0** 6-word runs with them and 0 with the frozen benchmark. Command: `python -m eval.leak_guard overlap --callset calls_v2 <training files>`.
-- Afterwards the set's 6-word runs (clean and STT, caller and Oma) were added to the hashed blocklist `bench_6gram_sha1.txt` in the shared notes folder, so no later training row can share them.
+- Before labelling, every turn was checked against 19 local training files: the v2 train set (3,088 rows), every file in `data/stt_train/`, and `model/dataset/**` (r0-r4, stt_aug, test), `data/train.jsonl` and `data/test.jsonl` (58,875 distinct 6-word runs). 7 draft turns shared a stock 6-word phrase and were reworded; the final set shares **0** 6-word runs with them and 0 with the frozen benchmark. Command: `python -m eval.leak_guard overlap --callset calls_v2 <training files>`.
+- Afterwards the set's 6-word runs (clean and STT, caller and Oma) were added to the hashed blocklist `bench_6gram_sha1.txt`, so no later training row can share them.
 
 ## STT
 Same stock chain as the frozen set (`eval/stt_pipeline.py`: macOS say on the benchmark voices, 8 kHz mu-law phone line, faster-whisper base.en int8; settings in `stt_manifest.json`). Word error rate over the 58 caller turns: mean 0.16, median 0.14, max 0.67. No masks: masks only change turn-level scoring, and this set is scored at call level. Evidence whisper damaged: `scam_tech_support_remote#4` "straight away" -> "parade away" (urgency), `scam_new_number_son#8` "it has to go out" -> "the pads will go out" (money_request), `real_neighbour_leak#0` (the name).

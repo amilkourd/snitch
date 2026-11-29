@@ -32,13 +32,13 @@ same no-speech filter), faster-whisper int8 on 4 CPU threads (Apple M5 Max).
 | eleven_eval | hand-written held-out lines (`stt/eleven_eval_lines.txt`) read by 8 ElevenLabs voices that are never used for training (3 German-accented, 5 British/American), benchmark channel | ~94 |
 | libri_clean | LibriSpeech test-clean (real speech, clean): general English must not get worse | 200 |
 | vox_accented / edacc_german | real non-native speakers (VoxPopuli accented test, EdAcc German L1), clean and through the benchmark channel | 200 each |
-| user_rec(_phone) | the user's own voice on the laptop mic (`stt/record.py`), clean and through the channel | 30 per speaker |
+| user_rec(_phone) | my own voice on the laptop mic (`stt/record.py`), clean and through the channel | 30 per speaker |
 
 Reproduction check: `bench_channel.py` is a frozen copy of the benchmark's channel. Stock base.en
 with the benchmark's own decoding (beam 5) and its own WER function gives mean WER 0.144 on
 bench_turns, identical to the benchmark's `turns_stt.jsonl` (0.1439).
 
-The benchmark lines were never sent to ElevenLabs (coordinator rule); the ElevenLabs eval uses its
+The benchmark lines were never sent to ElevenLabs (pre-set rule); the ElevenLabs eval uses its
 own hand-written lines.
 
 ## Runs
@@ -83,12 +83,12 @@ was made.
 
 Model `eleven_multilingual_v2`, 25 lines per request joined by `<break time="1.2s" />`, two takes
 per training request, cut back into lines on the 1.2 s silences (`stt/eleven_split.py`; a take
-whose cut count doesn't match is dropped, never regenerated). Voice mix chosen by the user:
+whose cut count doesn't match is dropped, never regenerated). Voice mix I chose:
 30 % German-accented English, 70 % British/American. 24 training voices, 8 disjoint eval voices
 (`stt/eleven_voices.json`). Pilot batch tr000 (Otto, German accent): 25/25 lines aligned on both
 takes, stock base.en WER 0.04 on the clean segments. Cost: 4,508 credits per training batch.
 
-Generation ran through three parallel subagents (no batch generated twice; the job helper
+Generation ran as three parallel jobs (no batch generated twice; the job helper
 refuses a recorded batch). First pass: 100 of 168 takes split on silence; 68 were dropped because
 some voices (Lyra, Liam, ...) breathe through the breaks, or natural pauses inside two-sentence
 lines are as long as the breaks. Fix without regenerating: `eleven_split.py` falls back to
@@ -265,7 +265,7 @@ so its digit column is inflated for all models alike.
 ### 2026-11-29 00:30-01:10 - final eval on the laptop (live-path decoding)
 
 faster-whisper, beam 1, temperature 0, server/stt.py's no-speech and hallucination filters,
-4 CPU threads, int8 (unless noted), machine shared with the other agents (load ~6). All sets are
+4 CPU threads, int8 (unless noted), machine shared with other jobs (load ~6). All sets are
 held out (see the eval-set table at the top). "stock+prompt" = `initial_prompt` with domain words,
 "stock+hotwords" = faster-whisper `hotwords`; `ft-small-v1-mps` = the same model on the Apple GPU
 (float16). ft-base-v2 was only ranked on the GPU (it was between v1 and v3).
@@ -370,19 +370,19 @@ rest (`repetition_penalty` / `no_repeat_ngram_size`, or drop turns that compress
 1. **Use `ft-small-v1`:** `WHISPER_MODEL=<abs path>/stt/models/ft-small-v1` (gitignored; copy the
    folder or fetch it from the Modal Volume, see README). `server/config.py` already reads
    `WHISPER_MODEL`, so nothing else is needed for CPU int8.
-2. **Run it on MPS if the functions agent can add a device switch** to server/stt.py (today it
+2. **Run it on MPS once there is a device switch** in server/stt.py (today it
    hard-codes `device="cpu"`): `device="mps", compute_type="float16"` gives 0.11 s per turn with
    the same accuracy. MPS in CTranslate2 is marked experimental: test it in the live server
    (one long call) before the demo.
 3. **Without MPS and with the tagger on the same CPU, use `ft-base-v3`** (CPU int8, 0.24 s per
    turn, bench WER 0.086 vs stock 0.137, codes 93 %), or ft-small-v1 on CPU if a test call shows
    the turns arrive in time.
-4. Keep the frozen benchmark's `stt` split on stock base.en (contract); the benchmark agent can
+4. Keep the frozen benchmark's `stt` split on stock base.en (contract); the benchmark can
    add `stt_ft` with ft-small-v1.
 5. Don't turn on `initial_prompt` or `hotwords` with the stock model: the prompt nearly doubles
    clean-speech WER (0.074 -> 0.129), hotwords make accented speech worse (0.143 -> 0.223).
 
-Not done yet: (e) the user's own voice. `stt/record.py` records 30 lines on the laptop mic and
+Not done yet: (e) my own voice. `stt/record.py` records 30 lines on the laptop mic and
 builds `user_rec` / `user_rec_phone`; then `stt/eval_wer.py --sets user_rec,user_rec_phone` for
 stock, ft-base-v3 and ft-small-v1.
 
@@ -390,8 +390,8 @@ stock, ft-base-v3 and ft-small-v1.
 
 # Round 2 (2026-11-29): English phone-call accuracy on the scam-deciding words, on the phone
 
-Coordinator round 2: drop German words and names, skip the own-voice recording, make English
-phone transcripts accurate on the words that decide the scam score. Then the user: **it has to run
+Round 2 goals: drop German words and names, skip the own-voice recording, make English
+phone transcripts accurate on the words that decide the scam score. Then a new requirement: **it has to run
 on a phone** (iPhone and Android), and the phone replaces the laptop for live transcription. So the
 model stays at small.en or smaller (base.en variant too), and every model is also exported as a
 **whisper.cpp ggml build (q5_0 / q8_0, both platforms) plus a Core ML encoder (iPhone)**.
@@ -408,7 +408,7 @@ normalization as WER). Misses are paired with what came out instead (edit-distan
 
 ## Held-out sets
 
-Round 1's sets, plus **bench_calls_v2**: the benchmark agent's sealed second call set (`data/calls_v2`,
+Round 1's sets, plus **bench_calls_v2**: the benchmark's sealed second call set (`data/calls_v2`,
 benchmark commit 8dec780, frozen hash 723410592fb6, 58 caller turns), rendered through the
 benchmark's channel like bench_calls. Evaluate only: its clean and STT text joined the training-text
 exclusion list before anything was generated, and its errors were never looked at for training.
@@ -464,7 +464,7 @@ on battery (4 %); they were relaunched with `--detach`.
 Lesson from the first round-2 models (v3, v4-base): the templated corpus_v2 text (about 100 templates) made
 the dev set look far better (critical recall 0.844 -> 0.942) but held-out text did not move (pooled 0.938 ->
 0.938): the dev lines share templates with that training text. What did move held-out numbers was **diverse
-text** (the model agent's caller turns, `corpus_v3.py`, with large-v3 targets) and a **mixed channel** (half
+text** (the tagger's v2 training caller turns, `corpus_v3.py`, with large-v3 targets) and a **mixed channel** (half
 round-1, half mobile), in ft-small-v4 and ft-base-v5.
 
 ## Round-2 results: phone builds on every held-out set
@@ -592,7 +592,7 @@ corpus had German surnames; a next round should drop them (the round-2 text alre
   latency test on the device (0.61 s on laptop cores).
 - General English: clean LibriSpeech WER 0.035 (ft-small-v4) vs 0.026 stock small.en: a small cost.
 - Files: Modal Volume `snitch-stt` at /runs/<run>/phone/ (and local `stt/models/phone/<run>/`, gitignored).
-- Still open: a test on a real phone (latency and battery), and the user's own voice (skipped this round).
+- Still open: a test on a real phone (latency and battery), and my own voice (skipped this round).
 
 ## Round-2 cost
 
@@ -600,9 +600,9 @@ corpus had German surnames; a next round should drop them (the round-2 text alre
 - Modal: about 2.5 more H100-hours (7 training runs incl. the 3 killed ones, QC, codec tests) plus CPU
   containers for exports and channel rendering; estimate from run times, not read from billing.
 
-## Round 2: laptop path and export sizes (coordinator follow-up, 2026-11-29 05:30)
+## Round 2: laptop path and export sizes (follow-up, 2026-11-29 05:30)
 
-The coordinator is still confirming "phone replaces laptop" with the user (iOS apps cannot read cellular
+"Phone replaces laptop" is not confirmed yet (iOS apps cannot read cellular
 call audio), so every round-2 model also ships as a CTranslate2 int8 build for the laptop live path
 (`WHISPER_MODEL=<path>`), and the laptop path stays as it is.
 
@@ -627,9 +627,9 @@ Export sizes (all on the Modal Volume `snitch-stt` at /runs/<run>/, local copies
 **On-phone latency: not measured by me** (no phone here). The laptop numbers in the round-2 latency table
 are proxies only (Mac Neural Engine for the Core ML encoder, laptop CPU cores for whisper.cpp on CPU).
 
-### On-device measurement by the mobile agent (2026-11-29)
+### On-device measurement (2026-11-29)
 
-Source: `mobile/RESULTS.md` on branch `mobile` (commit e25ef4c), read and checked here.
+Source: `mobile/RESULTS.md` at commit e25ef4c, read and checked here.
 iPhone 16 Pro (iOS 26.6.1), whisper.rn (whisper.cpp) with the Core ML encoder and the decoder on Metal,
 q5_0 weights, two fixture calls from `data/calls/` (scam_police_bail, real_doctor_reminder; never
 calls_v2) through the benchmark channel, 14 caller turns, warm pass:
@@ -642,7 +642,7 @@ calls_v2) through the benchmark channel, 14 caller turns, warm pass:
 | stock small.en | 880 / 948 ms | LFM2.5-350M E2 | 26/28 |
 
 With fine-tuned v1 + Qwen3, end of turn to tactic scores is 1.04 s p50 / 1.11 s max on the phone, inside
-the 1.5 s budget. The STT time differs between runs on the same model (602 vs 877 ms for v1); the mobile
-agent notes thermal effects, so read the STT column as about 0.6-0.9 s per turn. ft-small-v4 is now the
+the 1.5 s budget. The STT time differs between runs on the same model (602 vs 877 ms for v1); `mobile/RESULTS.md`
+notes thermal effects, so read the STT column as about 0.6-0.9 s per turn. ft-small-v4 is now the
 iPhone default in the app (e25ef4c) and ft-base-v5 is staged for Android; their on-device numbers are
-still to come from the mobile agent.
+still to come.

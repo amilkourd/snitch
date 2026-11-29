@@ -1,6 +1,6 @@
 """Fixtures for test/risk.test.ts: random calls scored by the laptop's server/risk.py.
 
-    uv run --with numpy python test/make_risk_fixtures.py /path/to/functions-worktree > test/risk_fixtures.json
+    uv run --with numpy python test/make_risk_fixtures.py /path/to/repo-root > test/risk_fixtures.json
 """
 import json
 import random

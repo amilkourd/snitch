@@ -1,7 +1,7 @@
 # Use case: Snitch scam-tactic tagger
 
 Answers to the distil-hackathon Phase 1 questions, taken from docs/CONTRACT.md,
-docs/SPEC.md and GEMINI.md (the coordinator session gave the task; no live interview).
+docs/SPEC.md and the project brief (no live interview).
 
 - **Task in one sentence:** tag one caller turn of a phone call to an older person with the
   scam tactics it contains (10 tactics, several allowed per turn).
@@ -18,7 +18,7 @@ docs/SPEC.md and GEMINI.md (the coordinator session gave the task; no live inter
 - **Data:** 44 hand-written seeds from the spec (labels fixed to the contract) plus 18
   STT-style seeds for the trap cases, in data/train.jsonl. No real call data (we never store
   transcripts). The benchmark set (data/test.jsonl, data/bench/, data/calls/) is held out from
-  this agent entirely.
+  training entirely.
 - **Costly mistakes:** missing a scam before the money ask (a missed red), and raising red on
   a real call that looks like a scam: the real bank fraud team, a grandchild borrowing 50 euros,
   a pharmacy pick-up, a hospital reporting a fall. False alarms on look-alikes break trust.

@@ -58,7 +58,7 @@ from server.tagger import ON_THRESHOLD, TACTICS
 Level = Literal["green", "orange", "red"]
 Claim = Literal["relative", "police", "bank", "official", "none"]
 
-# ---- constants (owned by the functions agent) ----------------------------------------------
+# ---- constants -----------------------------------------------------------------------------
 ORANGE_THRESHOLD = 0.5
 RED_THRESHOLD = 0.8
 ORANGE_WEIGHT = 0.79  # keeps orange-only evidence below RED_THRESHOLD

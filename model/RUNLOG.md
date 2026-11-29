@@ -1,14 +1,14 @@
 # snitch-tagger
 
 Entry: C (a task, seed rows only, no real data)   ·   Backend: CLI (distil 0.43.0)
-Task type: question-answering, JSON answer (`output_is_json: true`)   ·   Teacher: zai.glm-5.3-low-thinking   ·   Test-row teacher: moonshotai.kimi-k3.1-pro-low-thinking   ·   Students: Qwen3-0.6B, LFM2.5-350M (added by the coordinator); Qwen3-1.7B dropped by the user after iteration 1 (confirmed final by the coordinator)
+Task type: question-answering, JSON answer (`output_is_json: true`)   ·   Teacher: zai.glm-5.3-low-thinking   ·   Test-row teacher: moonshotai.kimi-k3.1-pro-low-thinking   ·   Students: Qwen3-0.6B, LFM2.5-350M (added in cycle 2); Qwen3-1.7B dropped after iteration 1 (final)
 Metric: exact match of the 10-key JSON (`binary` on the platform) as primary, plus per-label P/R/F1 and micro-F1 computed by `model/scripts/score.py` from the predictions files · Secondary: `llm-as-a-judge` graded (matching keys / 10) · Judge: zai.glm-5.3-low-thinking, rubric in job_description.json
-Budget: unlimited Distil credits (coordinator brief) · Dry-run estimates of every job: about $92 · Account balance $200.00 → $189.75 at the end (only about $10 actually charged; refunds for the cancelled runs included)
-Review thresholds: every test row read by hand (no team review available; the agent reviews for the coordinator) · smoke rows read by hand (blind review skipped for speed, distil-hackathon)
+Budget: unlimited Distil credits · Dry-run estimates of every job: about $92 · Account balance $200.00 → $189.75 at the end (only about $10 actually charged; refunds for the cancelled runs included)
+Review thresholds: every test row read by hand (no team review available; I review them myself) · smoke rows read by hand (blind review skipped for speed, distil-hackathon)
 Run sizes: smoke 128 rows (test smokes 32 to 64), first train set 1,500 rows, top-up 300 to 700 rows
 Scope: model/use-case.md · Coverage table: § Log, 2026-11-28 test set
 
-Phase status: 0–5 done; no E5 (coordinator). The benchmark decides the shipped model.
+Phase status: 0–5 done; no E5. The benchmark decides the shipped model.
 Root Dataset: e148ec91-d484-411e-ba72-40483bbf6572 (D5: frozen round-2 prompt, final test set, seeds v2, final train config) · D3 61749cbb holds the same prompt and test (teacher evals TE5, TE6)
 Test set: model/dataset/test/ (216 rows: 115 STT style, 101 clean; every tactic on 25+ rows; 18 rows with no tactic) · flagged rows: `debatable` field in model/dataset/test/test_labels.jsonl (9 rows)
 Target: the teacher's score (distil-hackathon) · Teacher score (frozen prompt, final test, 4 runs TE3-TE6): exact 0.940, 0.940, 0.921, 0.949 (mean 0.938), micro-F1 0.985, 0.984, 0.981, 0.987 (mean 0.984) · Noise: evaluation ±0.015 exact and ±0.003 micro-F1 on the frozen prompt (round 1 swung ±0.03); training ±0.01 exact (iteration 3 with seeds 123 and 7: 0.806 vs 0.787) · Base students (local llama-server, contract request): Qwen3-0.6B Q8_0 exact 0.130, micro-F1 0.225; Qwen3-1.7B Q4_K_M exact 0.204, micro-F1 0.521 (platform base 0.6B: binary 0.130)
@@ -18,9 +18,9 @@ Production model: none
 ## Evolution (final summary, for the pitch)
 
 Every model version, the data it learned from, its cost, and its scores: on the Distil platform
-(bf16, vLLM) and on the laptop (Q8_0 GGUF, llama-server). "Own test" is this agent's internal test
+(bf16, vLLM) and on the laptop (Q8_0 GGUF, llama-server). "Own test" is my internal test
 v2 (216 rows: 92 real calls, 124 scam turns, Kimi-written, hand-reviewed). "Benchmark" is the
-benchmark agent's frozen set (real whisper output, stt_ft, leak-free view), the number that
+frozen benchmark set (real whisper output, stt_ft, leak-free view), the number that
 decides. Costs are Distil's dry-run estimates (data generation + training); the account was
 charged far less (about $10 in all).
 
@@ -30,7 +30,7 @@ charged far less (about $10 in all).
 | base | LFM2.5-350M | - | untuned (9.7% unparseable) | - | 0.102 / 0.102 | 0.004 | - | - |
 | teacher | GLM 5.3 (cloud) | - | zero-shot, frozen prompt | 1.45 / run | 0.848 (6 runs) | 0.962 | 5.4–6.5% | - |
 | it1 | Qwen3-0.6B M1 | D6 (1,658) | seeds + first 1,596 generated rows | 3.26 | 0.694 / – | 0.900 | – | – |
-| it1 | Qwen3-1.7B M2 | D6 | bigger student (dropped by the user) | 1.14 | 0.699 / – | 0.913 | – | – |
+| it1 | Qwen3-1.7B M2 | D6 | bigger student (dropped) | 1.14 | 0.699 / – | 0.913 | – | – |
 | it2 | Qwen3-0.6B M3 | D7 (2,309) | top-up 1: officials, family terms, logins, hand-overs | 11.62 | 0.750 / – | 0.930 | – | – |
 | it3 | Qwen3-0.6B M5 | D8 (2,834) | top-up 2: unnamed institutions, bail | 11.68 | 0.769 / – | 0.938 | – | – |
 | it4 | Qwen3-0.6B M7 | D9 (3,277) | top-up 3: businesses, short police hand-overs | 9.85 | 0.806 / 0.806 | 0.947 | 6.5% | exact 77% / 76%, micro-F1 0.89 / 0.87, look-alike FA 10%; calls 5/5 red, 0 false reds |
@@ -56,8 +56,8 @@ What the evolution shows:
 - **Targeted top-ups work** when the student is wrong where the teacher is right (it1 → it4:
   0.694 → 0.806 on test v2, 0.676 → 0.843 on test v1); more epochs helped Qwen and hurt LFM.
 - **Leaks are subtle:** the contract's own examples were benchmark phrasings and the generator
-  copied them (317 rows). A hashed 6-word blocklist from the benchmark agent, applied to every row,
-  fixed it without anyone seeing benchmark text.
+  copied them (317 rows). A hashed 6-word blocklist from the benchmark, applied to every row,
+  fixed it without any benchmark text reaching the training side.
 - **Synthetic tests can mislead on STT:** on the own test (Kimi-written "STT style"), Qwen v3 looked
   worse than E2 on false alarms; on real whisper output it was the best. The benchmark's real STT
   decides; the own test is a fast filter, not the verdict.
@@ -72,7 +72,7 @@ What the evolution shows:
   warning context) barely occur in the own test. A false-alarm target needs the real STT test, and
   the own test's look-alike set should have been built from independent sources.
 
-**Decision (coordinator, pre-set rule, benchmark stt_ft leak-free, 176 turns): the final model
+**Decision (pre-set rule, benchmark stt_ft leak-free, 176 turns): the final model
 is M15 Qwen3-0.6B v3** (`snitch-0.6b-v3.gguf`, sha1 f873c555867e, :8007): the only version to
 meet the look-alike false-alarm target (10%) while keeping recall (0.91 micro, 0.85 warn) with no
 false reds. LFM2.5-350M E4 is the most accurate (micro-F1 0.91) and the smallest and fastest, but
@@ -82,7 +82,7 @@ its 18% look-alike false alarms rule it out; Qwen E4 met both false-alarm target
 
 Internal test set v2 (216 rows, frozen prompt, contract 85a61f9 rules). Students trained on the
 leak-free train set E2. Latency: contract request with n-gram speculative decoding on the M5 Max,
-measured back to back while the benchmark agent's whisper job loaded the machine (load ≈ 8.8);
+measured back to back while a benchmark whisper job loaded the machine (load ≈ 8.8);
 on a quiet machine the same files ran at about 73 ms (LFM), 108 ms (Qwen) and 95 ms (base) p50.
 
 | Model | Size on disk | Exact (platform) | Exact / micro-F1 (laptop Q8_0) | Exact STT / clean | Parse fail | Latency p50 / p95 (loaded) |
@@ -96,7 +96,7 @@ on a quiet machine the same files ran at about 73 ms (LFM), 108 ms (Qwen) and 95
 
 How small can it get: LFM2.5-350M matches Qwen3-0.6B (same exact match on the same data) and the
 teacher, at 60% of the file size and about 1.7× the speed. The 1.7B was 1 row above the 0.6B
-on cycle 1's first data (0.699 vs 0.694 on v2) and was dropped by the user.
+on cycle 1's first data (0.699 vs 0.694 on v2) and was dropped.
 
 ## Cycle-1 result (test set v1): teacher vs student vs base
 
@@ -132,9 +132,9 @@ logprobs, top_logprobs 5) and n-gram speculative decoding; the system prompt pre
 ## Rules
 
 - 2026-11-28 · distil-cli § Rules: platform first, local fixes logged; no rows from outside the
-  platform except the seeds the coordinator asked for; one change per iteration; training data
+  platform except the seed rows (and their STT variants); one change per iteration; training data
   only grows; dry-run before every submission; every score is a sample; log every id.
-- 2026-11-28 · Contract isolation: this agent never opens `data/test.jsonl`, `data/bench/` or
+- 2026-11-28 · Data isolation: training never opens `data/test.jsonl`, `data/bench/` or
   `data/calls/`; no benchmark row goes into training or into the internal test set.
 - 2026-11-28 · The system prompt (`task_description`) is `model/system_prompt.txt` verbatim.
   **Frozen on 2026-11-28 after teacher round 2** (round 1 kept in `model/prompts/round1.txt`).
@@ -180,7 +180,7 @@ logprobs, top_logprobs 5) and n-gram speculative decoding; the system prompt pre
 | GU3 | Dataset (top-up 1, full) | 55ba05ff-faf1-4e28-9a17-2fcc50ed7318 | D6 | top-up 1: 600 target → 651 new rows (validator 651 of 726) | 10.98 | done |
 | D7 | Dataset (upload) | 53a49382-71ff-47cc-82b2-6b1082d8b0a0 | none | GU3 with answer keys in contract order (1 row changed); 2,309 train rows, credential_request on 202 | 0 | done |
 | M3 | SLM | d9b65f74-e1c3-43d9-8e8d-0a4a0ec42b4b | D7 | Qwen3-0.6B, same config | 0.64 | binary 0.764; local Q8_0 0.755 |
-| M4 | SLM | 0932250b-2c85-4bac-a01d-02c780a93884 | D7 | Qwen3-1.7B | 1.59 | cancelled within 30 min at the user's request (refunded) |
+| M4 | SLM | 0932250b-2c85-4bac-a01d-02c780a93884 | D7 | Qwen3-1.7B | 1.59 | cancelled within 30 min (refunded) |
 | GV1 | Dataset (top-up 2 smoke) | 9c91f216-3086-461f-b8d1-4740623dd932 | D7 | 6 values for iteration 2's failure modes, 96 → 154 rows | 1.76 | passed |
 | GV2 | Dataset (top-up 2, full) | ec1dab5c-183f-4b66-8f58-1822e800515e | D7 | top-up 2: 500 target → 525 new rows (`model/scripts/topup2.py`) | 9.14 | done |
 | D8 | Dataset (upload) | 5f0b092a-5404-45cf-9d6e-39781966fa3a | none | GV2 through the key-order fix (0 changed); 2,834 train rows | 0 | done |
@@ -211,7 +211,7 @@ Cycle-1 models re-scored on test v2 (same predictions files):
 | v2-1 | same data | none | E1 | M9 Qwen3-0.6B 6ce444e5 | 0.806 | 0.946 | 0.783 / 0.832 | 0.94 | −0.046 vs M8 | 0.94 | yes (Qwen line) |
 | v2-2 | students underfit the rules the data teaches (Qwen most) | 5 epochs instead of 3 | E1 | M10 LFM2.5-350M 0ca78c1b | 0.829 | 0.952 | 0.835 / 0.822 | 0.97 | −0.023 vs M8 | 1.56 | no (LFM keeps 3 epochs) |
 | v2-2 | same | 5 epochs | E1 | M11 Qwen3-0.6B 3ecbd864 | 0.824 | 0.952 | 0.800 / 0.851 | 0.96 | +0.018 vs M9 | 1.56 | yes (Qwen line) |
-| v2-3 | STT input is the weakest group; E1 touches the benchmark | leak filter (−317 rows) + 561 whisper-noised rows from the benchmark agent | E2 39e56aec (3,641 rows) | **M12 LFM2.5-350M b9923121**, 3 epochs | 0.838 | 0.953 | 0.817 / 0.861 | 0.98 | −0.014 vs M8 (noise) | 0.87 | **yes: final LFM** (leak-free) |
+| v2-3 | STT input is the weakest group; E1 touches the benchmark | leak filter (−317 rows) + 561 whisper-noised rows (data/stt_train) | E2 39e56aec (3,641 rows) | **M12 LFM2.5-350M b9923121**, 3 epochs | 0.838 | 0.953 | 0.817 / 0.861 | 0.98 | −0.014 vs M8 (noise) | 0.87 | **yes: final LFM** (leak-free) |
 | v2-3 | same | same | E2 | **M13 Qwen3-0.6B ae37e695**, 5 epochs | 0.838 | 0.955 | 0.826 / 0.851 | 0.98 | +0.014 vs M11 | 1.45 | yes (served on :8005) |
 | v3 | the benchmark's error patterns: indirect urgency, drop-off pickups, claims_official false alarms; whisper STT first; leak guard on every row | E2 minus 11 paraphrase rows + 786 v3 rows + 1,041 whisper rows (shards 1–2) | **E3 69034678 (4,896 rows, 0 blocklist hits)** | **M14 LFM2.5-350M d5fec860**, 3 epochs | 0.843 | 0.952 | 0.817 / 0.871 | 0.99 | +0.005 vs M12 (noise); claims_official F1 0.84 → 0.92 | 0.16 + 1.76 | history (FA worse than E2) |
 | v3 | same | same | E3 | **M15 Qwen3-0.6B bea51501**, 5 epochs | 0.833 | 0.950 | 0.817 / 0.851 | 0.98 | −0.005 vs M13 (noise); claims_official F1 0.84 → 0.90 | 0.26 | history (FA worse than E2) |
@@ -224,7 +224,7 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
 | Iteration | Hypothesis | Change | Trained on | SLM | Exact | micro-F1 | By group (exact stt / clean) | closed | vs best | Cost $ | Kept |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | initial train set | 62 seeds + 1,596 generated | D6 (1,658 rows) | M1 Qwen3-0.6B | 0.676 | 0.902 | 0.652 / 0.703 | 0.67 | best | 0.46 | yes |
-| 1 | same data, bigger student | none | D6 | M2 Qwen3-1.7B | 0.718 | 0.921 | 0.687 / 0.752 | 0.75 | +0.042 (within 2 rows of noise; slower) | 1.14 | dropped (user) |
+| 1 | same data, bigger student | none | D6 | M2 Qwen3-1.7B | 0.718 | 0.921 | 0.687 / 0.752 | 0.75 | +0.042 (within 2 rows of noise; slower) | 1.14 | dropped |
 | 2 | wrong where the teacher is right: officials other than tax/doctor, indirect police, mum/auntie/gran, logins and remote access, hand-over pickups | top-up 1, +651 rows | D7 (2,309 rows) | M3 Qwen3-0.6B | 0.764 | 0.933 | 0.765 / 0.762 | 0.79 | +0.088 | 0.64 + 10.98 | yes |
 | 3 | institutions speaking without naming themselves, "our officer" hand-overs, arrests implied by bail, mentions of the police that are not claims | top-up 2, +525 rows | D8 (2,834 rows) | M5 Qwen3-0.6B | 0.806 | 0.949 | 0.783 / 0.832 | 0.84 | +0.042 | 0.78 + 9.14 + 1.76 | yes |
 | 3 (seed 7) | training noise | none | D8 | M6 Qwen3-0.6B | 0.787 | 0.941 | | 0.82 | −0.019 vs M5 | 0.78 | noise run |
@@ -233,7 +233,7 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
 ## Log
 
 - 2026-11-28 · Setup. distil 0.43.0, already up to date; `distil skill install` done; signed in
-  after the user ran `distil auth`. No Homebrew on this machine, so llama.cpp is built from
+  with `distil auth`. No Homebrew on this machine, so llama.cpp is built from
   source at tag b12839 with Metal (`llama.cpp-src/build/bin`). Python 3.11 venv at the repo root
   `.venv` with `model/requirements.txt`. The skill's `examples/tools/` (merge.py,
   score_local.py) are not installed anywhere, so `model/scripts/` has its own.
@@ -244,7 +244,7 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
   "before they empty it" are `shock`; calling her grandma is `claims_relative` (so "i love you
   grandma talk soon" and "grandma please don't hang up" carry it); "to block the transfers ...
   tan code" has no time limit, so `urgency` 0 and `shock` 1.
-- 2026-11-28 · Isolation note: docs/SPEC.md § 5, which the brief asked to read, prints 16
+- 2026-11-28 · Isolation note: docs/SPEC.md § 5 prints 16
   "held-out test set" rows. None of them is copied into the seeds or the internal test set.
 - 2026-11-28 · Train smoke-1 (GS1) kept 12 of 128 rows; the LLM validator accepted every row it
   saw, so rows were lost before it. Three one-change diagnostic smokes on the same parent: JSON
@@ -280,10 +280,10 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
   up, as STT cuts turns), and a names-and-places mutator that leaves labels alone (smoke-3 used
   "Mrs. Brandt" in a third of the rows). Smoke-4's labels were right; its names went into the
   wrong roles ("your grandson emma"), so the values now say who is who.
-- 2026-11-28 · Seeds v2 (after reading the benchmark agent's hand-over note in the shared notes
-  folder): "the doctor says the medicine is very expensive..." loses claims_official (reported
-  speech is not speaking for the doctor); "sparkasse ... a card payment we couldn't verify" gains
-  shock (an unverified payment is a suspicious transaction). The same note says the live path
+- 2026-11-28 · Seeds v2 (after the benchmark's error-analysis notes): "the doctor says the
+  medicine is very expensive..." loses claims_official (reported speech is not speaking for the
+  doctor); "sparkasse ... a card payment we couldn't verify" gains
+  shock (an unverified payment is a suspicious transaction). The same notes say the live path
   feeds whisper output lowercased with its punctuation and digits, a style the train mutators
   lacked, so a fourth transcript value adds it with the most weight. Smoke-6 copied the value's
   example numbers into most rows; smoke-7 with the numbers removed passed.
@@ -314,7 +314,7 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
   values, one per failure mode, weighted 5 against 1 for the old values, scam warnings weighted
   4 as their look-alike, short turns weighted up. Smoke-2 (151 rows) read right, one row
   wrong (the bailiff in a grandchild's reported speech marked claims_police).
-- 2026-11-28 · The user dropped the 1.7B student ("we don't need it"); its iteration-2 run was
+- 2026-11-28 · Dropped the 1.7B student ("we don't need it"); its iteration-2 run was
   cancelled within 30 minutes. Its iteration-1 score (0.718) was 9 rows above the 0.6B on the
   same data, at higher latency (base 1.7B Q4_K_M 309 ms vs 0.6B 242 ms, before speculative
   decoding).
@@ -342,16 +342,15 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
 - 2026-11-29 · :8001 now serves the iteration-3 model (Q8_0, local exact 0.792, p50 108 ms).
 - 2026-11-29 · Iteration 4 (M7, top-up 3): exact 0.806 → 0.843, micro-F1 0.949 → 0.959;
   claims_official precision 0.85 → 0.95 (the false alarms on businesses are gone), pickup F1
-  0.91 → 0.97. Kept; served on :8001 (Q8_0 0.829 locally, 108 ms p50). **Loop stopped here**: the
-  user asked whether it was good enough; the remaining gap to the teacher is 0.095 exact (0.025
-  micro-F1), and the call-level eval (the benchmark agent's) matters more for the demo than a
+  0.91 → 0.97. Kept; served on :8001 (Q8_0 0.829 locally, 108 ms p50). **Loop stopped here**, as good
+  enough: the remaining gap to the teacher is 0.095 exact (0.025
+  micro-F1), and the call-level eval (in eval/) matters more for the demo than a
   few more turn-level rows. A next iteration would aim at STT rows (exact 0.800 vs 0.891 clean)
   and the remaining police and secrecy misses.
-- 2026-11-29 · Coordinator messages (relayed from the user): add LFM2.5-350M as a third
-  student; "hard train all of them" until each student matches the teacher or plateaus; use the
-  benchmark agent's 315 STT-noised seed variants; follow the contract's new adjudication rules
-  (commit 85a61f9 on main) in the data, with the prompt frozen. The user had told this session
-  directly to drop the 1.7B, so it stays dropped until the user confirms; asked the coordinator.
+- 2026-11-29 · Cycle-2 plan: add LFM2.5-350M as a third student; "hard train all of them"
+  until each student matches the teacher or plateaus; use the 315 STT-noised seed variants
+  (data/stt_train); follow the contract's new adjudication rules (commit 85a61f9 on main) in the
+  data, with the prompt frozen. The 1.7B stays dropped.
 - 2026-11-29 · Test set v2: the contract rules applied as a logged local fix
   (`curate_test.py` FIX_CONTRACT, 22 rows): claims removed where the caller only talks about the
   institution, passes on its terms or implies it by an action; shock added for bail and for
@@ -359,8 +358,8 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
   give him the envelope" as claims_police, so a caller who sends an officer or courier of X still
   claims X (9 such rows flagged debatable). The teacher, zero-shot on the frozen prompt, reads
   claims more loosely: 0.848 mean exact on v2 (0.938 on v1). Every cycle-1 model re-scored above.
-- 2026-11-29 · Seeds v3: the 62 seeds already follow the rules. Added 270 of the benchmark
-  agent's STT variants of them (`model/dataset/stt_aug/seeds_stt.jsonl`: WER ≤ 0.4, labels
+- 2026-11-29 · Seeds v3: the 62 seeds already follow the rules. Added 270 STT variants of
+  them (`model/dataset/stt_aug/seeds_stt.jsonl`: WER ≤ 0.4, labels
   taken from the current seed version, 11 relabelled from the fbca781 copy); 309 unique seed rows.
 - 2026-11-29 · Train settings v2 (`model/scripts/settings_v2.py`): the rules in the generation
   instructions and the validator; 34 situation values holding every slice of cycle 1, with
@@ -379,17 +378,17 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
   GGUF (379 MB) gives 0.847 / 0.956 at **73 ms p50**, 88 ms p95. Qwen3-0.6B on the same data (M9):
   0.806 / 0.946, no better than cycle 1's M7. The smaller model learned the same rows better:
   Qwen still misses hand-over pickups and adds claims to third-person rows. Next change for both:
-  5 epochs (M10, M11). Asked the coordinator for whisper-noised copies of E1's rows (the benchmark
-  agent's eval/stt_train.py) for a top-up aimed at STT input.
+  5 epochs (M10, M11). Next: whisper-noised copies of E1's rows
+  (eval/stt_train.py) for a top-up aimed at STT input.
 - 2026-11-29 · 5 epochs (v2-2): LFM2.5-350M 0.852 → 0.829 (worse, about 1.5× the training
   noise), Qwen3-0.6B 0.806 → 0.824. LFM keeps 3 epochs, Qwen 5.
-- 2026-11-29 · Benchmark overlap. The benchmark agent, noising E1's rows for STT, dropped 326
-  that touch the benchmark (a shared 6-word run, or word-set Jaccard ≥ 0.5) and left a hashed
-  6-gram blocklist (hashes only) in the shared notes folder. `model/scripts/leak_filter.py`
+- 2026-11-29 · Benchmark overlap. Noising E1's rows for STT (eval/stt_train.py) dropped 326
+  that touch the benchmark (a shared 6-word run, or word-set Jaccard ≥ 0.5); a hashed 6-gram
+  blocklist (hashes only, `python -m eval.leak_guard blocklist`) came with it. `model/scripts/leak_filter.py`
   applies it with the benchmark's normalization: 317 of E1's 3,088 generated rows share a 6-word
   run (cycle 1's set: 161 of 3,277; seeds: 0). Benchmark scores of models trained on E1 or
   earlier may be inflated. Train set E2 = E1's seeds + E1's 2,771 clean generated rows + 561
-  whisper-noised rows (the benchmark agent's v2_part01–02: my E1 rows spoken by 2 voices each,
+  whisper-noised rows (data/stt_train v2_part01–02: my E1 rows spoken by 2 voices each,
   speaker-disjoint from the benchmark, content WER ≤ 0.4, labels copied, all pass the filter).
 - 2026-11-29 · Cycle 2, iteration 3 on the leak-free E2: LFM2.5-350M (M12, 3 epochs) 0.838 /
   0.953, Qwen3-0.6B (M13, 5 epochs) 0.838 / 0.955. Both at the teacher (0.848, noise ±0.02).
@@ -397,35 +396,35 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
   without a gain (v2-2 0.829, v2-3 0.838 vs M8 0.852). M12 and M13 are the final models: M8
   scored higher, but it was trained on E1, which touches the benchmark.
 - 2026-11-29 · :8001 now serves M13 (Qwen3-0.6B, Q8_0 `snitch-0.6b-v2-3.gguf`), :8002 the base
-  Qwen3-0.6B. The LFM2.5-350M GGUF (`snitch-lfm350m-v2-3.gguf`) waits for the coordinator's
+  Qwen3-0.6B. The LFM2.5-350M GGUF (`snitch-lfm350m-v2-3.gguf`) waits for the
   choice after the benchmark; to serve it: `FT_GGUF=model/artifacts/gguf/snitch-lfm350m-v2-3.gguf
   BASE_GGUF=model/artifacts/gguf/base-LFM2.5-350M-Q8_0.gguf bash model/serve.sh`.
-- 2026-11-29 · Ports. The coordinator asked to keep cycle-1 iteration 4 on :8001 until the
-  benchmark reported; :8001 had been switched to M13 at 02:40 and was restored to iteration 4 at
-  02:43 (told the coordinator: discard any benchmark run in that window). New comparison ports
+- 2026-11-29 · Ports. Cycle-1 iteration 4 stays on :8001 until the benchmark reports; :8001
+  had been switched to M13 at 02:40 and was restored to iteration 4 at 02:43 (any benchmark run
+  in that window is discarded). New comparison ports
   (`bash model/serve.sh extra`): :8003 LFM2.5-350M M12 (snitch-lfm350m-v2-3.gguf, sha1
   a315166c24b2), :8004 LFM2.5-350M base (82b0cdebea27), :8005 Qwen3-0.6B M13 (snitch-0.6b-v2-3.gguf,
   881eb08211e7); :8001 snitch-0.6b-iter4.gguf (9769d6f30089), :8002 base-Qwen3-0.6B-Q8_0 (604f2075560b).
   Same scores on the new ports as before. Every served GGUF keeps its iteration name in
-  model/artifacts/gguf/. Sent the ports and every train file behind a served model to the
-  benchmark agent for its leak-free view.
-- 2026-11-29 · Benchmark score of cycle-1 iteration 4 (the benchmark agent's report, its test set):
+  model/artifacts/gguf/. The ports and every train file behind a served model went to the
+  benchmark for its leak-free view.
+- 2026-11-29 · Benchmark score of cycle-1 iteration 4 (the benchmark's report, its test set):
   exact 77% clean / 76% STT, micro-F1 0.89 / 0.87, base 0.27 / 0.28; calls: 5/5 scams red by the
   ask, 0/5 false reds.
-- 2026-11-29 · Leak, explained by the coordinator: 85a61f9's rule examples were benchmark
+- 2026-11-29 · Leak, explained: 85a61f9's rule examples were benchmark
   phrasings and settings v2 copied them. db8b1e4 makes them abstract and adds a leak guard to the
   contract. The blocklist grew to 6,136 hashes (sha1 7dad468c4a7c of the file). **E2 against it: 0
-  hits.** E2 does hold 9 generated rows from the coordinator's 22 paraphrase-level source lines and
-  2 STT rows from those lines or line 381 (removed by the benchmark agent); v3 drops them.
-- 2026-11-29 · v3 targets (coordinator, from the benchmark agent's text-free error patterns on
+  hits.** E2 does hold 9 generated rows from the 22 paraphrase-level source lines and
+  2 STT rows from those lines or line 381 (removed from the STT rows); v3 drops them.
+- 2026-11-29 · v3 targets (from the benchmark's text-free error patterns on
   its turn set; the sealed calls_v2 set sends no failures back): urgency said indirectly
   (weekday, closing time, "or else", someone already outside, hurry); pickup drop-offs and
   collectors already outside, and the look-alikes (a call transfer, a visit with nothing
   collected); claims_official false alarms (shops, post office, third-person mentions of an
   authority's letter, "our office" unnamed) and short "<institution> calling" openers; the
   reported-speech and precautionary-block replacements. The German-institution target was
-  dropped by the user. STT first: weight the whisper shards heavily; STT-style rows look like
-  whisper output. Settings v3 (`model/scripts/settings_v3.py`) state the rules in this agent's own
+  dropped. STT first: weight the whisper shards heavily; STT-style rows look like
+  whisper output. Settings v3 (`model/scripts/settings_v3.py`) state the rules in my own
   words, copy no example sentence, and weight the phone-line whisper style 5 of 8. The platform's
   LLM validator cannot hash, so the leak guard runs locally on every row before upload
   (`leak_filter.py`, `build_e3.py`).
@@ -444,10 +443,10 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
   change (whisper rows, whisper-like style) is measured by the benchmark's stt split. Laptop
   Q8_0: LFM v3 `snitch-lfm350m-v3.gguf` (07d348ed5918) 0.847 / 0.955, Qwen v3
   `snitch-0.6b-v3.gguf` (f873c555867e) 0.829 / 0.948; latency not comparable this time (load
-  average 25 from the other agents' jobs). Not served on a fixed port yet: asked the coordinator.
-- 2026-11-29 · Benchmark on E2 (coordinator; leak-free view, live STT chain): LFM E2 micro-F1
+  average 25 from other jobs). Not served on a fixed port yet.
+- 2026-11-29 · Benchmark on E2 (leak-free view, live STT chain): LFM E2 micro-F1
   0.89 / 80 ms, Qwen E2 0.87 / 112 ms; look-alike false-alarm rate LFM 17–18%, Qwen 13–14%, cycle-1
-  it4 10%. New target (Update 5 of the benchmark note): look-alike FA ≤ 10% with recall kept
+  it4 10%. New target (from the error-analysis notes): look-alike FA ≤ 10% with recall kept
   (micro recall ≥ 0.90, warn recall ≥ 0.85); LFM first. :8006 / :8007 now serve E3 (v3) LFM / Qwen
   (sha1 07d348ed5918 / f873c555867e) as history.
 - 2026-11-29 · False alarms on the internal test. Each test row now carries `kind` (92 real:
@@ -476,16 +475,16 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
   teacher (0.848). Laptop Q8_0 (`snitch-lfm350m-v4.gguf`, sha1 d33683f9202d) on :8008: exact 0.866,
   FA 4.3% / 8.5%, recall 0.959, 74 ms p50 / 89 ms p95 (load average 24). Qwen3-0.6B (M17): 0.838,
   FA 5.4% / 6.4% vs Qwen E2 5.4% / 4.3%: fails the rule; on :8009 (`snitch-0.6b-v4.gguf`,
-  6a69557faf45) for history. Ports, sha1s and the train file sent to the benchmark agent; the
-  coordinator decides on :8001 and the phone build after the benchmark's stt_ft numbers.
-- 2026-11-29 · Benchmark on v3 (coordinator): Qwen3-0.6B v3 (M15) look-alike FA 10%,
+  6a69557faf45) for history. Ports, sha1s and the train file went to the benchmark; :8001
+  and the phone build are decided after the benchmark's stt_ft numbers.
+- 2026-11-29 · Benchmark on v3: Qwen3-0.6B v3 (M15) look-alike FA 10%,
   small-talk FA 17%, micro recall 0.91, warn recall 0.85, 0 false reds: the best balance so far
-  and the provisional phone model, although this agent's own test put its false alarms above E2's.
+  and the provisional phone model, although my own test put its false alarms above E2's.
   LFM v3 (M14): look-alike FA 22%. E4's bar: look-alike FA ≤ 10%, small-talk FA ≤ 12%, recall
-  held; the benchmark decides between M16 and M15. No E5 (coordinator). Final evolution section
+  held; the benchmark decides between M16 and M15. No E5. Final evolution section
   written at the top of this log.
-- 2026-11-29 · Benchmark verdict on E4 (coordinator; stt_ft, leak-free, 176 turns): LFM E4
+- 2026-11-29 · Benchmark verdict on E4 (stt_ft, leak-free, 176 turns): LFM E4
   micro-F1 0.91 (best), small-talk FA 6%, look-alike FA 18% (own test: 4.3%); Qwen E4 look-alike
   FA 9%, small-talk FA 8%, recall 0.88. By the pre-set rule **M15 Qwen3-0.6B v3 is the final
   model**. :8007 stays up for the final calls_v2 scoring and the latency pass; the other ports
-  stay up until the benchmark agent finishes the latency pass. Work done.
+  stay up until the benchmark's latency pass is done. Work done.

@@ -1,4 +1,6 @@
-# Snitch
+# Snitch: original product spec
+
+> This is the plan written at the start of the hackathon. Some of it changed during the build: speech-to-text and the scam model moved onto the phone, the call relay moved to Cloudflare, and the Gemini scam-intel loop, the Gemini baselines and ClickHouse logging were not built. What was actually built and measured is in the [README](../README.md).
 
 Snitch listens to Oma's phone calls, recognises the scam script while the call is happening, and snitches on the scammer to her family. The detection runs on a small fine-tuned model at home, not in the cloud.
 
@@ -277,7 +279,7 @@ The same structure, compressed: hook (10s), live call (60s), chart (30s), busine
 | UI | Next.js: big demo screen plus a simple "Oma screen" (red/green, one button) |
 | Logs | ClickHouse running locally: turns, tags, risk, latency, community reports, booth leaderboard |
 | 2FA | Vonage Verify v2 or Messages API SMS |
-| Gemini | Carbon: coding agent, test set, red team, label fixes · Hydrogen: bulk data · Neon: scam-intel Managed Agent + eval baseline · Decision 1: label QA + main eval baseline. Never in the live call path. |
+| Gemini | Carbon: test set, red team, label fixes · Hydrogen: bulk data · Neon: scam-intel Managed Agent + eval baseline · Decision 1: label QA + main eval baseline. Never in the live call path. |
 | Updates | Scam-intel agent (Neon + Tavily) and red team (Carbon) → label QA (Decision 1 + Carbon) → Distil retrain |
 | Security | Aikido scan before submission |
 

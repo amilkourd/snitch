@@ -1,6 +1,6 @@
 # stt/: whisper for dirty phone calls
 
-The STT agent's folder: a whisper fine-tuned for phone-call audio (8 kHz band, G.711, packet loss,
+A whisper fine-tuned for phone-call audio (8 kHz band, G.711, packet loss,
 noise, accented callers), trained on Modal, converted for faster-whisper, and the held-out eval
 that decides whether the live path uses it. Results and every run: [RUNLOG.md](RUNLOG.md).
 
@@ -49,7 +49,7 @@ WHISPER_MODEL=$PWD/stt/models/ft-small-v4 .venv/bin/uvicorn server.main:app --po
 
 `server/stt.py` runs whisper on the CPU today. On the Apple GPU (`device="mps"`,
 `compute_type="float16"`) small.en is 7x faster with the same accuracy, but that needs a device
-switch in server/ (functions agent).
+switch in server/.
 
 `stt/models/` is gitignored. Get a trained model from the Modal Volume (download into an
 existing folder, then rename; `volume get` straight to a new path can write a single file):
@@ -71,7 +71,7 @@ uv venv --python 3.11 stt/.venv && VIRTUAL_ENV=stt/.venv uv pip install -r stt/r
    copies, held-out digit codes):
 
    ```bash
-   stt/.venv/bin/python stt/make_eval_sets.py --bench-dir <worktree with data/bench>
+   stt/.venv/bin/python stt/make_eval_sets.py   # --bench-dir <checkout with data/bench> to use another checkout
    ```
 
 2. Baselines:

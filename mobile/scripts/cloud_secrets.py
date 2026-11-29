@@ -23,7 +23,7 @@ from dotenv import dotenv_values
 
 HERE = Path(__file__).resolve().parent
 RELAY = HERE.parent / "cloud-relay"
-DEFAULT_ENV = Path("/Users/amil/Documents/snitch/.env")
+DEFAULT_ENV = HERE.parents[1] / ".env"  # the repo root's .env
 
 
 def main() -> int:

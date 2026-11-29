@@ -32,7 +32,7 @@ log = logging.getLogger("make_eval_sets")
 STT = Path(__file__).resolve().parent
 REPO = STT.parent
 OUT = STT / "data" / "eval"
-DEFAULT_BENCH = Path(".")
+DEFAULT_BENCH = REPO  # the checkout that holds data/bench/
 
 # Eval-only digit carriers. corpus.py refuses to emit any of these patterns.
 DIGIT_EVAL_CARRIERS = [

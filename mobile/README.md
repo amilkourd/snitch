@@ -20,7 +20,7 @@ Model slots (both bundled, switchable on the Test screen, the choice survives re
 |---|---|---|
 | tagger `qwen` (default) | `tagger-qwen.gguf` | Qwen3-0.6B v3, `snitch-0.6b-v3.gguf` |
 | tagger `lfm` | `tagger-lfm.gguf` | LFM2.5-350M E2, `snitch-lfm350m-v2-3.gguf` |
-| whisper `ft` (default) | `whisper-ft.bin` + `whisper-ft-encoder.mlmodelc` | STT agent's `ft-small-v1` q5_0 |
+| whisper `ft` (default) | `whisper-ft.bin` + `whisper-ft-encoder.mlmodelc` | fine-tuned `ft-small-v1` q5_0 (`stt/`) |
 | whisper `stock` | `whisper-stock.bin` + `whisper-stock-encoder.mlmodelc` | stock `small.en` q5_0 |
 | Settings | `react-native-keychain` | server URL + `PHONE_TOKEN` in the keychain / keystore |
 

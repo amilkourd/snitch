@@ -6545,5 +6545,5 @@
   "scam_new_number_son#8"
  ],
  "skipped": {},
- "risk_source": "server/risk.py of branch app at bdd1f15 (probability RiskTracker with the context prior on the ask), run in a scratch copy"
+ "risk_source": "server/risk.py at bdd1f15 (probability RiskTracker with the context prior on the ask), run in a scratch copy"
 }

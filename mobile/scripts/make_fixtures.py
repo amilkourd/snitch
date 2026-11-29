@@ -1,6 +1,6 @@
 """Synthetic test calls for the phone app: benchmark call scripts -> caller-side phone audio.
 
-Reads call scripts (data/calls/*.json on the benchmark branch: synthetic fixtures, never
+Reads call scripts (data/calls/*.json in the repo: synthetic fixtures, never
 data/calls_v2/) and renders what the /phone websocket would carry: the caller's side only, 16 kHz
 16-bit mono PCM. Caller turns go through the benchmark's own channel (eval/stt_pipeline.py:
 macOS `say` at 8 kHz -> pink noise at the turn's SNR -> 300-3400 Hz band -> 8-bit mu-law -> 16 kHz),
@@ -29,7 +29,7 @@ from pathlib import Path
 import numpy as np
 
 MOBILE = Path(__file__).resolve().parent.parent
-BENCH_BRANCH = "benchmark"
+CALLS = MOBILE.parent / "data" / "calls"
 SR = 16000
 BAND_HZ = (300.0, 3400.0)
 MU = 255.0
@@ -40,10 +40,7 @@ LEAD_S = 0.5
 def load_call(call_id: str) -> dict:
     if "calls_v2" in call_id:
         sys.exit("data/calls_v2/ is the sealed test set: not used here")
-    path = f"data/calls/{call_id}.json"
-    out = subprocess.run(["git", "show", f"{BENCH_BRANCH}:{path}"], capture_output=True, text=True,
-                         check=True, cwd=MOBILE)
-    return json.loads(out.stdout)
+    return json.loads((CALLS / f"{call_id}.json").read_text(encoding="utf-8"))
 
 
 def say_8k(text: str, voice: str, rate: int, tmp: Path) -> np.ndarray:
@@ -123,7 +120,7 @@ def render(call: dict, tmp: Path) -> tuple[np.ndarray, list[dict]]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("calls", nargs="+", help="call ids from data/calls/ on the benchmark branch")
+    ap.add_argument("calls", nargs="+", help="call ids from data/calls/")
     args = ap.parse_args()
     (MOBILE / "fixtures").mkdir(exist_ok=True)
     (MOBILE / "src" / "generated").mkdir(parents=True, exist_ok=True)

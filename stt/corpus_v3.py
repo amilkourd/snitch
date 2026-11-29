@@ -1,10 +1,10 @@
-"""Round-2b training text: the model agent's v2 caller turns (diverse, LLM-written), as screened by the
-benchmark agent for data/stt_train (no 6-word run or Jaccard >= 0.5 with any benchmark turn or call
+"""Round-2b training text: the tagger's v2 training caller turns (diverse, LLM-written), as screened
+for data/stt_train (no 6-word run or Jaccard >= 0.5 with any benchmark turn or call
 set, incl. calls_v2), screened again here against every held-out line (exact, 6-word run, Jaccard),
 and without lines carrying German words (round-2 instruction). Targets come later from large-v3 on
 the clean render (whisper style), kept only where it agrees with the source sentence.
 
-    stt/.venv/bin/python stt/corpus_v3.py --src <benchmark worktree>/data/stt_train --out stt/data/train_text_v3.jsonl
+    stt/.venv/bin/python stt/corpus_v3.py --src data/stt_train --out stt/data/train_text_v3.jsonl
 """
 
 from __future__ import annotations

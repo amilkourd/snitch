@@ -431,7 +431,7 @@ def comparison_section() -> list[str]:
     return ["## Model comparison (leak-free first)", "", "![every version on the live chain](pitch.png)", "",
             f"Leak-free = the benchmark without the {n_lf} turns any training set touched (`data/bench/leaked_turns.json`). "
             "Splits: clean / stt (stock whisper base.en) / stt_ft (fine-tuned whisper, the live path). calls_v2 = the "
-            "sealed second call set with the probability RiskTracker (functions branch, see each run's "
+            "sealed second call set with the probability RiskTracker (server/risk.py, see each run's "
             "`call_metrics_calls_v2_probrisk.json`): scams red by the money ask, false reds.", "",
             "Headline: look-alike and small-talk false alarms on stt_ft (the live chain), leak-free, against the v3 "
             "target, without losing recall. Latency is provisional unless a dedicated latency pass says otherwise "
@@ -588,7 +588,7 @@ def call_section(call: dict, callset: str = "calls", tracker_note: str = "") -> 
                  else f"**not frozen** (hash `{b.get('hash')}`)" if not b.get("frozen") else "**modified after freezing**")
         out = [f"## Call level, second held-out set (`data/{callset}`)" + (", probability tracker" if tracker_note else ""),
                "", f"{len(ids)} calls written after the v2 training data, with no 6-word run shared with any training file "
-               f"(checked with `eval/leak_guard.py overlap`); {state}. Sealed: its errors never go back to the model agent "
+               f"(checked with `eval/leak_guard.py overlap`); {state}. Sealed: its errors never go back into training "
                f"(`data/{callset}/README.md`)." + (f" Risk formula: {tracker_note}." if tracker_note else ""), ""]
     if leaked:
         out += [f"{n_calls_leaked} of {len(ids)} calls contain a turn a training set touched "

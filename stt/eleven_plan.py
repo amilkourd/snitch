@@ -3,7 +3,7 @@
 The ElevenLabs connector makes one clip per call, so each request carries many caller lines
 separated by <break time="1.2s" />; eleven_split.py cuts the clip back into lines.
 
-Voice split (user's choice, 2026-11-28): 30% German-accented English, 70% British/American.
+Voice split (my choice, 2026-11-28): 30% German-accented English, 70% British/American.
 Train and eval voices are disjoint; eval voices read only stt/eleven_eval_lines.txt (hand-written,
 never the benchmark). The split is written to stt/eleven_voices.json (committed).
 

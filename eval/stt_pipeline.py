@@ -139,7 +139,7 @@ def phone_line(x8k: np.ndarray, snr_db: float, rng: np.random.Generator) -> np.n
 def load_whisper():
     from faster_whisper import WhisperModel
 
-    # 4 threads, 1 worker: the model and app agents share this laptop (coordinator rule)
+    # 4 threads, 1 worker: other jobs share this laptop
     return WhisperModel(WHISPER_MODEL, device="cpu", compute_type=COMPUTE_TYPE, cpu_threads=4, num_workers=1)
 
 

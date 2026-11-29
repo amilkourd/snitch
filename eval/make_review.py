@@ -33,7 +33,7 @@ def main() -> int:
         "# Benchmark label review",
         "",
         ("**Frozen** on " + str(frozen.get("frozen_on")) + f" (turns `{frozen['turns']}`, calls `{frozen['calls']}`). "
-         "Reviewed by the coordinator at the user's request: a second annotator relabelled all 293 caller turns "
+         "Reviewed: a second annotator relabelled all 293 caller turns "
          "blind with the frozen prompt (267/293 exact agreement); every disagreement was adjudicated."
          if frozen["frozen"] and frozen["matches"] else "**Not frozen yet.**"),
         "",

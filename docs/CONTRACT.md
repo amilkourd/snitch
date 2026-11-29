@@ -1,9 +1,4 @@
-# Snitch build contract
-
-Three agents build Snitch in parallel: **model** (Distil), **functions** (the app) and
-**benchmark** (test set + eval). This file is what they share. Follow it exactly. Only the
-coordinator session changes it. If you need a change, say so in your report and keep following
-the current version until then.
+# Snitch design and data rules
 
 ## Pipeline
 ```
@@ -55,14 +50,14 @@ The examples are kept abstract on purpose (see the leak guard).
   whisper destroyed the evidence for that label. The gold label stays.
 
 **Leak guard.** No training row may share a run of 6 words with the benchmark (clean, stt or call
-text, after lowercasing and stripping punctuation). The benchmark agent publishes those 6-word runs
-as sha1 hashes in the shared notes folder; the model agent's validator rejects every row that hits
-one. Every benchmark report shows the full set and the leak-free subset (the turns no training set
-has touched), so versions stay comparable.
+text, after lowercasing and stripping punctuation). Those 6-word runs are published as sha1 hashes
+in a blocklist (`python -m eval.leak_guard blocklist`); the training-data validator rejects every
+row that hits one. Every benchmark report shows the full set and the leak-free subset (the turns no
+training set has touched), so versions stay comparable.
 
 ## Model I/O
-- **System prompt:** `model/system_prompt.txt`, sent verbatim in training, eval and live. The model
-  agent may change it during the teacher rounds, then freezes it and says so in `model/RUNLOG.md`.
+- **System prompt:** `model/system_prompt.txt`, sent verbatim in training, eval and live. It may
+  change during the teacher rounds; then it is frozen, and `model/RUNLOG.md` says so.
 - **Input (user message):** one caller turn of STT text, as is (lowercase, maybe unpunctuated).
 - **Output:** exactly this JSON object, every key in this order, values 0 or 1:
   `{"claims_relative": 0, "claims_police": 1, "claims_bank": 0, "claims_official": 0, "shock": 0, "urgency": 0, "secrecy": 0, "money_request": 1, "credential_request": 0, "pickup": 0}`
@@ -99,7 +94,7 @@ class RiskState:
     reason: str           # e.g. "claims police + asks for money"
 ```
 
-## Scam score (starting formula; the functions agent owns the constants in `server/risk.py`)
+## Scam score (starting formula; the constants live in `server/risk.py`)
 `m[l]` is the highest probability seen for tactic `l` across the caller's turns so far.
 ```
 authority = max(m.claims_police, m.claims_bank, m.claims_official)
@@ -117,34 +112,21 @@ OTP failed → score = 1.0. OTP verified → the relative term is 0.
 These are docs/SPEC.md section 6's rules computed with probabilities. The benchmark's call-level
 eval imports `server.risk`, so it always measures the current formula.
 
-## Who owns what
-| Owner | Files |
-|---|---|
-| coordinator (main session) | `docs/CONTRACT.md`, `docs/SPEC.md`, `GEMINI.md`, `prompts/PROMPTS.md`, `.mcp.json` |
-| model agent | `model/` (incl. `model/requirements.txt`), `data/train.jsonl` |
-| functions agent | `server/`, `web/`, `tests/`, `scripts/sim_*`, `requirements.txt`, `.env.example` |
-| benchmark agent | `eval/` (incl. `eval/requirements.txt`), `data/test.jsonl`, `data/calls/`, `data/bench/` |
-| stt agent | `stt/` (incl. `stt/requirements.txt`; models and audio gitignored) |
-| mobile agent | `mobile/` (model files gitignored) |
-
-Don't edit files you don't own. Each agent works in its own git worktree and commits small,
-clear commits to its own branch.
-
-**Isolation:** the model agent never opens `data/test.jsonl`, `data/bench/` or `data/calls/`, and
-no benchmark row ever goes into training. If the benchmark agent produces extra STT-style rows
-meant for training, it writes them to `data/stt_train/` from source lines that are not in the
-benchmark. The coordinator hands them over.
+## Data isolation
+Training never reads `data/test.jsonl`, `data/bench/` or `data/calls/`, and no benchmark row ever
+goes into training. Extra STT-style rows meant for training are written to `data/stt_train/`, from
+source lines that are not in the benchmark.
 
 ## Speech-to-text model
 - The live STT model is set by `WHISPER_MODEL`: `base.en` by default, or a path to a CTranslate2
   model directory (a fine-tuned whisper converted for faster-whisper). `server/stt.py` must accept both.
 - The frozen benchmark's `stt` split stays transcribed by stock `base.en`, so tagger versions stay
-  comparable. A fine-tuned whisper gets its own split (`stt_ft`), added by the benchmark agent.
+  comparable. A fine-tuned whisper gets its own benchmark split (`stt_ft`).
 - Whisper fine-tuning text never includes benchmark lines (`data/bench/`, `data/test.jsonl`,
   `data/calls/`). Those lines are the held-out WER test.
 
 ## Phone app
-The user's decision: speech-to-text and the tagger run **on the phone** (iPhone first, the user's
+Design decision: speech-to-text and the tagger run **on the phone** (iPhone first, on my
 iPhone 16 Pro; Android second). Phone apps can't read cellular call audio, so the call still goes
 through Vonage and the laptop server, which now only bridges the call and runs the actions.
 ```
@@ -153,9 +135,8 @@ caller → Vonage → laptop server (bridge + actions, no ML in phone mode)
   ◀──turn result── server: RiskTracker (server/risk.py, the one formula) → actions + risk back to app
 ```
 - **Code:** `mobile/`, one React Native codebase for iOS and Android (whisper.cpp and llama.cpp
-  bindings). Owner: mobile agent. The server side (`/phone` websocket, `ANALYSIS_MODE`) is the
-  functions agent's.
-- **Live relay = Cloudflare Worker (user's decision, Sunday 05:30):** `mobile/cloud-relay`, a Worker
+  bindings). The server side (`/phone` websocket, `ANALYSIS_MODE`) is in `server/`.
+- **Live relay = Cloudflare Worker (design decision, Sunday 05:30):** `mobile/cloud-relay`, a Worker
   plus one Durable Object, replaces the laptop server in the call path. Same `/phone` protocol,
   same Vonage flow. `src/risk.ts` is a port of `server/risk.py`: they must stay identical (fixtures
   from `test/make_risk_fixtures.py`; a change to one without the other is a bug). The relay never
@@ -176,14 +157,15 @@ caller → Vonage → laptop server (bridge + actions, no ML in phone mode)
     Oma presses the button.
 - **On the phone:** same frozen system prompt, same output JSON, temperature 0, per-label
   probability from the "1" token's logprob, same 600 ms endpointing. Models: the tagger GGUF the
-  benchmark picks (LFM2.5-350M today) and the STT agent's whisper.cpp export of its best model.
+  benchmark picks (LFM2.5-350M today) and the whisper.cpp export of the best fine-tuned whisper
+  (`stt/`).
 - **Never on the phone's disk:** call audio and transcripts (models and settings are fine).
 - **Latency target:** end of caller turn → risk on screen ≤ 1.5 s on the iPhone 16 Pro.
 
 ## Environment
 - Ports: backend `8000`, web `3000`, fine-tuned model `8001`, base model `8002`, ClickHouse `8123`.
-- Secrets live only in `/Users/amil/Documents/snitch/.env` (gitignored). In a worktree, link it:
-  `ln -s /Users/amil/Documents/snitch/.env .env` (same for `private.key`). Never print keys.
+- Secrets live only in `.env` at the repo root (gitignored), and the same for `private.key`.
+  Never print keys.
 - Python 3.11 via `uv venv --python 3.11 .venv`.
 - Never write call audio or real call transcripts to disk or ClickHouse. Synthetic eval fixtures
   that we generate ourselves are fine (audio files stay gitignored).

@@ -3,7 +3,7 @@
     python -m eval.run_turn_eval --model-tag v1
     python -m eval.run_turn_eval --model-tag v2 --models rules,finetuned
     python -m eval.run_turn_eval --model-tag enc1 --models rules --plugin encoder=model.encoder:Tagger
-    python -m eval.run_turn_eval --model-tag v3 --system-prompt ../model-x/model/system_prompt.txt
+    python -m eval.run_turn_eval --model-tag v3 --system-prompt path/to/system_prompt.txt
     python -m eval.run_turn_eval --model-tag v1 --rescore   # recompute metrics from saved predictions
 
 Models: rules (server.tagger.RulesTagger), base (llama-server :8002), finetuned (llama-server :8001),

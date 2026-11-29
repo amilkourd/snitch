@@ -117,7 +117,7 @@ def bench_hashes() -> dict[str, str]:
 
 
 def frozen_status() -> dict[str, Any]:
-    """Compares the benchmark files with data/bench/FROZEN.json (written when the user signs off)."""
+    """Compares the benchmark files with data/bench/FROZEN.json (written when the labels are signed off)."""
     now = bench_hashes()
     if not FROZEN.exists():
         return {"frozen": False, "matches": False, **now}
@@ -272,7 +272,7 @@ def parse_contract_json(content: str) -> dict[str, float] | None:
 
 _ONE = re.compile(r'^[\s:"]*1(?!\d)')
 
-try:  # the live path's parser (functions agent); absent on branches without it
+try:  # the live path's parser (server/tagger.py); absent in checkouts without it
     from server.tagger import scores_from_logprobs as _LIVE_PARSER  # type: ignore[attr-defined]
 except ImportError:
     _LIVE_PARSER = None
@@ -308,7 +308,7 @@ def logprob_scores(content: str, tokens: list[dict]) -> dict[str, float] | None:
 
 def gguf_file(model_path: str) -> Path | None:
     """The real file behind llama-server's model_path. A relative path is relative to the server's cwd,
-    which we don't know: try this checkout and its sibling worktrees. Symlinks are resolved, because a
+    which we don't know: try this checkout and its sibling directories. Symlinks are resolved, because a
     symlink can be re-pointed while the server keeps the file it loaded at start (compare with the
     process start time if that matters)."""
     p = Path(model_path)

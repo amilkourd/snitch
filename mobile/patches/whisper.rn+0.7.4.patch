@@ -7,7 +7,7 @@ index ac3403e..9e8f8cc 100644
      config.params.no_context = true;
      config.params.single_segment = false;
 +    // Snitch patch: decode without timestamp tokens, like faster-whisper's without_timestamps=True
-+    // on the laptop and the STT agent's eval (fewer tokens, same text).
++    // on the laptop and the STT eval (fewer tokens, same text).
 +    config.params.no_timestamps = getBoolProperty(runtime, options, "noTimestamps", false);
  
      if (options.hasProperty(runtime, "onProgress")) {

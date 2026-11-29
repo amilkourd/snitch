@@ -1,5 +1,6 @@
-"""Drop train rows that share a 6-word run with the benchmark, using the benchmark agent's hashed
-blocklist (bench_6gram_sha1.txt in the shared notes folder: hashes only, no benchmark text).
+"""Drop train rows that share a 6-word run with the benchmark, using the benchmark's hashed
+blocklist (bench_6gram_sha1.txt from `python -m eval.leak_guard blocklist`: hashes only, no
+benchmark text).
 Normalization is the benchmark's eval/leak_guard.py: lowercase, curly apostrophe -> ', words =
 runs of [a-z0-9'], 6 consecutive words joined by one space, sha1 hex.
 

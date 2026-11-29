@@ -7,7 +7,7 @@
 # Writes model/artifacts/gguf/<name>.gguf (gitignored). Needs model/artifacts/base/<student>
 # (Hugging Face weights) and llama.cpp-src (convert_hf_to_gguf.py, build/bin/llama-quantize).
 set -euo pipefail
-# Heavy on RAM and CPU: run one build at a time, with few threads, so other sessions stay responsive.
+# Heavy on RAM and CPU: run one build at a time, with few threads, so other jobs stay responsive.
 export OMP_NUM_THREADS=${OMP_NUM_THREADS:-4}
 cd "$(dirname "$0")/../.."
 slm=$1 student=$2 name=$3
