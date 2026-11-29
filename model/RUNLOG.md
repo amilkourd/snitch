@@ -13,7 +13,7 @@ Root Dataset: e148ec91-d484-411e-ba72-40483bbf6572 (D5: frozen round-2 prompt, f
 Test set: model/dataset/test/ (216 rows: 115 STT style, 101 clean; every tactic on 25+ rows; 18 rows with no tactic) · flagged rows: `debatable` field in model/dataset/test/test_labels.jsonl (9 rows)
 Target: the teacher's score (distil-hackathon) · Teacher score (frozen prompt, final test, 4 runs TE3-TE6): exact 0.940, 0.940, 0.921, 0.949 (mean 0.938), micro-F1 0.985, 0.984, 0.981, 0.987 (mean 0.984) · Noise: evaluation ±0.015 exact and ±0.003 micro-F1 on the frozen prompt (round 1 swung ±0.03); training ±0.01 exact (iteration 3 with seeds 123 and 7: 0.806 vs 0.787) · Base students (local llama-server, contract request): Qwen3-0.6B Q8_0 exact 0.130, micro-F1 0.225; Qwen3-1.7B Q4_K_M exact 0.204, micro-F1 0.521 (platform base 0.6B: binary 0.130)
 Production model: none
-Shipped model: decided by the benchmark (real whisper output, stt_ft, leak-free). Provisional phone model: **M15 Qwen3-0.6B E3 (snitch-0.6b-v3.gguf)**; candidate to replace it: **M16 LFM2.5-350M E4 (snitch-lfm350m-v4.gguf)** if its benchmark look-alike FA ≤ 10%, small-talk FA ≤ 12% and recall ≥ M15's. Best on this agent's own test: M16 (exact 0.861, FA 4.3%).
+**Final model: M15 Qwen3-0.6B v3/E3 (Distil bea51501, `snitch-0.6b-v3.gguf`, sha1 f873c555867e, served on :8007)**, chosen by the benchmark (real whisper output, stt_ft, leak-free) under the pre-set rule: look-alike FA ≤ 10%, small-talk FA ≤ 12%, recall kept. LFM2.5-350M E4 (M16) had the best micro-F1 (0.91) but 18% look-alike FA; Qwen E4 (M17) met both FA targets but recall fell to 0.88.
 
 ## Evolution (final summary, for the pitch)
 
@@ -39,9 +39,9 @@ charged far less (about $10 in all).
 | E2 | LFM2.5-350M M12 | E2 (3,641) | leak filter (−317 rows) + 561 whisper rows | 0.87 | 0.838 / 0.843 | 0.953 | 7.6% | micro-F1 0.89–0.90, look-alike FA 17%, small-talk FA 12%, 80 ms |
 | E2 | Qwen3-0.6B M13 | E2 | same, 5 epochs | 1.45 | 0.838 / 0.824 | 0.955 | 5.4% | micro-F1 0.87, look-alike FA 13–14%, small-talk FA 31%, 112 ms |
 | v3 (E3) | LFM2.5-350M M14 | E3 (4,896) | benchmark error patterns, rules in own words, leak guard, whisper shards 1–2 | 1.92 | 0.843 / 0.847 | 0.952 | 8.7% | look-alike FA 22% |
-| v3 (E3) | **Qwen3-0.6B M15** | E3 | same, 5 epochs | 0.26 | 0.833 / 0.829 | 0.950 | 7.6% | **look-alike FA 10%, small-talk FA 17%, micro recall 0.91, warn recall 0.85, 0 false reds: provisional phone model** |
-| E4 | **LFM2.5-350M M16** | E4 (7,159) | 1,273 hard negatives + whisper shards 3–4 | ~2.9 | **0.861 / 0.866** | **0.961** | **4.3%** | pending |
-| E4 | Qwen3-0.6B M17 | E4 | same, 5 epochs | 0.38 | 0.838 / 0.833 | 0.954 | 5.4% | pending |
+| v3 (E3) | **Qwen3-0.6B M15** | E3 | same, 5 epochs | 0.26 | 0.833 / 0.829 | 0.950 | 7.6% | **look-alike FA 10%, small-talk FA 17%, micro recall 0.91, warn recall 0.85, 0 false reds: FINAL model** |
+| E4 | LFM2.5-350M M16 | E4 (7,159) | 1,273 hard negatives + whisper shards 3–4 | ~2.9 | **0.861 / 0.866** | **0.961** | **4.3%** | best micro-F1 0.91, small-talk FA 6%, but look-alike FA 18% (claims_official; credential words in harmless context) |
+| E4 | Qwen3-0.6B M17 | E4 | same, 5 epochs | 0.38 | 0.838 / 0.833 | 0.954 | 5.4% | look-alike FA 9%, small-talk FA 8%, but micro recall 0.88 (below v3's 0.91) |
 
 Sizes and speed on the laptop (M5 Max, n-gram speculative decoding, quiet machine): LFM2.5-350M
 Q8_0 379 MB, about 73 ms per turn; Qwen3-0.6B Q8_0 639 MB, about 108 ms; base Qwen3-0.6B 805 MB,
@@ -64,6 +64,19 @@ What the evolution shows:
 - **Accuracy and false alarms move apart:** E2 bought recall with look-alike false alarms (17%);
   v3's indirect-deadline rows taught "time word = urgency"; E4's hard negatives were written to
   undo exactly those patterns (own test FA 7.6% → 4.3% with recall kept).
+- **The look-alike gap between the own test and the benchmark:** LFM E4 raised false alarms on
+  4.3% of the own test's real calls but on 18% of the benchmark's. The own test's look-alikes were
+  written by one model (Kimi) and reviewed here, so they share the generator's notion of a "real"
+  call; the benchmark's look-alikes are harder and arrive as real whisper output, and the
+  remaining errors (claims_official on unnamed institutions, credential words in a harmless or
+  warning context) barely occur in the own test. A false-alarm target needs the real STT test, and
+  the own test's look-alike set should have been built from independent sources.
+
+**Decision (coordinator, pre-set rule, benchmark stt_ft leak-free, 176 turns): the final model
+is M15 Qwen3-0.6B v3** (`snitch-0.6b-v3.gguf`, sha1 f873c555867e, :8007): the only version to
+meet the look-alike false-alarm target (10%) while keeping recall (0.91 micro, 0.85 warn) with no
+false reds. LFM2.5-350M E4 is the most accurate (micro-F1 0.91) and the smallest and fastest, but
+its 18% look-alike false alarms rule it out; Qwen E4 met both false-alarm targets but lost recall.
 
 ## Cycle-2 E2 result (test set v2): teacher vs students vs base
 
@@ -471,3 +484,8 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
   LFM v3 (M14): look-alike FA 22%. E4's bar: look-alike FA ≤ 10%, small-talk FA ≤ 12%, recall
   held; the benchmark decides between M16 and M15. No E5 (coordinator). Final evolution section
   written at the top of this log.
+- 2026-11-29 · Benchmark verdict on E4 (coordinator; stt_ft, leak-free, 176 turns): LFM E4
+  micro-F1 0.91 (best), small-talk FA 6%, look-alike FA 18% (own test: 4.3%); Qwen E4 look-alike
+  FA 9%, small-talk FA 8%, recall 0.88. By the pre-set rule **M15 Qwen3-0.6B v3 is the final
+  model**. :8007 stays up for the final calls_v2 scoring and the latency pass; the other ports
+  stay up until the benchmark agent finishes the latency pass. Work done.
