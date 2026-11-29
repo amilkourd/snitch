@@ -4,7 +4,34 @@ The STT agent's folder: a whisper fine-tuned for phone-call audio (8 kHz band, G
 noise, accented callers), trained on Modal, converted for faster-whisper, and the held-out eval
 that decides whether the live path uses it. Results and every run: [RUNLOG.md](RUNLOG.md).
 
-## Switch the live model
+## On the phone (round 2: the phone replaces the laptop)
+
+whisper.cpp runs the same files on iPhone and Android (`ggml-*.bin`, quantized q5_0). On iPhone, put the
+Core ML encoder next to it (`ggml-<run>-encoder.mlmodelc`, whisper.cpp built with `WHISPER_COREML=1`) so the
+encoder runs on the Neural Engine.
+
+| phone | model | files | size |
+|---|---|---|---|
+| iPhone | ft-small-v4 | `ggml-ft-small-v4-q5_0.bin` + `ggml-ft-small-v4-encoder.mlmodelc` | 175 MB + 168 MB |
+| Android | ft-base-v5 | `ggml-ft-base-v5-q5_0.bin` | 55 MB |
+
+Get them (gitignored, also on the Modal Volume `snitch-stt` at `/runs/<run>/phone/`):
+
+```bash
+mkdir -p stt/models/phone/_dl && stt/.venv/bin/modal volume get snitch-stt /runs/ft-small-v4/phone stt/models/phone/_dl/
+```
+
+Compile the Core ML package on a Mac:
+
+```bash
+xcrun coremlc compile coreml-encoder-ft-small-v4.mlpackage . && mv coreml-encoder-ft-small-v4.mlmodelc ggml-ft-small-v4-encoder.mlmodelc
+```
+
+Decode like the eval: greedy (`best_of 1`), temperature 0, no fallback, no timestamps, language `en`.
+Score a phone build on the laptop with `stt/eval_whispercpp.py` (whisper.cpp v1.9.6 built under
+`stt/data/tools/whisper.cpp`).
+
+## Switch the live model (laptop path, round 1)
 
 The live path (`server/stt.py`) reads `WHISPER_MODEL`: a faster-whisper name (`base.en`, the
 default) or a path to a CTranslate2 model directory. Recommended: `ft-small-v1` (see RUNLOG.md):
@@ -121,7 +148,12 @@ uv venv --python 3.11 stt/.venv && VIRTUAL_ENV=stt/.venv uv pip install -r stt/r
 | `eleven_eval_lines.txt` | hand-written held-out lines for the ElevenLabs eval voices |
 | `train_modal.py` | Modal: real-speech prep, TTS QC, training, CTranslate2 conversion |
 | `record.py` | record and build the real-voice eval |
-| `latency.py`, `report.py` | per-turn latency (CPU and MPS), markdown tables from `results/` |
+| `latency.py`, `report.py`, `report_round2.py` | per-turn latency (CPU and MPS), markdown tables from `results/` |
+| `critical.py` | critical-word recall (scam-deciding words and numbers) and confusions |
+| `phonecodecs.py` | AMR-NB / GSM-FR / Opus through ctypes, for the round-2 mobile channel |
+| `corpus_v2.py`, `corpus_v3.py` | round-2 text: critical-word templates; diverse caller turns (large-v3 targets) |
+| `eleven_plan2.py`, `eleven_voices_v2.json`, `make_dev.py`, `dev_confusions.py` | round-2 ElevenLabs batches, dev set, confusion hunting |
+| `eval_whispercpp.py` | scores a whisper.cpp phone build (q5_0 + Core ML, or CPU only) |
 | `results/*.json` | metrics per eval run (no text) |
 
 ## Rules this folder keeps

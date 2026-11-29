@@ -1,0 +1,45 @@
+{
+ "run": "ft-base-v5",
+ "base": "openai/whisper-base.en",
+ "steps": 1120,
+ "epochs": 3.0,
+ "lr": 1.25e-05,
+ "batch": 64,
+ "tts_clean": 0.12,
+ "real_clean": 0.35,
+ "eleven_rep": 2,
+ "channel_version": 3,
+ "say_dirs": "/vol/say,/vol/say_v3",
+ "init_from": "",
+ "train_counts": {
+  "say": 5519,
+  "eleven": 10296,
+  "libri": 4155,
+  "vox": 3942
+ },
+ "val_n": 476,
+ "qc_dropped": {
+  "say": 628,
+  "eleven": 146
+ },
+ "val_wer_base": 0.273032336790726,
+ "val_wer_final": 0.1197884889160057,
+ "minutes": 6.9,
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "ct2": "/vol/runs/ft-base-v5/ct2-int8",
+ "phone": {
+  "run": "ft-base-v5",
+  "files": [
+   "coreml-encoder-ft-base-v5.mlpackage",
+   "ggml-ft-base-v5-f16.bin",
+   "ggml-ft-base-v5-q5_0.bin",
+   "ggml-ft-base-v5-q8_0.bin"
+  ],
+  "bytes": {
+   "f16": 147964211,
+   "q8_0": 81781811,
+   "q5_0": 55308851,
+   "coreml_encoder": 41247599
+  }
+ }
+}

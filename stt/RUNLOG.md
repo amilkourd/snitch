@@ -1,6 +1,12 @@
 # STT run log
 
-**Result (2026-11-29 01:10):** fine-tuned whisper small.en (`ft-small-v1`) cuts WER on the
+**Round 2 result (2026-11-29 05:00, the phone replaces the laptop):** **ft-small-v4** for iPhone (whisper.cpp
+q5_0 + Core ML encoder) and **ft-base-v5** for Android (whisper.cpp q5_0, 55 MB). On held-out sets through a
+mobile-network channel, critical-word recall (the words that decide the scam score) goes 0.760 -> 0.905
+(stock small.en -> ft-small-v4) and 0.664 -> 0.861 (stock base.en -> ft-base-v5); on the benchmark's own
+channel 0.906 -> 0.946 and 0.867 -> 0.936. OTP codes 99.2 % / 93-97 %. Details: "Round 2" at the end.
+
+**Round 1 result (2026-11-29 01:10, laptop live path):** fine-tuned whisper small.en (`ft-small-v1`) cuts WER on the
 benchmark's phone-call turns from 0.137 (stock base.en, today's live model) to **0.045** (-67 %),
 reads **100 %** of held-out spoken OTP codes (stock: 85 %), is better on real German-accented
 phone speech (0.283 -> 0.141; 0.188 -> 0.141 when stock's runaway lines are capped) and keeps general clean English intact (LibriSpeech 0.041 -> 0.030).
@@ -440,3 +446,156 @@ frozen copy for the held-out audio).
   per character). Dev set: 13,366 credits. Account: 581,168 of 610,000 used; spending stopped there.
 - `say`: 3,000 of the lines, English voices, half of them fast (220-290 wpm).
 - large-v3 QC drops 4.9 % of the round-2 `say` clips and 2.7 % of all ElevenLabs clips.
+
+## Round-2 runs (Modal H100, all detached: conversion and phone export run remotely)
+
+| run | base | init | channel | text | lr | H100 min | val WER stock -> ft |
+|---|---|---|---|---|---|---|---|
+| ft-small-v3 | whisper-small.en | stock | v2 mobile | round 1 + corpus_v2 templates (say + ElevenLabs) | 1.25e-05 | 12.4 | 0.263 -> 0.093 |
+| ft-small-v3c | whisper-small.en | ft-small-v1 | v2 mobile | same, continued from ft-small-v1 | 6e-06 | 8.9 | 0.121 -> 0.121 |
+| ft-base-v4 | whisper-base.en | stock | v2 mobile | same as ft-small-v3 | 1.5e-05 | 6.7 | 0.394 -> 0.150 |
+| ft-small-v4 | whisper-small.en | stock | mixed v1/v2 | round 1 + diverse caller turns (large-v3 targets) + round-2 ElevenLabs | 1.25e-05 | 12.1 | 0.172 -> 0.076 |
+| ft-base-v5 | whisper-base.en | stock | mixed v1/v2 | same as ft-small-v4 | 1.25e-05 | 6.9 | 0.273 -> 0.120 |
+
+Validation sets differ per recipe (each run validates on its own channel), so compare runs on the held-out
+tables below, not on this column. A first launch of three runs was killed when the laptop went to sleep
+on battery (4 %); they were relaunched with `--detach`.
+
+Lesson from the first round-2 models (v3, v4-base): the templated corpus_v2 text (about 100 templates) made
+the dev set look far better (critical recall 0.844 -> 0.942) but held-out text did not move (pooled 0.938 ->
+0.938): the dev lines share templates with that training text. What did move held-out numbers was **diverse
+text** (the model agent's caller turns, `corpus_v3.py`, with large-v3 targets) and a **mixed channel** (half
+round-1, half mobile), in ft-small-v4 and ft-base-v5.
+
+## Round-2 results: phone builds on every held-out set
+
+All numbers: whisper.cpp v1.9.6, q5_0 weights + Core ML encoder, greedy, temperature 0, no timestamps,
+English (`stt/eval_whispercpp.py`), i.e. the build a phone app would run. "Mobile channel" sets are the
+held-out text and voices sent through the round-2 mobile channel once with fixed seeds (`*_mobile`, never
+tuned); the benchmark-channel sets are round 1's. dev = selection only.
+
+Pooled critical-word recall, benchmark channel (7 held-out sets):
+
+| model | sets | critical terms said | pooled critical recall | pooled WER (mean of sets) |
+|---|---|---|---|---|
+| stock-base | 7 | 873 | 0.867 | 0.135 |
+| ft-base-v3 | 7 | 873 | 0.932 | 0.102 |
+| ft-base-v4 | 7 | 873 | 0.926 | 0.105 |
+| ft-base-v5 | 7 | 873 | 0.936 | 0.094 |
+| stock-small | 7 | 873 | 0.906 | 0.099 |
+| ft-small-v1 | 7 | 873 | 0.938 | 0.071 |
+| ft-small-v3 | 7 | 873 | 0.938 | 0.071 |
+| ft-small-v4 | 7 | 873 | 0.946 | 0.067 |
+
+Pooled critical-word recall, mobile channel (5 held-out sets):
+
+| model | sets | critical terms said | pooled critical recall | pooled WER (mean of sets) |
+|---|---|---|---|---|
+| stock-base | 5 | 696 | 0.664 | 0.411 |
+| ft-base-v3 | 5 | 696 | 0.807 | 0.278 |
+| ft-base-v4 | 5 | 696 | 0.838 | 0.277 |
+| ft-base-v5 | 5 | 696 | 0.861 | 0.258 |
+| stock-small | 5 | 696 | 0.760 | 0.275 |
+| ft-small-v1 | 5 | 696 | 0.882 | 0.200 |
+| ft-small-v3 | 5 | 696 | 0.884 | 0.199 |
+| ft-small-v4 | 5 | 696 | 0.905 | 0.182 |
+
+Per set, benchmark channel (WER / critical recall):
+
+| model | bench_turns | bench_calls | bench_calls_v2 | eleven_eval_phone | vox_german_phone | vox_accented_phone | libri_clean_phone |
+|---|---|---|---|---|---|---|---|
+| stock-base | 0.152 / 0.887 | 0.127 / 0.875 | 0.160 / 0.810 | 0.022 / 0.972 | 0.220 / 0.731 | 0.195 / 0.739 | 0.072 / 0.897 |
+| ft-base-v3 | 0.095 / 0.965 | 0.070 / 0.973 | 0.120 / 0.910 | 0.016 / 0.991 | 0.164 / 0.788 | 0.173 / 0.754 | 0.072 / 0.872 |
+| ft-base-v4 | 0.095 / 0.960 | 0.078 / 0.955 | 0.119 / 0.910 | 0.020 / 1.000 | 0.169 / 0.750 | 0.178 / 0.739 | 0.076 / 0.872 |
+| ft-base-v5 | 0.073 / 0.972 | 0.059 / 0.982 | 0.086 / 0.920 | 0.017 / 0.991 | 0.164 / 0.769 | 0.186 / 0.739 | 0.073 / 0.872 |
+| stock-small | 0.089 / 0.945 | 0.069 / 0.920 | 0.105 / 0.880 | 0.014 / 0.982 | 0.176 / 0.692 | 0.193 / 0.708 | 0.045 / 0.949 |
+| ft-small-v1 | 0.052 / 0.982 | 0.038 / 0.955 | 0.067 / 0.930 | 0.005 / 0.991 | 0.142 / 0.731 | 0.148 / 0.739 | 0.042 / 0.923 |
+| ft-small-v3 | 0.059 / 0.987 | 0.033 / 0.964 | 0.069 / 0.910 | 0.005 / 0.991 | 0.141 / 0.712 | 0.151 / 0.739 | 0.040 / 0.923 |
+| ft-small-v4 | 0.040 / 0.992 | 0.021 / 0.982 | 0.064 / 0.920 | 0.007 / 1.000 | 0.146 / 0.712 | 0.153 / 0.754 | 0.043 / 0.923 |
+
+Per set, mobile channel (WER / critical recall):
+
+| model | bench_mobile | bench_calls_v2_mobile | eleven_eval_mobile | libri_clean_mobile | vox_german_mobile |
+|---|---|---|---|---|---|
+| stock-base | 0.335 / 0.675 | 0.567 / 0.570 | 0.224 / 0.787 | 0.514 / 0.590 | 0.415 / 0.558 |
+| ft-base-v3 | 0.225 / 0.844 | 0.339 / 0.770 | 0.132 / 0.833 | 0.338 / 0.641 | 0.357 / 0.673 |
+| ft-base-v4 | 0.217 / 0.864 | 0.375 / 0.740 | 0.121 / 0.926 | 0.320 / 0.795 | 0.353 / 0.673 |
+| ft-base-v5 | 0.210 / 0.899 | 0.291 / 0.780 | 0.115 / 0.917 | 0.323 / 0.744 | 0.354 / 0.692 |
+| stock-small | 0.254 / 0.763 | 0.342 / 0.710 | 0.128 / 0.833 | 0.302 / 0.769 | 0.351 / 0.673 |
+| ft-small-v1 | 0.159 / 0.909 | 0.254 / 0.850 | 0.078 / 0.917 | 0.220 / 0.821 | 0.289 / 0.712 |
+| ft-small-v3 | 0.165 / 0.914 | 0.264 / 0.810 | 0.081 / 0.954 | 0.212 / 0.821 | 0.272 / 0.692 |
+| ft-small-v4 | 0.117 / 0.937 | 0.226 / 0.860 | 0.070 / 0.944 | 0.210 / 0.872 | 0.288 / 0.692 |
+
+Clean speech and digits (WER / critical recall; codes = spoken OTP codes read right):
+
+| model | bench_clean | libri_clean | digits | codes right | dev (WER / crit) |
+|---|---|---|---|---|---|
+| stock-base | 0.082 / 0.945 | 0.037 / 0.949 | 0.202 / 0.728 | 83.3% | 0.539 / 0.501 |
+| ft-base-v3 | 0.044 / 0.977 | 0.045 / 0.872 | 0.088 / 0.889 | 93.3% | 0.263 / 0.776 |
+| ft-base-v4 | 0.047 / 0.977 | 0.047 / 0.872 | 0.089 / 0.906 | 95.0% | 0.115 / 0.910 |
+| ft-base-v5 | 0.035 / 0.990 | 0.050 / 0.872 | 0.082 / 0.894 | 95.0% | 0.155 / 0.868 |
+| stock-small | 0.046 / 0.975 | 0.026 / 0.949 | 0.135 / 0.850 | 94.2% | 0.420 / 0.600 |
+| ft-small-v1 | 0.029 / 0.990 | 0.031 / 0.923 | 0.050 / 0.933 | 99.2% | 0.186 / 0.844 |
+| ft-small-v3 | 0.034 / 0.990 | 0.034 / 0.923 | 0.054 / 0.917 | 99.2% | 0.054 / 0.942 |
+| ft-small-v4 | 0.021 / 0.998 | 0.035 / 0.923 | 0.036 / 0.950 | 99.2% | 0.093 / 0.922 |
+
+
+## Latency
+
+| model | runtime | p50 per turn | p95 per turn |
+|---|---|---|---|
+| ft-small-v4 | faster-whisper cpu int8 (laptop) | 0.83 s | 0.88 s |
+| ft-small-v4 | faster-whisper mps float16 (laptop) | 0.11 s | 0.13 s |
+| ft-base-v5 | faster-whisper cpu int8 (laptop) | 0.25 s | 0.28 s |
+| ft-base-v5 | faster-whisper mps float16 (laptop) | 0.05 s | 0.06 s |
+| ft-small-v1 | faster-whisper cpu int8 (laptop) | 0.91 s | 0.98 s |
+| ft-small-v1 | faster-whisper mps float16 (laptop) | 0.17 s | 0.20 s |
+| ft-small-v4 | whisper.cpp q5_0 + Core ML encoder (Mac ANE, iPhone proxy) | 0.15 s | 0.19 s |
+| ft-base-v5 | whisper.cpp q5_0 + Core ML encoder (Mac ANE, iPhone proxy) | 0.06 s | 0.08 s |
+| ft-small-v1 | whisper.cpp q5_0 + Core ML encoder (Mac ANE, iPhone proxy) | 0.14 s | 0.19 s |
+| ft-small-v4 | whisper.cpp q5_0 CPU only, 4 threads (laptop cores, Android proxy) | 0.61 s | 0.67 s |
+| ft-base-v5 | whisper.cpp q5_0 CPU only, 4 threads (laptop cores, Android proxy) | 0.20 s | 0.21 s |
+| ft-small-v3 | whisper.cpp q5_0 CPU only, 4 threads (laptop cores, Android proxy) | 0.75 s | 0.84 s |
+| ft-base-v4 | whisper.cpp q5_0 CPU only, 4 threads (laptop cores, Android proxy) | 0.24 s | 0.27 s |
+
+Phone latency is **not measured on a phone** (no device here). Proxies: the Mac's Neural Engine for an iPhone
+running the Core ML encoder, and 4 laptop CPU cores for an Android phone running whisper.cpp on CPU (phone
+cores are slower, so expect a multiple of that). End-to-end per turn adds the 600 ms endpointing silence and
+the tagger.
+
+## Top 10 remaining confusions (ft-small-v4, dev set; held-out errors were not used for anything)
+
+| term | said | recall | heard as |
+|---|---|---|---|
+| fee | 6 | 0.50 | bill (1), <del> (1), door (1) |
+| nephew | 18 | 0.67 | girl (1), <del> (1), what (1), to (1) |
+| payment | 6 | 0.67 | there (1), one (1) |
+| police | 18 | 0.72 | konigsegg (1), home (1), or (1), authority (1) |
+| login | 18 | 0.78 | and (1), is (1), market (1), that (1) |
+| gold | 24 | 0.83 | go (1), pfeiffer (1), <del> (1), degolte (1) |
+| bag | 24 | 0.83 | frank (1), sent (1), bad (1), bank (1) |
+| online banking | 18 | 0.83 | in bonnken (1), my banking (1), 99 and (1) |
+| son | 18 | 0.83 | <del> (1), just (1), colleague (1) |
+| inspector | 18 | 0.83 | the (2), of (1) |
+
+The odd outputs ("konigsegg", "pfeiffer", "degolte") are German-looking names hallucinated in noise: round 1's
+corpus had German surnames; a next round should drop them (the round-2 text already has none).
+
+## Round-2 recommendation (the phone replaces the laptop)
+
+- **iPhone: ft-small-v4**, `ggml-ft-small-v4-q5_0.bin` (175 MB) + `ggml-ft-small-v4-encoder.mlmodelc`
+  (Core ML, 168 MB) with whisper.cpp (built with `WHISPER_COREML=1`). Pooled critical-word recall 0.946 on
+  benchmark-channel sets and 0.905 on mobile-channel sets (stock small.en: 0.906 / 0.760; round-1 ft-small-v1:
+  0.938 / 0.882), OTP codes 99.2 %, about 0.15 s per turn on the Mac's Neural Engine.
+- **Android: ft-base-v5**, `ggml-ft-base-v5-q5_0.bin` (55 MB) with whisper.cpp on CPU: 0.936 / 0.861
+  (stock base.en 0.867 / 0.664), 0.20 s per turn on 4 laptop cores. ft-small-v4 only on a flagship, after a
+  latency test on the device (0.61 s on laptop cores).
+- General English: clean LibriSpeech WER 0.035 (ft-small-v4) vs 0.026 stock small.en: a small cost.
+- Files: Modal Volume `snitch-stt` at /runs/<run>/phone/ (and local `stt/models/phone/<run>/`, gitignored).
+- Still open: a test on a real phone (latency and battery), and the user's own voice (skipped this round).
+
+## Round-2 cost
+
+- ElevenLabs: 183,876 credits (dev 13,366 + training 170,510); account 581,168 of 610,000 used, no overage.
+- Modal: about 2.5 more H100-hours (7 training runs incl. the 3 killed ones, QC, codec tests) plus CPU
+  containers for exports and channel rendering; estimate from run times, not read from billing.

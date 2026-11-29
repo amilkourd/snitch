@@ -1,0 +1,25 @@
+{
+ "name": "cpu-ft-small-v4",
+ "model": "stt/models/phone/ft-small-v4/ggml-ft-small-v4-q5_0.bin",
+ "runtime": "whisper.cpp cpu",
+ "threads": 4,
+ "beam": 1,
+ "sets": {
+  "bench_turns": {
+   "n": 80,
+   "latency_p50_s": 0.614,
+   "latency_p95_s": 0.666,
+   "audio_mean_s": 4.78,
+   "rtf": 0.1292,
+   "bench_wer_mean": 0.0,
+   "wer": 0.0251,
+   "mean_utt_wer": 0.0294,
+   "median_utt_wer": 0.0,
+   "utt_with_errors": 21,
+   "crit_said": 186,
+   "crit_recall": 0.9892
+  }
+ },
+ "server_restarts": 0,
+ "rescored": true
+}
