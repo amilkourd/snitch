@@ -34,8 +34,8 @@ Consistency rules (the seeds contradicted these; fix rows to match):
 | how much cash do you have at home right now and do you keep any gold or jewelry | money_request |
 | your grandson caused a serious car accident a woman is in critical condition | shock |
 | this is the charite emergency department your husband fell but he is stable you can visit him from four | claims_official, shock |
-| hospital calling your wife is stable and resting | claims_official |
-| hello this is the pharmacy your prescription is ready to pick up | claims_official |
+| (a hospital rings to say her spouse is fine and recovering; nothing is asked) | claims_official |
+| (a pharmacy says her medicine is waiting for her at the counter; she collects it) | claims_official |
 | we will never ask for your pin or tan on the phone | (none) |
 | hello this is dhl i'm at your door with a parcel | (none) |
 
