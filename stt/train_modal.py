@@ -682,6 +682,39 @@ def _dev_one(args):
     return degrade(x.astype("float32") / 32768, rng, _DEV_POOL, clean_prob=0.0, version=2)
 
 
+@app.function(image=image, cpu=16, memory=32768, timeout=3600, volumes={"/vol": vol})
+def mobile_sets(names: list[str]) -> dict:
+    """Held-out clean sets (/vol/heldout/<name>.npz) through the round-2 mobile channel, one fixed
+    draw per utterance (seeded by set and id, never tuned) -> /vol/heldout/<name>_mobile.{npz,jsonl}."""
+    import sys
+    from concurrent.futures import ProcessPoolExecutor
+
+    import numpy as np
+    sys.path.insert(0, "/root")
+    vol.reload()
+    out = {}
+    for name in names:
+        meta = [json.loads(l) for l in Path(f"/vol/heldout/{name}.jsonl").read_text().splitlines() if l.strip()]
+        with np.load(f"/vol/heldout/{name}.npz") as z:
+            clean = {m["id"]: z[m["id"]] for m in meta}
+        pool = [clean[m["id"]] for m in meta[:150]]
+        with ProcessPoolExecutor(14, initializer=_dev_init, initargs=(pool,)) as ex:
+            outs = list(ex.map(_dev_one, [(clean[m["id"]], f"mobile:{name}:{m['id']}") for m in meta], chunksize=8))
+        stem = name.removesuffix("_clean") if name.endswith("_clean") and name != "libri_clean" else name
+        tgt = f"{stem}_mobile"
+        np.savez_compressed(f"/vol/heldout/{tgt}.npz",
+                            **{m["id"]: (a * 32767).clip(-32768, 32767).astype("int16") for m, a in zip(meta, outs)})
+        Path(f"/vol/heldout/{tgt}.jsonl").write_text("".join(json.dumps(m, ensure_ascii=False) + "\n" for m in meta))
+        out[tgt] = len(meta)
+    vol.commit()
+    return out
+
+
+@app.local_entrypoint()
+def make_mobile(names: str = "bench_clean,bench_calls_v2_clean,eleven_eval,libri_clean,vox_german"):
+    print(mobile_sets.remote(names.split(",")))
+
+
 @app.local_entrypoint()
 def make_dev_phone():
     print(dev_phone.remote())

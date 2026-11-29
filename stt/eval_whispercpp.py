@@ -31,7 +31,9 @@ import eval_wer  # noqa: E402
 
 STT = Path(__file__).resolve().parent
 SERVER = STT / "data" / "tools" / "whisper.cpp" / "build" / "bin" / "whisper-server"
-PORT = 8091
+import os
+
+PORT = int(os.environ.get("WHISPERCPP_PORT", "8091"))  # never 8000-8002 (other agents)
 log = logging.getLogger("eval_whispercpp")
 
 
@@ -55,7 +57,7 @@ def post(data: bytes) -> str:
              "Content-Type: audio/wav\r\n\r\n").encode() + data + f"\r\n--{boundary}--\r\n".encode()
     req = urllib.request.Request(f"http://127.0.0.1:{PORT}/inference", data=body,
                                  headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
-    with urllib.request.urlopen(req, timeout=60) as r:
+    with urllib.request.urlopen(req, timeout=30) as r:
         return json.loads(r.read().decode()).get("text", "").strip()
 
 
@@ -76,17 +78,23 @@ def main() -> int:
         enc.rename(hidden)
     cmd = [str(SERVER), "-m", str(model), "-t", str(args.threads), "-l", "en", "-bo", "1", "-nf", "-nt",
            "--port", str(PORT), "--host", "127.0.0.1"]
-    srv = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
-    try:
+
+    def start():
+        p = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(240):
             try:
                 urllib.request.urlopen(f"http://127.0.0.1:{PORT}/", timeout=2)
                 break
             except Exception:  # noqa: BLE001
-                if srv.poll() is not None:
-                    raise SystemExit(f"whisper-server exited: {srv.stderr.read()[-2000:]}")
+                if p.poll() is not None:
+                    raise SystemExit("whisper-server exited")
                 time.sleep(0.5)
         post(wav_bytes(np.zeros(8000)))  # warm-up (Core ML compiles on first use)
+        return p
+
+    srv = start()
+    restarts = 0
+    try:
         out = {"name": args.name, "model": str(model), "runtime": "whisper.cpp " + ("cpu" if args.no_coreml or not enc.exists() else "coreml-encoder"),
                "threads": args.threads, "beam": 1, "sets": {}}
         for set_name in [s for s in args.sets.split(",") if s]:
@@ -97,7 +105,15 @@ def main() -> int:
             for m in meta:
                 a = audio[m["id"]]
                 t0 = time.perf_counter()
-                hyp = post(wav_bytes(a))
+                try:
+                    hyp = post(wav_bytes(a))
+                except Exception as e:  # noqa: BLE001  (a hung decode: count the turn as empty)
+                    log.warning("%s: request failed (%s), restarting whisper-server", m["id"], type(e).__name__)
+                    hyp = ""
+                    srv.kill()
+                    srv.wait()
+                    srv = start()
+                    restarts += 1
                 lat.append(time.perf_counter() - t0)
                 durs.append(len(a) / 16000)
                 rows.append({"id": m["id"], "ref": m["ref"], "hyp": hyp, "latency_s": round(lat[-1], 3),
@@ -110,6 +126,7 @@ def main() -> int:
                                      "audio_mean_s": round(float(np.mean(durs)), 2),
                                      "rtf": round(float(la.sum() / sum(durs)), 4), "bench_wer_mean": 0.0}
             log.info("%s: %d turns, p50 %.2fs", set_name, len(rows), out["sets"][set_name]["latency_p50_s"])
+        out["server_restarts"] = restarts
         (eval_wer.RESULTS / f"{args.name}.json").write_text(json.dumps(out, indent=1) + "\n")
         eval_wer.rescore(args.name)
         res = json.loads((eval_wer.RESULTS / f"{args.name}.json").read_text())

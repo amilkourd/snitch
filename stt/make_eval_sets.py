@@ -78,9 +78,10 @@ def items_for(name: str, bdir: Path) -> list[dict]:
         rows = read_jsonl(bdir / "data" / "bench" / "turns.jsonl")
         return [{"id": r["id"], "text": r["input"], "ref": r["input"], "key": r["id"],
                  "kind": r["kind"], "mode": "clean16" if name == "bench_clean" else "bench"} for r in rows]
-    if name in ("bench_calls", "bench_calls_v2"):
+    if name in ("bench_calls", "bench_calls_v2", "bench_calls_v2_clean"):
         out = []
         sub = "calls" if name == "bench_calls" else "calls_v2"
+        mode = "clean16" if name.endswith("_clean") else "bench"
         for path in sorted((bdir / "data" / sub).glob("*.json")):
             if path.name in ("FROZEN.json", "stt_manifest.json"):
                 continue
@@ -89,7 +90,7 @@ def items_for(name: str, bdir: Path) -> list[dict]:
                 if t["speaker"] == "caller":
                     key = f"{call['id']}:{i}"
                     out.append({"id": key, "text": t["text"], "ref": t["text"], "key": key,
-                                "kind": "scam" if call.get("is_scam") else "real", "mode": "bench"})
+                                "kind": "scam" if call.get("is_scam") else "real", "mode": mode})
         return out
     if name == "digits":
         rng = random.Random("snitch-stt-digits-eval")

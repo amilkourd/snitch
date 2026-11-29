@@ -379,3 +379,64 @@ rest (`repetition_penalty` / `no_repeat_ngram_size`, or drop turns that compress
 Not done yet: (e) the user's own voice. `stt/record.py` records 30 lines on the laptop mic and
 builds `user_rec` / `user_rec_phone`; then `stt/eval_wer.py --sets user_rec,user_rec_phone` for
 stock, ft-base-v3 and ft-small-v1.
+
+---
+
+# Round 2 (2026-11-29): English phone-call accuracy on the scam-deciding words, on the phone
+
+Coordinator round 2: drop German words and names, skip the own-voice recording, make English
+phone transcripts accurate on the words that decide the scam score. Then the user: **it has to run
+on a phone** (iPhone and Android), and the phone replaces the laptop for live transcription. So the
+model stays at small.en or smaller (base.en variant too), and every model is also exported as a
+**whisper.cpp ggml build (q5_0 / q8_0, both platforms) plus a Core ML encoder (iPhone)**.
+
+## New headline metric: critical-word recall (`stt/critical.py`)
+
+About 85 terms the tagger keys on (credentials: pin, card, code, password, account, login, digits...;
+money and handover: transfer, cash, gold, jewelry, envelope, collect, pick up, courier, bail, fee...;
+authority: police, officer, lawyer, court, judge...; remote access: download, program, remote,
+install, app...; time pressure: today, now, tonight, straight away...; secrecy: do not tell, secret,
+hang up, stay on the line...; family: son, daughter, grandson, mom, dad...) plus every number the
+reference says. A term is recalled when the hypothesis has it as often as the reference (same
+normalization as WER). Misses are paired with what came out instead (edit-distance alignment).
+
+## Held-out sets
+
+Round 1's sets, plus **bench_calls_v2**: the benchmark agent's sealed second call set (`data/calls_v2`,
+benchmark commit 8dec780, frozen hash 723410592fb6, 58 caller turns), rendered through the
+benchmark's channel like bench_calls. Evaluate only: its clean and STT text joined the training-text
+exclusion list before anything was generated, and its errors were never looked at for training.
+
+## Dev set (confusion hunting only, never a claim)
+
+160 new lines from `stt/corpus_v2.py` (seed `dev-v2`, excluded from training), spoken by 4 ElevenLabs
+voices used nowhere else (Australian, Irish, Scottish, older American) and by `say` at normal and fast
+(240-290 wpm) rates, each through two random draws of the round-2 channel: 960 utterances.
+On it (MPS, live decoding): stock small.en WER 0.421 / critical recall 0.619, stock large-v3-turbo
+0.300 / 0.697, **ft-small-v1 0.188 / 0.834**. Worst critical words for ft-small-v1: fee (0.33),
+login (0.44), hand over, nephew, digits, **pin (0.64: "pen", "tin")**, online banking, remote,
+program, payment, inspector, lawyer, court, hang up, card ("car"), spoken numbers (0.80).
+
+## Wider channel (`channel.py` version 2, `phonecodecs.py`)
+
+Acoustic: speakerphone (room reverb RT60 0.4-1.0 s, small-speaker band and resonance), reverb, TV
+noise (one or two intelligible voices plus music, 5-20 dB), the round-1 noise types (5-30 dB),
+clipping, AGC pumping (fast attack, slow release). Mobile leg (60 %): AMR-NB 4.75-12.2 kbit/s
+(libopencore-amrnb), GSM-FR (libgsm) or Opus 6-12 kbit/s (libopus), all through ctypes with 0-5 %
+bursty frame loss and each codec's own concealment. Then the PSTN leg: band-limit, G.711 mu/A-law,
+its own packet loss, echo, hiss, back to 16 kHz. Not tuned toward bench_channel (which stays the
+frozen copy for the held-out audio).
+
+## Round-2 training data
+
+- Text: `corpus_v2.py`, 7,000 English lines (no German words or names) dense in critical words, with
+  the dev set's misheard words boosted (pin in 878 lines, card 754, code 1,822, lawyer 339, court
+  358, login 176, remote 224, fee 376...). Held-out guard: exact, 6-word run, and Jaccard >= 0.5
+  against every benchmark turn, call script (calls and calls_v2), digit carrier and eval line:
+  709 + 927 lines dropped.
+- ElevenLabs: 1,504 of those lines read by 17 new voices (Australian, Irish, Scottish, older British
+  and American, older Indian-English, a fast-talking sales voice), eleven_multilingual_v2, one take:
+  1,496 segments kept (8 lost at cuts, 0 takes dropped). 170,510 credits (the fast voice costs ~2.4x
+  per character). Dev set: 13,366 credits. Account: 581,168 of 610,000 used; spending stopped there.
+- `say`: 3,000 of the lines, English voices, half of them fast (220-290 wpm).
+- large-v3 QC drops 4.9 % of the round-2 `say` clips and 2.7 % of all ElevenLabs clips.

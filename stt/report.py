@@ -10,8 +10,9 @@ import sys
 from pathlib import Path
 
 RES = Path(__file__).resolve().parent / "results"
-HELD_OUT = ["bench_turns", "bench_calls", "eleven_eval_phone", "vox_german_phone", "vox_accented_phone",
-            "libri_clean_phone"]
+HELD_OUT = ["bench_turns", "bench_calls", "bench_calls_v2", "eleven_eval_phone", "vox_german_phone",
+            "vox_accented_phone", "libri_clean_phone"]
+DEV = ["dev_phone"]
 CLEAN = ["bench_clean", "libri_clean", "eleven_eval", "vox_german", "vox_accented"]
 
 
@@ -80,6 +81,8 @@ def main() -> int:
     print(table(names, CLEAN))
     print("\nCritical-word recall (scam-deciding words and numbers, stt/critical.py):\n")
     print(table(names, HELD_OUT + CLEAN, key="crit_recall"))
+    print("\nDev set (own lines, unseen voices, round-2 channel; selection only): WER / critical recall\n")
+    print(table(names, DEV) + "\n\n" + table(names, DEV, key="crit_recall"))
     print("\nSame, each line's errors capped at its length (one runaway line can't dominate):\n")
     print(capped_table(names, HELD_OUT + CLEAN))
     print("\nDigits (OTP) and CPU latency per turn (bench_turns, mean audio "
