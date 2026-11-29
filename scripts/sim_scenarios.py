@@ -44,6 +44,30 @@ SCENARIOS: dict[str, list[str]] = {
 }
 
 
+# Canned on-device tagger output for scripts/sim_phone.py (what the phone app would send), one dict
+# per line of the scenario. Missing tactics are 0. Lines without canned scores use the rules
+# tagger. The hedged 0.62 ask in fake_police is the STT-noise case: red only through the call's
+# setup (police x secrecy), see server/risk.py.
+PHONE_SCORES: dict[str, list[dict[str, float]]] = {
+    "fake_police": [
+        {"claims_police": 0.97},
+        {"shock": 0.88},
+        {"secrecy": 0.96, "urgency": 0.4},
+        {"money_request": 0.62, "urgency": 0.85, "shock": 0.3},
+        {"pickup": 0.93, "urgency": 0.7},
+    ],
+    "bank": [
+        {"claims_bank": 0.95},
+        {"shock": 0.9, "claims_bank": 0.4},
+        {"credential_request": 0.97},
+    ],
+    "benign": [
+        {"claims_official": 0.3, "pickup": 0.2},
+        {},
+    ],
+}
+
+
 def load_lines(scenario: str | None, file: str | None) -> list[str]:
     """Lines from a built-in scenario or a JSON file: a list of strings, a list of
     {"text"|"input"|"caller": ...} objects (speaker != "caller" is skipped), or {"turns": [...]}."""
