@@ -1,0 +1,14 @@
+diff --git a/node_modules/whisper.rn/cpp/jsi/RNWhisperJSI.cpp b/node_modules/whisper.rn/cpp/jsi/RNWhisperJSI.cpp
+index ac3403e..9e8f8cc 100644
+--- a/node_modules/whisper.rn/cpp/jsi/RNWhisperJSI.cpp
++++ b/node_modules/whisper.rn/cpp/jsi/RNWhisperJSI.cpp
+@@ -921,6 +921,9 @@ TranscribeConfig createTranscribeConfig(
+ 
+     config.params.no_context = true;
+     config.params.single_segment = false;
++    // Snitch patch: decode without timestamp tokens, like faster-whisper's without_timestamps=True
++    // on the laptop and the STT agent's eval (fewer tokens, same text).
++    config.params.no_timestamps = getBoolProperty(runtime, options, "noTimestamps", false);
+ 
+     if (options.hasProperty(runtime, "onProgress")) {
+         config.onProgress = makeJsiFunction(

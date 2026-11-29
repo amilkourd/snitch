@@ -77,7 +77,7 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17 ANDROID_HOME=~/Library/Android/sdk
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb reverse tcp:8081 tcp:8081 && npx react-native start
 adb shell mkdir -p /data/local/tmp/snitch
-adb push models/tagger-qwen.gguf models/tagger-lfm.gguf models/whisper-ft.bin models/whisper-stock.bin /data/local/tmp/snitch/
+adb push models/tagger-qwen.gguf models/tagger-lfm.gguf models-android/whisper-ft.bin models/whisper-stock.bin /data/local/tmp/snitch/
 adb shell chmod 644 /data/local/tmp/snitch/tagger-qwen.gguf /data/local/tmp/snitch/tagger-lfm.gguf /data/local/tmp/snitch/whisper-ft.bin /data/local/tmp/snitch/whisper-stock.bin
 adb shell run-as com.snitchphone mkdir -p files/models
 for f in tagger-qwen.gguf tagger-lfm.gguf whisper-ft.bin whisper-stock.bin; do adb shell run-as com.snitchphone cp /data/local/tmp/snitch/$f files/models/$f; done

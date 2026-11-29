@@ -2,6 +2,6 @@
 export const MODEL_INFO = {
   qwen: 'snitch-0.6b-v3.gguf (f873c555)',
   lfm: 'snitch-lfm350m-v4.gguf (d33683f9)',
-  whisperFt: 'ggml-ft-small-v1-q5_0.bin (51982a59)',
+  whisperFt: 'ggml-ft-small-v4-q5_0.bin (b22698e6)',
   whisperStock: 'ggml-stock-small-q5_0.bin (4556791c)',
 };

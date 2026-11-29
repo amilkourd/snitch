@@ -46,13 +46,16 @@ export class Stt {
     }
     const t0 = performance.now();
     const buf = pcm.buffer.slice(pcm.byteOffset, pcm.byteOffset + pcm.byteLength) as ArrayBuffer;
-    const {promise} = this.ctx.transcribeData(buf, {
+    // noTimestamps is added by patches/whisper.rn+0.7.4.patch (the JS types don't know it).
+    const options = {
       language: 'en',
       maxThreads: NATIVE_THREADS,
       temperature: 0,
       temperatureInc: 0,
       bestOf: 1, // greedy; passing beamSize would switch whisper.rn to beam search
-    });
+      noTimestamps: true,
+    };
+    const {promise} = this.ctx.transcribeData(buf, options as Parameters<WhisperContext['transcribeData']>[1]);
     const res = await promise;
     const ms = performance.now() - t0;
     const raw = (res.segments?.length ? res.segments.map((s: {text: string}) => s.text.trim()).join(' ') : res.result).trim();

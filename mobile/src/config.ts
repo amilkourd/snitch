@@ -83,7 +83,7 @@ export const DEFAULT_TAGGER: TaggerSlot = 'qwen';
 // Core ML encoder: <name>-encoder.mlmodelc next to each .bin (whisper.cpp derives the name).
 export type WhisperSlot = 'ft' | 'stock';
 export const WHISPERS: Record<WhisperSlot, {file: string; label: string}> = {
-  ft: {file: 'whisper-ft.bin', label: 'small.en fine-tuned v1'}, // STT agent's phone export
+  ft: {file: 'whisper-ft.bin', label: 'fine-tuned'}, // STT agent's phone export (small v4; base v5 on Android)
   stock: {file: 'whisper-stock.bin', label: 'small.en stock'},
 };
 export const DEFAULT_WHISPER: WhisperSlot = 'ft';

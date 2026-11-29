@@ -3,7 +3,9 @@
 #
 #   TAGGER_QWEN   tagger slot "qwen"     (default: Qwen3-0.6B v3, snitch-0.6b-v3.gguf; the app's default)
 #   TAGGER_LFM    tagger slot "lfm"      (default: LFM2.5-350M E4, snitch-lfm350m-v4.gguf)
-#   WHISPER_FT    whisper slot "ft"      (default: STT agent's ft-small-v1 q5_0; the app's default)
+#   WHISPER_FT    whisper slot "ft"      (default: STT agent's ft-small-v4 q5_0; the app's default)
+#   WHISPER_FT_ANDROID  the "ft" file for Android (default: ft-base-v5 q5_0, 55 MB; copied as
+#                 models-android/whisper-ft.bin, pushed with adb, see README)
 #   WHISPER_STOCK whisper slot "stock"   (default: stock small.en q5_0 from the STT agent's export)
 #   PROMPT_FILE   frozen system prompt   (default: the model agent's model/system_prompt.txt)
 #
@@ -20,7 +22,8 @@ GGUF=$WT/model-distil-a5b50d/model/artifacts/gguf
 TAGGER_QWEN=${TAGGER_QWEN:-$GGUF/snitch-0.6b-v3.gguf}
 TAGGER_LFM=${TAGGER_LFM:-$GGUF/snitch-lfm350m-v4.gguf}
 PHONE_STT=$WT/stt-finetune-197fd3/stt/models/phone
-WHISPER_FT=${WHISPER_FT:-$PHONE_STT/ft-small-v1/ggml-ft-small-v1-q5_0.bin}
+WHISPER_FT=${WHISPER_FT:-$PHONE_STT/ft-small-v4/ggml-ft-small-v4-q5_0.bin}
+WHISPER_FT_ANDROID=${WHISPER_FT_ANDROID:-$PHONE_STT/ft-base-v5/ggml-ft-base-v5-q5_0.bin}
 WHISPER_STOCK=${WHISPER_STOCK:-$PHONE_STT/stock-small/ggml-stock-small-q5_0.bin}
 PROMPT_FILE=${PROMPT_FILE:-$WT/model-distil-a5b50d/model/system_prompt.txt}
 PROMPT_SHA1_PREFIX=${PROMPT_SHA1_PREFIX:-d63e147d73fd}
@@ -55,6 +58,8 @@ for slot in ft stock; do
   fi
 done
 
+mkdir -p models-android
+cp -c "$WHISPER_FT_ANDROID" models-android/whisper-ft.bin 2>/dev/null || cp "$WHISPER_FT_ANDROID" models-android/whisper-ft.bin
 qwen_sha=$(shasum models/tagger-qwen.gguf | cut -d' ' -f1)
 lfm_sha=$(shasum models/tagger-lfm.gguf | cut -d' ' -f1)
 ft_sha=$(shasum models/whisper-ft.bin | cut -d' ' -f1)
@@ -70,6 +75,7 @@ cat > models/MODELS.json <<EOF
   "tagger_lfm": {"source": "$TAGGER_LFM", "sha1": "$lfm_sha"},
   "whisper_ft": {"source": "$WHISPER_FT", "sha1": "$ft_sha"},
   "whisper_stock": {"source": "$WHISPER_STOCK", "sha1": "$stock_sha"},
+  "whisper_ft_android": {"source": "$WHISPER_FT_ANDROID"},
   "notes": "$enc_note",
   "system_prompt": {"source": "$PROMPT_FILE", "sha1": "$prompt_sha"}
 }

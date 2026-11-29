@@ -81,3 +81,4 @@ yarn-error.log
 /android/app/src/main/assets/models
 /ios/build-device/
 /android/app/src/main/assets/ggml-hexagon/
+/models-android/
