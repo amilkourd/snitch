@@ -154,6 +154,7 @@ export function TestScreen({auto}: {auto?: AutoRun | null}) {
         tagger_ms: t.taggerMs,
         total_ms: t.doneAt - t.endedAt,
         parse_ok: t.parseOk,
+        tag_mode: t.tagMode ?? null,
         scores: t.scores,
         expected: f.expected[t.index]?.labels ?? null,
         error: t.error ?? null,
@@ -161,13 +162,20 @@ export function TestScreen({auto}: {auto?: AutoRun | null}) {
     };
   }
 
+  // Default scoring (skeleton) and full generation on the script's clean text: p per tactic for
+  // the llama-server comparison, and the largest gap between the two modes on the phone.
   async function parityFixture(f: Fixture) {
     const rows = [];
     for (let i = 0; i < f.expected.length; i++) {
       const r = await engine.tagger.scores(f.expected[i].text);
+      const full = await engine.tagger.scoresFull(f.expected[i].text);
       const p = TACTICS.map(t => r.scores[t]);
-      rows.push({fixture: f.id, tagger: engine.taggerSlot, turn: i, ms: r.ms, parse_ok: r.parseOk, p});
-      console.log(`[snitch-parity] ${f.id} turn=${i} ms=${Math.round(r.ms)} parse=${r.parseOk} p=${p.map(v => v.toFixed(4)).join(',')}`);
+      const pFull = TACTICS.map(t => full.scores[t]);
+      const gap = Math.max(...p.map((v, k) => Math.abs(v - pFull[k])));
+      rows.push({fixture: f.id, tagger: engine.taggerSlot, turn: i, mode: r.mode, ms: r.ms, ms_full: full.ms,
+        parse_ok: r.parseOk, p, p_full: pFull, max_gap_vs_full: gap});
+      console.log(`[snitch-parity] ${f.id} turn=${i} mode=${r.mode} ms=${Math.round(r.ms)} full_ms=${Math.round(full.ms)} ` +
+        `gap=${gap.toFixed(4)} p=${p.map(v => v.toFixed(4)).join(',')}`);
     }
     return rows;
   }

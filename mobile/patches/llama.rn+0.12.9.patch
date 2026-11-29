@@ -1,5 +1,5 @@
 diff --git a/node_modules/llama.rn/cpp/rn-completion.cpp b/node_modules/llama.rn/cpp/rn-completion.cpp
-index 030a522..a9dd3dc 100644
+index 030a522..4836742 100644
 --- a/node_modules/llama.rn/cpp/rn-completion.cpp
 +++ b/node_modules/llama.rn/cpp/rn-completion.cpp
 @@ -6,6 +6,7 @@
@@ -10,7 +10,17 @@ index 030a522..a9dd3dc 100644
  #include <cstring>
  #include <cstdlib>
  #include <limits>
-@@ -1069,7 +1070,28 @@ completion_token_output llama_rn_context_completion::nextToken()
+@@ -48,6 +49,9 @@ void llama_rn_context_completion::rewind() {
+     prefill_text = "";
+     generated_text = "";
+     generated_text.reserve(parent_ctx->params.n_ctx);
++    // Snitch patch: the per-token probabilities were never cleared, so every completion returned
++    // the tokens of all earlier completions too (stale entries first, and a growing JSI payload).
++    generated_token_probs.clear();
+     utf8_gate.reset();
+     truncated = false;
+     context_full = false;
+@@ -1069,7 +1073,28 @@ completion_token_output llama_rn_context_completion::nextToken()
          llama_token new_token_id = common_sampler_sample(ctx_sampling, parent_ctx->ctx, -1);
  
          const int32_t n_probs = parent_ctx->params.sampling.n_probs;

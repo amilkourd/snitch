@@ -16,6 +16,7 @@ export type TurnResult = {
   text: string; // '' when whisper heard no words
   scores: Scores | null; // null when the tagger is down or the turn had no words
   parseOk: boolean;
+  tagMode?: string; // "skeleton" or "full" (see pipeline/tagger.ts)
   sttMs: number;
   taggerMs: number;
   audioS: number;
@@ -202,7 +203,7 @@ class Engine {
       }
       try {
         const t = await this.tagger.scores(text);
-        return {...base, text, sttMs, scores: t.scores, parseOk: t.parseOk, taggerMs: t.ms, doneAt: performance.now()};
+        return {...base, text, sttMs, scores: t.scores, parseOk: t.parseOk, tagMode: t.mode, taggerMs: t.ms, doneAt: performance.now()};
       } catch (e) {
         return {...base, text, sttMs, doneAt: performance.now(), error: `tagger failed: ${(e as Error).message}`};
       }

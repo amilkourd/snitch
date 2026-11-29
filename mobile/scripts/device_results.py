@@ -81,6 +81,15 @@ def main(paths):
     for (wh, tg), (ok, n) in agree.items():
         print(f"Exact tag match with the call script, whisper {wh} + tagger {tg}: {ok}/{n} turns")
     if doc.get("parity"):
+        gaps = [p.get("max_gap_vs_full") for p in doc["parity"] if p.get("max_gap_vs_full") is not None]
+        if gaps:
+            for tg in sorted({p.get("tagger") for p in doc["parity"]}):
+                rows = [p for p in doc["parity"] if p.get("tagger") == tg]
+                g = max(p["max_gap_vs_full"] for p in rows)
+                agree = sum(all((a >= 0.5) == (b >= 0.5) for a, b in zip(p["p"], p["p_full"])) for p in rows)
+                print(f"\nSkeleton vs full generation on the phone, tagger {tg}: max |dp| {g:.4f}, "
+                      f"turns with identical tags {agree}/{len(rows)}, skeleton ms p50 "
+                      f"{pct([p['ms'] for p in rows], 50):.0f} vs full {pct([p['ms_full'] for p in rows], 50):.0f}")
         print("\nParity rows (p per tactic, contract order):")
         for p in doc["parity"]:
             print(f"[device-parity] {p.get('tagger', '?')} {p['fixture']} turn={p['turn']} ms={p['ms']:.0f} p=" +
