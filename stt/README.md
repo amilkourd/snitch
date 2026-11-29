@@ -34,10 +34,10 @@ Score a phone build on the laptop with `stt/eval_whispercpp.py` (whisper.cpp v1.
 ## Switch the live model (laptop path, round 1)
 
 The live path (`server/stt.py`) reads `WHISPER_MODEL`: a faster-whisper name (`base.en`, the
-default) or a path to a CTranslate2 model directory. Recommended: `ft-small-v1` (see RUNLOG.md):
+default) or a path to a CTranslate2 model directory. Recommended: `ft-small-v4` (round 2; see RUNLOG.md):
 
 ```bash
-WHISPER_MODEL=$PWD/stt/models/ft-small-v1 .venv/bin/uvicorn server.main:app --port 8000
+WHISPER_MODEL=$PWD/stt/models/ft-small-v4 .venv/bin/uvicorn server.main:app --port 8000
 ```
 
 | model | bench WER (phone) | codes right | per turn, CPU int8 | per turn, MPS float16 |
@@ -45,6 +45,7 @@ WHISPER_MODEL=$PWD/stt/models/ft-small-v1 .venv/bin/uvicorn server.main:app --po
 | base.en (stock) | 0.137 | 85 % | 0.24 s | 0.05 s |
 | ft-base-v3 | 0.086 | 93 % | 0.24 s | 0.05 s |
 | ft-small-v1 | 0.045 | 100 % | 0.84 s | 0.11 s |
+| ft-small-v4 (round 2) | 0.038 | 99.2 % | 0.80 s | 0.11 s |
 
 `server/stt.py` runs whisper on the CPU today. On the Apple GPU (`device="mps"`,
 `compute_type="float16"`) small.en is 7x faster with the same accuracy, but that needs a device

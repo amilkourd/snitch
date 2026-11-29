@@ -599,3 +599,30 @@ corpus had German surnames; a next round should drop them (the round-2 text alre
 - ElevenLabs: 183,876 credits (dev 13,366 + training 170,510); account 581,168 of 610,000 used, no overage.
 - Modal: about 2.5 more H100-hours (7 training runs incl. the 3 killed ones, QC, codec tests) plus CPU
   containers for exports and channel rendering; estimate from run times, not read from billing.
+
+## Round 2: laptop path and export sizes (coordinator follow-up, 2026-11-29 05:30)
+
+The coordinator is still confirming "phone replaces laptop" with the user (iOS apps cannot read cellular
+call audio), so every round-2 model also ships as a CTranslate2 int8 build for the laptop live path
+(`WHISPER_MODEL=<path>`), and the laptop path stays as it is.
+
+Laptop path (faster-whisper, live decoding, CPU int8 on 4 threads; same sets as round 1):
+
+| model | bench_turns WER / crit | bench_calls | bench_calls_v2 | codes right | CPU p50 per turn | MPS p50 |
+|---|---|---|---|---|---|---|
+| ft-small-v1 (round 1) | 0.046 / 0.987 | 0.041 / 0.946 | 0.062 / 0.960 | 100 % | 0.84 s | 0.17 s |
+| **ft-small-v4** | **0.038 / 0.992** | **0.025 / 0.973** | **0.049 / 0.960** | 99.2 % | 0.80 s | 0.11 s |
+| ft-base-v5 | 0.070 / 0.977 | 0.047 / 0.973 | 0.095 / 0.920 | 95.0 % | 0.24 s | 0.05 s |
+
+On the laptop, ft-small-v4 replaces ft-small-v1 (better on every set above but one OTP code of 120);
+mobile-channel and real-speech sets on MPS are in `results/mps-ft-small-v4.json`.
+
+Export sizes (all on the Modal Volume `snitch-stt` at /runs/<run>/, local copies in `stt/models/`):
+
+| model | CTranslate2 int8 (laptop) | ggml q5_0 (phone) | ggml q8_0 (phone) | Core ML encoder (iPhone) |
+|---|---|---|---|---|
+| ft-small-v4 | 240 MB | 175 MB | 264 MB | 168 MB |
+| ft-base-v5 | 80 MB | 55 MB | 82 MB | 39 MB |
+
+**On-phone latency: not measured** (no phone here). The laptop numbers in the round-2 latency table are
+proxies only (Mac Neural Engine for the Core ML encoder, laptop CPU cores for whisper.cpp on CPU).
