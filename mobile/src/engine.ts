@@ -3,7 +3,7 @@
 // share the GPU). Audio and transcripts live in memory only: nothing here writes them to disk or logs.
 
 import * as FS from '@dr.pogodin/react-native-fs';
-import {DEFAULT_TAGGER, Scores, TAGGERS, TaggerSlot} from './config';
+import {DEFAULT_TAGGER, DEFAULT_WHISPER, Scores, TAGGERS, TaggerSlot, WHISPERS, WhisperSlot} from './config';
 import {Endpointer, Segment} from './pipeline/endpointer';
 import {Stt} from './pipeline/stt';
 import {Tagger} from './pipeline/tagger';
@@ -29,21 +29,27 @@ type Listener = (s: EngineStatus) => void;
 // The chosen tagger slot is a setting (not call data), kept in Documents/settings.json.
 const SETTINGS_FILE = `${FS.DocumentDirectoryPath}/settings.json`;
 
-async function loadTaggerChoice(): Promise<TaggerSlot> {
+type Choices = {tagger: TaggerSlot; whisper: WhisperSlot};
+
+async function loadChoices(): Promise<Choices> {
+  const out: Choices = {tagger: DEFAULT_TAGGER, whisper: DEFAULT_WHISPER};
   try {
     const raw = JSON.parse(await FS.readFile(SETTINGS_FILE, 'utf8'));
-    if (raw.tagger === 'qwen' || raw.tagger === 'lfm') {
-      return raw.tagger;
+    if (raw.tagger in TAGGERS) {
+      out.tagger = raw.tagger;
+    }
+    if (raw.whisper in WHISPERS) {
+      out.whisper = raw.whisper;
     }
   } catch {
     // no settings yet
   }
-  return DEFAULT_TAGGER;
+  return out;
 }
 
-async function saveTaggerChoice(slot: TaggerSlot): Promise<void> {
+async function saveChoices(c: Choices): Promise<void> {
   try {
-    await FS.writeFile(SETTINGS_FILE, JSON.stringify({tagger: slot}), 'utf8');
+    await FS.writeFile(SETTINGS_FILE, JSON.stringify(c), 'utf8');
   } catch {
     // not fatal: the choice just won't survive a restart
   }
@@ -78,6 +84,7 @@ class Engine {
   private listeners = new Set<Listener>();
   private loading: Promise<void> | null = null;
   taggerSlot: TaggerSlot = DEFAULT_TAGGER;
+  whisperSlot: WhisperSlot = DEFAULT_WHISPER;
   private chain: Promise<unknown> = Promise.resolve();
 
   subscribe(fn: Listener): () => void {
@@ -95,9 +102,12 @@ class Engine {
   load(): Promise<void> {
     if (!this.loading) {
       this.loading = (async () => {
-        this.set('stt', {state: 'loading', detail: 'loading whisper'});
+        const choice = await loadChoices();
+        this.taggerSlot = choice.tagger;
+        this.whisperSlot = choice.whisper;
+        this.set('stt', {state: 'loading', detail: `loading ${WHISPERS[this.whisperSlot].label}`});
         try {
-          await withTimeout(this.stt.load(), LOAD_TIMEOUT_MS, 'whisper load');
+          await withTimeout(this.stt.load(this.whisperSlot), LOAD_TIMEOUT_MS, 'whisper load');
           this.set('stt', {state: 'ready', detail: this.stt.info});
         } catch (e) {
           this.set('stt', {state: 'error', detail: String((e as Error).message ?? e)});
@@ -105,7 +115,6 @@ class Engine {
         this.set('tagger', {state: 'loading', detail: 'loading tagger'});
         this.tagger.onStep = step => this.set('tagger', {state: 'loading', detail: step});
         try {
-          this.taggerSlot = await loadTaggerChoice();
           await withTimeout(this.tagger.load(this.taggerSlot), LOAD_TIMEOUT_MS, 'tagger load');
           this.set('tagger', {state: 'ready', detail: this.tagger.info});
         } catch (e) {
@@ -120,13 +129,31 @@ class Engine {
   switchTagger(slot: TaggerSlot): Promise<void> {
     const run = async () => {
       this.taggerSlot = slot;
-      await saveTaggerChoice(slot);
+      await saveChoices({tagger: this.taggerSlot, whisper: this.whisperSlot});
       this.set('tagger', {state: 'loading', detail: `loading ${TAGGERS[slot].label}`});
       try {
         await withTimeout(this.tagger.load(slot), LOAD_TIMEOUT_MS, 'tagger load');
         this.set('tagger', {state: 'ready', detail: this.tagger.info});
       } catch (err) {
         this.set('tagger', {state: 'error', detail: String((err as Error).message ?? err)});
+      }
+    };
+    const p = this.chain.then(run, run);
+    this.chain = p.catch(() => undefined);
+    return p;
+  }
+
+  /** Switch the whisper model (kept for the next launch). Runs after any turn in flight. */
+  switchWhisper(slot: WhisperSlot): Promise<void> {
+    const run = async () => {
+      this.whisperSlot = slot;
+      await saveChoices({tagger: this.taggerSlot, whisper: this.whisperSlot});
+      this.set('stt', {state: 'loading', detail: `loading ${WHISPERS[slot].label}`});
+      try {
+        await withTimeout(this.stt.load(slot), LOAD_TIMEOUT_MS, 'whisper load');
+        this.set('stt', {state: 'ready', detail: this.stt.info});
+      } catch (err) {
+        this.set('stt', {state: 'error', detail: String((err as Error).message ?? err)});
       }
     };
     const p = this.chain.then(run, run);

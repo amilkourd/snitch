@@ -3,7 +3,7 @@
 // English, greedy, temperature 0 without fallback, no context from the previous turn.
 
 import {initWhisper, WhisperContext} from 'whisper.rn';
-import {HALLUCINATIONS, NATIVE_THREADS, WHISPER_FILE} from '../config';
+import {HALLUCINATIONS, NATIVE_THREADS, WHISPERS, WhisperSlot} from '../config';
 import {resolveModel} from './models';
 
 export type SttResult = {text: string; ms: number};
@@ -21,16 +21,21 @@ export class Stt {
     return this.ctx !== null;
   }
 
-  async load(): Promise<void> {
-    const model = await resolveModel(WHISPER_FILE);
+  slot: WhisperSlot | null = null;
+
+  async load(slot: WhisperSlot): Promise<void> {
+    await this.release();
+    const file = WHISPERS[slot].file;
+    const model = await resolveModel(file);
     if (model.source === 'missing') {
-      throw new Error(`whisper model not found (${WHISPER_FILE})`);
+      throw new Error(`whisper model not found (${file})`);
     }
+    this.slot = slot;
     const t0 = performance.now();
     this.ctx = await initWhisper({filePath: model.path, useGpu: true, useCoreMLIos: true});
     const loadMs = Math.round(performance.now() - t0);
     const gpu = (this.ctx as unknown as {gpu?: boolean}).gpu;
-    this.info = `${model.source}, load ${loadMs} ms, gpu ${gpu ? 'on' : 'off'}`;
+    this.info = `${WHISPERS[slot].label}, ${model.source}, load ${loadMs} ms, gpu ${gpu ? 'on' : 'off'}`;
     // Warm-up on 1 s of silence: the first Core ML / Metal run compiles kernels.
     await this.transcribe(new Int16Array(16000));
   }

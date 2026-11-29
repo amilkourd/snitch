@@ -80,6 +80,12 @@ export const TAGGERS: Record<TaggerSlot, {file: string; label: string}> = {
   lfm: {file: 'tagger-lfm.gguf', label: 'LFM2.5-350M E2'},
 };
 export const DEFAULT_TAGGER: TaggerSlot = 'qwen';
-export const WHISPER_FILE = 'whisper.bin'; // Core ML encoder: whisper-encoder.mlmodelc next to it
+// Core ML encoder: <name>-encoder.mlmodelc next to each .bin (whisper.cpp derives the name).
+export type WhisperSlot = 'ft' | 'stock';
+export const WHISPERS: Record<WhisperSlot, {file: string; label: string}> = {
+  ft: {file: 'whisper-ft.bin', label: 'small.en fine-tuned v1'}, // STT agent's phone export
+  stock: {file: 'whisper-stock.bin', label: 'small.en stock'},
+};
+export const DEFAULT_WHISPER: WhisperSlot = 'ft';
 
 export const NATIVE_THREADS = 4;

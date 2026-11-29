@@ -3,12 +3,13 @@
 #
 #   TAGGER_QWEN   tagger slot "qwen"     (default: Qwen3-0.6B v3, snitch-0.6b-v3.gguf; the app's default)
 #   TAGGER_LFM    tagger slot "lfm"      (default: LFM2.5-350M E2, snitch-lfm350m-v2-3.gguf)
-#   WHISPER_BIN   whisper.cpp ggml .bin  (default: stock small.en q5_0 from the STT agent's export)
+#   WHISPER_FT    whisper slot "ft"      (default: STT agent's ft-small-v1 q5_0; the app's default)
+#   WHISPER_STOCK whisper slot "stock"   (default: stock small.en q5_0 from the STT agent's export)
 #   PROMPT_FILE   frozen system prompt   (default: the model agent's model/system_prompt.txt)
 #
-# The Core ML encoder <name>-encoder.mlmodelc next to WHISPER_BIN is copied as whisper-encoder.mlmodelc
-# (whisper.cpp derives it from the model path: whisper.bin -> whisper-encoder.mlmodelc).
-# Output: mobile/models/{tagger-qwen.gguf, tagger-lfm.gguf, whisper.bin, whisper-encoder.mlmodelc, MODELS.json},
+# The Core ML encoder <name>-encoder.mlmodelc next to each .bin is copied along: whisper.cpp derives it
+# from the model path (whisper-ft.bin -> whisper-ft-encoder.mlmodelc).
+# Output: mobile/models/{tagger-qwen.gguf, tagger-lfm.gguf, whisper-{ft,stock}.bin + -encoder.mlmodelc, MODELS.json},
 #         (ANDROID_BUNDLE=1) android/app/src/main/assets/models -> ../../../../../models,
 #         src/generated/{systemPrompt.ts, modelInfo.ts}
 set -euo pipefail
@@ -18,11 +19,13 @@ WT=.
 GGUF=$WT/model-distil-a5b50d/model/artifacts/gguf
 TAGGER_QWEN=${TAGGER_QWEN:-$GGUF/snitch-0.6b-v3.gguf}
 TAGGER_LFM=${TAGGER_LFM:-$GGUF/snitch-lfm350m-v2-3.gguf}
-WHISPER_BIN=${WHISPER_BIN:-$WT/stt-finetune-197fd3/stt/models/phone/stock-small/ggml-stock-small-q5_0.bin}
+PHONE_STT=$WT/stt-finetune-197fd3/stt/models/phone
+WHISPER_FT=${WHISPER_FT:-$PHONE_STT/ft-small-v1/ggml-ft-small-v1-q5_0.bin}
+WHISPER_STOCK=${WHISPER_STOCK:-$PHONE_STT/stock-small/ggml-stock-small-q5_0.bin}
 PROMPT_FILE=${PROMPT_FILE:-$WT/model-distil-a5b50d/model/system_prompt.txt}
 PROMPT_SHA1_PREFIX=${PROMPT_SHA1_PREFIX:-d63e147d73fd}
 
-for f in "$TAGGER_QWEN" "$TAGGER_LFM" "$WHISPER_BIN" "$PROMPT_FILE"; do
+for f in "$TAGGER_QWEN" "$TAGGER_LFM" "$WHISPER_FT" "$WHISPER_STOCK" "$PROMPT_FILE"; do
   [ -f "$f" ] || { echo "missing: $f" >&2; exit 1; }
 done
 
@@ -33,35 +36,41 @@ case "$prompt_sha" in
 esac
 
 # Core ML encoder name, as whisper.cpp derives it: drop .bin, drop a -qX_Y suffix, add -encoder.mlmodelc
-stem=${WHISPER_BIN%.bin}
-if [[ "$stem" =~ -q[0-9]_[0-9]$ ]]; then stem=${stem%-q*}; fi
-ENCODER="$stem-encoder.mlmodelc"
+encoder_of() { local stem=${1%.bin}; if [[ "$stem" =~ -q[0-9]_[0-9]$ ]]; then stem=${stem%-q*}; fi; echo "$stem-encoder.mlmodelc"; }
 
 mkdir -p models src/generated
-rm -rf models/tagger.gguf models/tagger-qwen.gguf models/tagger-lfm.gguf models/whisper.bin models/whisper-encoder.mlmodelc
+rm -rf models/tagger.gguf models/tagger-qwen.gguf models/tagger-lfm.gguf models/whisper*.bin models/whisper*-encoder.mlmodelc
 cp -c "$TAGGER_QWEN" models/tagger-qwen.gguf 2>/dev/null || cp "$TAGGER_QWEN" models/tagger-qwen.gguf
 cp -c "$TAGGER_LFM" models/tagger-lfm.gguf 2>/dev/null || cp "$TAGGER_LFM" models/tagger-lfm.gguf
-cp -c "$WHISPER_BIN" models/whisper.bin 2>/dev/null || cp "$WHISPER_BIN" models/whisper.bin
-if [ -d "$ENCODER" ]; then
-  cp -R "$ENCODER" models/whisper-encoder.mlmodelc
-  enc_note="$(basename "$ENCODER")"
-else
-  echo "note: no Core ML encoder at $ENCODER (whisper runs on Metal/CPU only)" >&2
-  enc_note="none"
-fi
+enc_note=""
+for slot in ft stock; do
+  src=$WHISPER_FT; [ "$slot" = stock ] && src=$WHISPER_STOCK
+  cp -c "$src" "models/whisper-$slot.bin" 2>/dev/null || cp "$src" "models/whisper-$slot.bin"
+  enc=$(encoder_of "$src")
+  if [ -d "$enc" ]; then
+    cp -R "$enc" "models/whisper-$slot-encoder.mlmodelc"
+  else
+    echo "note: no Core ML encoder at $enc (whisper $slot runs on Metal/CPU only)" >&2
+    enc_note="$enc_note $slot:no-coreml"
+  fi
+done
 
 qwen_sha=$(shasum models/tagger-qwen.gguf | cut -d' ' -f1)
 lfm_sha=$(shasum models/tagger-lfm.gguf | cut -d' ' -f1)
-whisper_sha=$(shasum models/whisper.bin | cut -d' ' -f1)
+ft_sha=$(shasum models/whisper-ft.bin | cut -d' ' -f1)
+stock_sha=$(shasum models/whisper-stock.bin | cut -d' ' -f1)
 qwen_name=$(basename "$TAGGER_QWEN")
 lfm_name=$(basename "$TAGGER_LFM")
-whisper_name=$(basename "$WHISPER_BIN")
+ft_name=$(basename "$WHISPER_FT")
+stock_name=$(basename "$WHISPER_STOCK")
 
 cat > models/MODELS.json <<EOF
 {
   "tagger_qwen": {"source": "$TAGGER_QWEN", "sha1": "$qwen_sha"},
   "tagger_lfm": {"source": "$TAGGER_LFM", "sha1": "$lfm_sha"},
-  "whisper": {"source": "$WHISPER_BIN", "sha1": "$whisper_sha", "coreml_encoder": "$enc_note"},
+  "whisper_ft": {"source": "$WHISPER_FT", "sha1": "$ft_sha"},
+  "whisper_stock": {"source": "$WHISPER_STOCK", "sha1": "$stock_sha"},
+  "notes": "$enc_note",
   "system_prompt": {"source": "$PROMPT_FILE", "sha1": "$prompt_sha"}
 }
 EOF
@@ -81,7 +90,8 @@ cat > src/generated/modelInfo.ts <<EOF
 export const MODEL_INFO = {
   qwen: '$qwen_name (${qwen_sha:0:8})',
   lfm: '$lfm_name (${lfm_sha:0:8})',
-  whisper: '$whisper_name (${whisper_sha:0:8}, Core ML $enc_note)',
+  whisperFt: '$ft_name (${ft_sha:0:8})',
+  whisperStock: '$stock_name (${stock_sha:0:8})',
 };
 EOF
 
@@ -94,5 +104,6 @@ fi
 
 echo "tagger   qwen $qwen_name sha1 $qwen_sha"
 echo "tagger   lfm  $lfm_name sha1 $lfm_sha"
-echo "whisper  $whisper_name sha1 $whisper_sha  encoder $enc_note"
+echo "whisper  ft    $ft_name sha1 $ft_sha"
+echo "whisper  stock $stock_name sha1 $stock_sha $enc_note"
 echo "prompt   sha1 $prompt_sha"

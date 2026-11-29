@@ -34,8 +34,10 @@ def main(paths):
     dev = doc["device"]
     print(f"Device: {dev['model']} ({dev['deviceId']}), {dev['system']}, {dev['totalMemoryMb']:.0f} MB RAM, "
           f"emulator={dev['emulator']}")
-    print(f"Models: tagger {doc['models']['tagger']}; whisper {doc['models']['whisper']}; "
-          f"prompt sha1 {doc['promptSha1'][:12]}")
+    tg, wh = doc.get("tagger", {}), doc.get("whisper", {})
+    print(f"Tagger: {tg.get('label', '?')} ({tg.get('info', '')}); whisper: {wh.get('label', '?')} "
+          f"({wh.get('info', '')}); prompt sha1 {doc['promptSha1'][:12]}")
+    print(f"Bundled: {doc['models']}")
     print(f"Load: whisper {doc['engine']['stt']['detail']}; tagger {doc['engine']['tagger']['detail']}\n")
 
     print("| call | pass | turns | audio s/turn | STT p50 / p95 ms | tagger p50 / p95 ms | turn end to scores p50 / max ms | memory before / peak MB |")

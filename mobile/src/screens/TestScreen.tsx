@@ -6,7 +6,7 @@ import React, {useState} from 'react';
 import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 import * as FS from '@dr.pogodin/react-native-fs';
-import {SHORT_LABEL, TACTICS, TAGGERS, Tactic, TaggerSlot} from '../config';
+import {SHORT_LABEL, TACTICS, TAGGERS, Tactic, TaggerSlot, WHISPERS, WhisperSlot} from '../config';
 import {engine, TurnResult} from '../engine';
 import {Endpointer} from '../pipeline/endpointer';
 import {FIXTURES} from '../generated/fixtures';
@@ -37,6 +37,7 @@ async function saveResults(data: {runs: RunRecord[]; parity: unknown[]}): Promis
     },
     models: MODEL_INFO,
     tagger: {slot: engine.taggerSlot, label: TAGGERS[engine.taggerSlot].label, info: engine.tagger.info},
+    whisper: {slot: engine.whisperSlot, label: WHISPERS[engine.whisperSlot].label, info: engine.stt.info},
     promptSha1: SYSTEM_PROMPT_SHA1,
     engine: engine.state,
     ...data,
@@ -225,7 +226,8 @@ export function TestScreen() {
       <Text style={styles.meta}>whisper: {e.stt.state} {e.stt.detail}</Text>
       <Text style={styles.meta}>tagger: {e.tagger.state} {e.tagger.detail}</Text>
       <Text style={styles.meta}>
-        qwen {MODEL_INFO.qwen} · lfm {MODEL_INFO.lfm} · {MODEL_INFO.whisper} · prompt sha1 {SYSTEM_PROMPT_SHA1.slice(0, 12)}
+        qwen {MODEL_INFO.qwen} · lfm {MODEL_INFO.lfm} · ft {MODEL_INFO.whisperFt} · stock {MODEL_INFO.whisperStock} · prompt
+        sha1 {SYSTEM_PROMPT_SHA1.slice(0, 12)}
       </Text>
       <View style={styles.row}>
         {(Object.keys(TAGGERS) as TaggerSlot[]).map(k => (
@@ -235,6 +237,15 @@ export function TestScreen() {
             onPress={() => engine.switchTagger(k)}
             style={[styles.pick, engine.taggerSlot === k && styles.pickOn]}>
             <Text style={styles.pickText}>tagger: {TAGGERS[k].label}</Text>
+          </Pressable>
+        ))}
+        {(Object.keys(WHISPERS) as WhisperSlot[]).map(k => (
+          <Pressable
+            key={k}
+            disabled={running}
+            onPress={() => engine.switchWhisper(k)}
+            style={[styles.pick, engine.whisperSlot === k && styles.pickOn]}>
+            <Text style={styles.pickText}>whisper: {WHISPERS[k].label}</Text>
           </Pressable>
         ))}
       </View>
