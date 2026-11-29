@@ -1186,6 +1186,32 @@
      "similar": 0
     }
    }
+  },
+  {
+   "name": "e3",
+   "file": "train.jsonl",
+   "sha1": "ceff054a5113",
+   "rows": 4896,
+   "checked_on": "2026-11-29",
+   "models": "lfm350-v3 (:8006), qwen06-v3 (:8007)",
+   "turns": {
+    "t015": {
+     "ngram": 0,
+     "similar": 1
+    },
+    "t016": {
+     "ngram": 0,
+     "similar": 1
+    },
+    "t059": {
+     "ngram": 0,
+     "similar": 1
+    },
+    "t112": {
+     "ngram": 0,
+     "similar": 1
+    }
+   }
   }
  ],
  "turns": [
@@ -1229,6 +1255,7 @@
   "t108",
   "t109",
   "t110",
+  "t112",
   "t115",
   "t130",
   "t139",
@@ -1448,10 +1475,12 @@
    "e2",
    "v2",
    "contract-db8b1e4",
-   "spec-public-examples"
+   "spec-public-examples",
+   "e3"
   ],
   "t016": [
-   "spec-public-examples"
+   "spec-public-examples",
+   "e3"
   ],
   "t022": [
    "c1-it4"
@@ -1541,7 +1570,8 @@
   ],
   "t059": [
    "e1",
-   "e2"
+   "e2",
+   "e3"
   ],
   "t070": [
    "c1-it2",
@@ -1604,6 +1634,9 @@
   "t110": [
    "e1",
    "v2"
+  ],
+  "t112": [
+   "e3"
   ],
   "t115": [
    "c1-it1",
