@@ -1,0 +1,108 @@
+diff --git a/node_modules/llama.rn/cpp/rn-completion.cpp b/node_modules/llama.rn/cpp/rn-completion.cpp
+index 030a522..4836742 100644
+--- a/node_modules/llama.rn/cpp/rn-completion.cpp
++++ b/node_modules/llama.rn/cpp/rn-completion.cpp
+@@ -6,6 +6,7 @@
+ #include "llama-ext.h"  // llama_get_ctx_other (mem-shared MTP draft detection)
+ 
+ #include <algorithm>
++#include <cmath>
+ #include <cstring>
+ #include <cstdlib>
+ #include <limits>
+@@ -48,6 +49,9 @@ void llama_rn_context_completion::rewind() {
+     prefill_text = "";
+     generated_text = "";
+     generated_text.reserve(parent_ctx->params.n_ctx);
++    // Snitch patch: the per-token probabilities were never cleared, so every completion returned
++    // the tokens of all earlier completions too (stale entries first, and a growing JSI payload).
++    generated_token_probs.clear();
+     utf8_gate.reset();
+     truncated = false;
+     context_full = false;
+@@ -1069,7 +1073,28 @@ completion_token_output llama_rn_context_completion::nextToken()
+         llama_token new_token_id = common_sampler_sample(ctx_sampling, parent_ctx->ctx, -1);
+ 
+         const int32_t n_probs = parent_ctx->params.sampling.n_probs;
+-        if (n_probs > 0) {
++        if (n_probs > 0 && parent_ctx->params.sampling.temp <= 0.0f) {
++          // Snitch patch: at temperature <= 0 the sampler chain leaves p = 1 on the argmax
++          // and 0 elsewhere. Report the pre-sampling probabilities instead (softmax of the
++          // raw logits), which is what llama-server returns for logprobs by default.
++          const float * logits = llama_get_logits_ith(parent_ctx->ctx, -1);
++          const int32_t n_vocab = llama_vocab_n_tokens(vocab);
++          if (logits != nullptr && n_vocab > 0) {
++            float max_l = logits[0];
++            for (int32_t i = 1; i < n_vocab; ++i) max_l = std::max(max_l, logits[i]);
++            double sum = 0.0;
++            for (int32_t i = 0; i < n_vocab; ++i) sum += std::exp((double) logits[i] - (double) max_l);
++            const int32_t k = std::min<int32_t>(n_probs, n_vocab);
++            std::vector<llama_token> top(n_vocab);
++            for (int32_t i = 0; i < n_vocab; ++i) top[i] = i;
++            std::partial_sort(top.begin(), top.begin() + k, top.end(),
++                [&](llama_token a, llama_token b) { return logits[a] > logits[b]; });
++            for (int32_t i = 0; i < k; ++i) {
++              const float p = (float) (std::exp((double) logits[top[i]] - (double) max_l) / sum);
++              result.probs.push_back({top[i], p});
++            }
++          }
++        } else if (n_probs > 0) {
+           llama_token_data_array cur_p = *common_sampler_get_candidates(ctx_sampling, true);
+           for (size_t i = 0; i < std::min(cur_p.size, (size_t)n_probs); ++i)
+           {
+diff --git a/node_modules/llama.rn/ios/RNLlama.mm b/node_modules/llama.rn/ios/RNLlama.mm
+index 6039042..3b83f97 100644
+--- a/node_modules/llama.rn/ios/RNLlama.mm
++++ b/node_modules/llama.rn/ios/RNLlama.mm
+@@ -73,6 +73,11 @@ MetalAvailability getMetalAvailability(bool skipGpuDevices) {
+ }
+ } // namespace rnllama_jsi
+ 
++@protocol RNLlamaBridgeRuntimeAccess <NSObject>
++@property (nonatomic, readonly) void *runtime;
++@property (nonatomic, readonly) std::shared_ptr<facebook::react::CallInvoker> jsCallInvoker;
++@end
++
+ @implementation RNLlama {
+     __unsafe_unretained RCTBridge *_bridge;
+ }
+@@ -96,11 +101,13 @@ - (void)setBridge:(RCTBridge *)bridge {
+         return;
+     }
+ 
+-    RCTCxxBridge *cxxBridge = (RCTCxxBridge *)bridge.batchedBridge;
++    // Snitch patch: React Native 0.88 removed RCTCxxBridge; reach the runtime through a protocol
++    // (the same approach as whisper.rn), which RCTBridgeProxy satisfies in bridgeless mode.
++    id<RNLlamaBridgeRuntimeAccess> cxxBridge = (id<RNLlamaBridgeRuntimeAccess>)bridge.batchedBridge;
+     if (!cxxBridge) {
+-        cxxBridge = (RCTCxxBridge *)bridge;
++        cxxBridge = (id<RNLlamaBridgeRuntimeAccess>)bridge;
+     }
+-    auto callInvoker = cxxBridge.jsCallInvoker ?: bridge.jsCallInvoker;
++    auto callInvoker = cxxBridge.jsCallInvoker;
+     if (!cxxBridge.runtime) {
+         resolve(@false);
+         return;
+@@ -109,15 +116,19 @@ - (void)setBridge:(RCTBridge *)bridge {
+     facebook::jsi::Runtime *runtime = static_cast<facebook::jsi::Runtime *>(cxxBridge.runtime);
+ 
+     if (callInvoker) {
+-        callInvoker->invokeAsync([runtime, callInvoker]() {
++        // Snitch patch: resolve only once the bindings exist (as whisper.rn does). Resolving first
++        // raced with the JS side, which then bound undefined globals and never got an answer.
++        RCTPromiseResolveBlock resolveBlock = [resolve copy];
++        callInvoker->invokeAsync([runtime, callInvoker, resolveBlock]() {
+             rnllama_jsi::installJSIBindings(*runtime, callInvoker);
++            dispatch_async(dispatch_get_main_queue(), ^{
++                resolveBlock(@true);
++            });
+         });
+     } else {
+         resolve(@false);
+         return;
+     }
+-
+-    resolve(@true);
+ }
+ 
+ - (void)invalidate {
