@@ -1,0 +1,12 @@
+{
+  // Snitch call hub: Vonage webhooks + audio websocket, the phone app's /phone websocket, /ui.
+  // Secrets (wrangler secret put, never in git): PHONE_TOKEN, UI_TOKEN, VONAGE_APPLICATION_ID,
+  // VONAGE_PRIVATE_KEY, VONAGE_NUMBER, OMA_NUMBER, RELATIVES, VONAGE_SIGNATURE_SECRET (optional).
+  "name": "snitch-relay",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": {"enabled": true},
+  "durable_objects": {"bindings": [{"name": "HUB", "class_name": "SnitchHub"}]},
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["SnitchHub"]}],
+  "vars": {"ENABLE_SIM": "1", "WARNING_LANGUAGE": "en-GB"}
+}

@@ -5,9 +5,10 @@
     "**/*.tsx"
   ],
   "exclude": [
-    "**/node_modules",
     "**/Pods",
-    "__tests__"
+    "**/node_modules",
+    "__tests__",
+    "cloud-relay"
   ],
   "compilerOptions": {
     "paths": {
