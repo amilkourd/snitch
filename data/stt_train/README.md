@@ -20,13 +20,13 @@ Safe to train on:
 | `v2_part01.jsonl` ... `v2_part07.jsonl` | model agent's v2 train set (3,088 rows, contract format, generated under CONTRACT.md 85a61f9), 500 source lines per shard, 2 voices each, content WER <= 0.4 | see the table below |
 
 v2 isolation: every source row that hits the benchmark's hashed 6-word blocklist (`eval/leak_guard.py`) or has
-Jaccard >= 0.5 with a benchmark turn is dropped before speaking (326 rows: 304 by a shared 6-word run only,
-22 by Jaccard), plus 2 duplicates; 2,760 sentences are spoken. The WER cut is content WER (fillers such as
+Jaccard >= 0.5 with a benchmark turn is dropped before speaking (328 rows: 304 by a shared 6-word run only,
+24 by Jaccard), plus 2 duplicates; 2,758 sentences are spoken. The guard includes the stt_ft transcripts since bfae20c, which blocked 2 more lines (381, 802). The WER cut is content WER (fillers such as
 um/uh removed from both sides); rows carry `wer` and `wer_content`, and `source_line` points into the source.
 
 | shard | source lines | sentences | rows kept | garbled dropped | mean WER (content) |
 |---|---|---|---|---|---|
-| 01 | 1-500 | 449 (51 dropped for the benchmark) | 521 | 377 | 0.231 (0.227) |
+| 01 | 1-500 | 448 (52 dropped for the benchmark) | 519 | 377 | 0.231 (0.227) |
 
 Every row carries `stt.wer`: filter tighter (e.g. `wer <= 0.4`) if the noisiest rows hurt training.
 
