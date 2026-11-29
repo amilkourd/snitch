@@ -48,6 +48,9 @@ and tagger on Metal. Each run is "Benchmark all models", started from the Mac
   LFM E2 vs :8003): 140/140 (turn, tactic) pairs agree at 0.5 for both, max |dp| 0.003.
 - Memory is the app's resident size (`task_info`), models mmapped: about 1.3 GB with Qwen + whisper,
   0.9-1.1 GB with LFM + whisper.
+- The alternate slot now holds LFM2.5-350M **E4** (`snitch-lfm350m-v4.gguf`, the coordinator's
+  smallest-phone option; the table above ran E2). E4 in the simulator vs llama-server :8008, scam call
+  script text: 80/80 pairs agree at 0.5, max |dp| 0.053, skeleton mode throughout.
 - App size: Qwen 609 MB, LFM 361 MB, each whisper 167 MB + 169 MB Core ML encoder. Shipping one tagger
   and one whisper: about 0.95 GB (Qwen) or 0.7 GB (LFM). The dev build bundles all four (1.6 GB).
 
