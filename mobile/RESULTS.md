@@ -70,6 +70,19 @@ Skeleton mode cut the tagger from 1.46 s to 0.45 s (Qwen) and from 1.1 s to 0.37
 faster in the second run (0.6 vs 0.7-1.4 s); the first run was hotter and longer, so part of that
 difference is likely thermal.
 
+## Android emulator (Pixel 10 AVD, arm64, Android 17 / API 37, 4 cores)
+
+Same codebase, debug APK, llama.cpp and whisper.cpp built from source for arm64-v8a (CPU only: no
+Hexagon SDK on this Mac, no Core ML on Android). Models copied into the app's private files folder.
+Fine-tuned whisper + Qwen3-0.6B v3 in skeleton mode, `scam_police_bail`, cold run (2026-11-29 04:37):
+
+| turns | STT p50 / p95 ms | tagger p50 / p95 ms | turn end to scores p50 / max ms | exact tags vs script |
+|---|---|---|---|---|
+| 8 | 4877 / 5117 | 925 / 1111 | 5776 / 6103 | 8/8 |
+
+The emulator runs whisper on 4 emulated cores without a GPU or NPU, so these numbers say nothing about
+an Android phone; they show the same pipeline and the same tags on Android.
+
 ## iOS Simulator (iPhone 17 Pro, iOS 26.5, on the M-series Mac)
 
 Not representative of the phone: in the simulator whisper's Core ML encoder runs on the Mac's CPU
