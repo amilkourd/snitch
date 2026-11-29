@@ -68,14 +68,33 @@ npx react-native start
 xcodebuild -workspace ios/SnitchPhone.xcworkspace -scheme SnitchPhone -configuration Debug \
   -sdk iphonesimulator -destination 'name=iPhone 17 Pro' -derivedDataPath ios/build -jobs 4 build
 ```
-Android emulator (models pushed with adb, not packed into the APK):
+Android emulator (models copied into the app's private files folder with adb, not packed into the
+APK). A folder created by adb under /sdcard/Android/data/<package> belongs to the shell user and the
+app can't read it, so copy with `run-as` (debug builds):
 ```bash
 export JAVA_HOME=/opt/homebrew/opt/openjdk@17 ANDROID_HOME=~/Library/Android/sdk
-adb shell mkdir -p /sdcard/Android/data/com.snitchphone/files/models
-adb push models/tagger-qwen.gguf models/tagger-lfm.gguf models/whisper-ft.bin models/whisper-stock.bin \
-  /sdcard/Android/data/com.snitchphone/files/models/
-npx react-native run-android
+(cd android && ./gradlew assembleDebug --max-workers=4)   # see "4 build jobs" below
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+adb reverse tcp:8081 tcp:8081 && npx react-native start
+adb shell mkdir -p /data/local/tmp/snitch
+adb push models/tagger-qwen.gguf models/tagger-lfm.gguf models/whisper-ft.bin models/whisper-stock.bin /data/local/tmp/snitch/
+adb shell chmod 644 /data/local/tmp/snitch/tagger-qwen.gguf /data/local/tmp/snitch/tagger-lfm.gguf /data/local/tmp/snitch/whisper-ft.bin /data/local/tmp/snitch/whisper-stock.bin
+adb shell run-as com.snitchphone mkdir -p files/models
+for f in tagger-qwen.gguf tagger-lfm.gguf whisper-ft.bin whisper-stock.bin; do adb shell run-as com.snitchphone cp /data/local/tmp/snitch/$f files/models/$f; done
+adb shell am start -n com.snitchphone/.MainActivity
 ```
+Android 17 asks for local-network access on first launch: allow it (the debug app loads its JS
+from Metro at 10.0.2.2, and the relay to a LAN server needs it too).
+
+4 build jobs: Gradle passes no job limit to the libraries' CMake builds, so ninja runs one job per
+core. `android/local.properties` can point `cmake.dir` at a folder whose `bin/ninja` is a wrapper
+that adds `-j4` (`exec <sdk>/cmake/3.22.1/bin/ninja -j4 "$@"`, with `cmake`, `ctest`, `cpack` and
+`share` symlinked from the SDK's cmake 3.22.1).
+
+## Pairing a phone with a server
+`uv run --with "qrcode[pil]" python scripts/pair_qr.py --url wss://PUBLIC_URL` shows a QR code for
+`snitchphone://connect?url=...&token=...` (token from `.env`, never printed). Scan it with the
+iPhone Camera, open in Snitch, tap Connect: the app asks before it saves anything.
 
 ## Screens
 - **Oma**: the big state, the short reason from the server, and **Hang up** (sends `hang_up`).
