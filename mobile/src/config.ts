@@ -74,7 +74,12 @@ export const HALLUCINATIONS = new Set([
 
 // Models inside the app bundle (copied by scripts/prepare_models.sh). A file with the same name
 // in the app's Documents/models/ folder wins, so a new tagger is a file copy, not a rebuild.
-export const TAGGER_FILE = 'tagger.gguf';
+export type TaggerSlot = 'qwen' | 'lfm';
+export const TAGGERS: Record<TaggerSlot, {file: string; label: string}> = {
+  qwen: {file: 'tagger-qwen.gguf', label: 'Qwen3-0.6B v3'}, // provisional phone model (coordinator)
+  lfm: {file: 'tagger-lfm.gguf', label: 'LFM2.5-350M E2'},
+};
+export const DEFAULT_TAGGER: TaggerSlot = 'qwen';
 export const WHISPER_FILE = 'whisper.bin'; // Core ML encoder: whisper-encoder.mlmodelc next to it
 
 export const NATIVE_THREADS = 4;

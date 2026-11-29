@@ -2,7 +2,8 @@
 // One engine per app. Turns are analysed strictly in order, one at a time (whisper and the tagger
 // share the GPU). Audio and transcripts live in memory only: nothing here writes them to disk or logs.
 
-import {Scores} from './config';
+import * as FS from '@dr.pogodin/react-native-fs';
+import {DEFAULT_TAGGER, Scores, TAGGERS, TaggerSlot} from './config';
 import {Endpointer, Segment} from './pipeline/endpointer';
 import {Stt} from './pipeline/stt';
 import {Tagger} from './pipeline/tagger';
@@ -24,6 +25,29 @@ export type TurnResult = {
 };
 
 type Listener = (s: EngineStatus) => void;
+
+// The chosen tagger slot is a setting (not call data), kept in Documents/settings.json.
+const SETTINGS_FILE = `${FS.DocumentDirectoryPath}/settings.json`;
+
+async function loadTaggerChoice(): Promise<TaggerSlot> {
+  try {
+    const raw = JSON.parse(await FS.readFile(SETTINGS_FILE, 'utf8'));
+    if (raw.tagger === 'qwen' || raw.tagger === 'lfm') {
+      return raw.tagger;
+    }
+  } catch {
+    // no settings yet
+  }
+  return DEFAULT_TAGGER;
+}
+
+async function saveTaggerChoice(slot: TaggerSlot): Promise<void> {
+  try {
+    await FS.writeFile(SETTINGS_FILE, JSON.stringify({tagger: slot}), 'utf8');
+  } catch {
+    // not fatal: the choice just won't survive a restart
+  }
+}
 
 // A model that never finishes loading must not leave the app hanging: report it as an error.
 const LOAD_TIMEOUT_MS = 120000;
@@ -53,6 +77,7 @@ class Engine {
   };
   private listeners = new Set<Listener>();
   private loading: Promise<void> | null = null;
+  taggerSlot: TaggerSlot = DEFAULT_TAGGER;
   private chain: Promise<unknown> = Promise.resolve();
 
   subscribe(fn: Listener): () => void {
@@ -80,7 +105,8 @@ class Engine {
         this.set('tagger', {state: 'loading', detail: 'loading tagger'});
         this.tagger.onStep = step => this.set('tagger', {state: 'loading', detail: step});
         try {
-          await withTimeout(this.tagger.load(), LOAD_TIMEOUT_MS, 'tagger load');
+          this.taggerSlot = await loadTaggerChoice();
+          await withTimeout(this.tagger.load(this.taggerSlot), LOAD_TIMEOUT_MS, 'tagger load');
           this.set('tagger', {state: 'ready', detail: this.tagger.info});
         } catch (e) {
           this.set('tagger', {state: 'error', detail: String((e as Error).message ?? e)});
@@ -88,6 +114,24 @@ class Engine {
       })();
     }
     return this.loading;
+  }
+
+  /** Switch the tagger model (kept for the next launch). Runs after any turn in flight. */
+  switchTagger(slot: TaggerSlot): Promise<void> {
+    const run = async () => {
+      this.taggerSlot = slot;
+      await saveTaggerChoice(slot);
+      this.set('tagger', {state: 'loading', detail: `loading ${TAGGERS[slot].label}`});
+      try {
+        await withTimeout(this.tagger.load(slot), LOAD_TIMEOUT_MS, 'tagger load');
+        this.set('tagger', {state: 'ready', detail: this.tagger.info});
+      } catch (err) {
+        this.set('tagger', {state: 'error', detail: String((err as Error).message ?? err)});
+      }
+    };
+    const p = this.chain.then(run, run);
+    this.chain = p.catch(() => undefined);
+    return p;
   }
 
   get ready(): boolean {
