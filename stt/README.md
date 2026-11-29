@@ -7,11 +7,21 @@ that decides whether the live path uses it. Results and every run: [RUNLOG.md](R
 ## Switch the live model
 
 The live path (`server/stt.py`) reads `WHISPER_MODEL`: a faster-whisper name (`base.en`, the
-default) or a path to a CTranslate2 model directory.
+default) or a path to a CTranslate2 model directory. Recommended: `ft-small-v1` (see RUNLOG.md):
 
 ```bash
-WHISPER_MODEL=stt/models/ft-base-v1 .venv/bin/uvicorn server.main:app --port 8000
+WHISPER_MODEL=$PWD/stt/models/ft-small-v1 .venv/bin/uvicorn server.main:app --port 8000
 ```
+
+| model | bench WER (phone) | codes right | per turn, CPU int8 | per turn, MPS float16 |
+|---|---|---|---|---|
+| base.en (stock) | 0.137 | 85 % | 0.24 s | 0.05 s |
+| ft-base-v3 | 0.086 | 93 % | 0.24 s | 0.05 s |
+| ft-small-v1 | 0.045 | 100 % | 0.84 s | 0.11 s |
+
+`server/stt.py` runs whisper on the CPU today. On the Apple GPU (`device="mps"`,
+`compute_type="float16"`) small.en is 7x faster with the same accuracy, but that needs a device
+switch in server/ (functions agent).
 
 `stt/models/` is gitignored. Get a trained model from the Modal Volume (download into an
 existing folder, then rename; `volume get` straight to a new path can write a single file):
@@ -68,7 +78,8 @@ uv venv --python 3.11 stt/.venv && VIRTUAL_ENV=stt/.venv uv pip install -r stt/r
    ../stt/.venv/bin/modal volume put snitch-stt data/eleven/seg /eleven/seg
    ../stt/.venv/bin/modal volume put snitch-stt data/eleven/segments.jsonl /eleven/segments.jsonl
    ../stt/.venv/bin/modal run train_modal.py::prep
-   ../stt/.venv/bin/modal run train_modal.py::train_run --base openai/whisper-base.en --run ft-base-v1
+   ../stt/.venv/bin/modal run train_modal.py::train_run --base openai/whisper-small.en --run ft-small-v1 --lr 1.25e-5 --warmup 150 --eval-every 150
+   ../stt/.venv/bin/modal run train_modal.py::compare --models openai/whisper-base.en,ft-small-v1
    ```
 
    `prep` builds the real-speech training set (LibriSpeech, VoxPopuli) with large-v3
@@ -83,7 +94,9 @@ uv venv --python 3.11 stt/.venv && VIRTUAL_ENV=stt/.venv uv pip install -r stt/r
 7. Eval the fine-tuned model:
 
    ```bash
-   stt/.venv/bin/python stt/eval_wer.py --model stt/models/ft-base-v1 --name ft-base-v1
+   stt/.venv/bin/python stt/eval_wer.py --model stt/models/ft-small-v1 --name ft-small-v1
+   stt/.venv/bin/python stt/latency.py base.en stt/models/ft-small-v1
+   stt/.venv/bin/python stt/report.py stock ft-small-v1
    ```
 
 8. Optional, your own voice:
@@ -108,6 +121,7 @@ uv venv --python 3.11 stt/.venv && VIRTUAL_ENV=stt/.venv uv pip install -r stt/r
 | `eleven_eval_lines.txt` | hand-written held-out lines for the ElevenLabs eval voices |
 | `train_modal.py` | Modal: real-speech prep, TTS QC, training, CTranslate2 conversion |
 | `record.py` | record and build the real-voice eval |
+| `latency.py`, `report.py` | per-turn latency (CPU and MPS), markdown tables from `results/` |
 | `results/*.json` | metrics per eval run (no text) |
 
 ## Rules this folder keeps
