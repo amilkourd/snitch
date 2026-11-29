@@ -38,9 +38,9 @@ charged far less (about $10 in all).
 | E1 | Qwen3-0.6B M9 / M11 | E1 | same; then 5 epochs | 2.50 | 0.806 → 0.824 | 0.946 → 0.952 | – | – |
 | E2 | LFM2.5-350M M12 | E2 (3,641) | leak filter (−317 rows) + 561 whisper rows | 0.87 | 0.838 / 0.843 | 0.953 | 7.6% | micro-F1 0.89–0.90, look-alike FA 17%, small-talk FA 12%, 80 ms |
 | E2 | Qwen3-0.6B M13 | E2 | same, 5 epochs | 1.45 | 0.838 / 0.824 | 0.955 | 5.4% | micro-F1 0.87, look-alike FA 13–14%, small-talk FA 31%, 112 ms |
-| v3 (E3) | LFM2.5-350M M14 | E3 (4,896) | benchmark error patterns, rules in own words, leak guard, whisper shards 1–2 | 3.43 | 0.843 / 0.847 | 0.952 | 8.7% | look-alike FA 22% |
+| v3 (E3) | LFM2.5-350M M14 | E3 (4,896) | benchmark error patterns, rules in own words, leak guard, whisper shards 1–2 | 1.92 | 0.843 / 0.847 | 0.952 | 8.7% | look-alike FA 22% |
 | v3 (E3) | **Qwen3-0.6B M15** | E3 | same, 5 epochs | 0.26 | 0.833 / 0.829 | 0.950 | 7.6% | **look-alike FA 10%, small-talk FA 17%, micro recall 0.91, warn recall 0.85, 0 false reds: provisional phone model** |
-| E4 | **LFM2.5-350M M16** | E4 (7,159) | 1,273 hard negatives + whisper shards 3–4 | 2.96 | **0.861 / 0.866** | **0.961** | **4.3%** | pending |
+| E4 | **LFM2.5-350M M16** | E4 (7,159) | 1,273 hard negatives + whisper shards 3–4 | ~2.9 | **0.861 / 0.866** | **0.961** | **4.3%** | pending |
 | E4 | Qwen3-0.6B M17 | E4 | same, 5 epochs | 0.38 | 0.838 / 0.833 | 0.954 | 5.4% | pending |
 
 Sizes and speed on the laptop (M5 Max, n-gram speculative decoding, quiet machine): LFM2.5-350M
