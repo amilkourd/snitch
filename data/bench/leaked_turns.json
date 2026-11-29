@@ -1063,12 +1063,31 @@
      "similar": 0
     }
    }
+  },
+  {
+   "name": "contract-db8b1e4",
+   "file": "contract_db8b1e4_rows.jsonl",
+   "sha1": "b2e2adf415c7",
+   "rows": 13,
+   "checked_on": "2026-11-29",
+   "models": "every model (the contract's consistency-rule table, in every agent's context)",
+   "turns": {
+    "t010": {
+     "ngram": 1,
+     "similar": 1
+    },
+    "t015": {
+     "ngram": 1,
+     "similar": 1
+    }
+   }
   }
  ],
  "turns": [
   "t003",
   "t007",
   "t009",
+  "t010",
   "t015",
   "t022",
   "t024",
@@ -1266,6 +1285,9 @@
    "e2",
    "v2"
   ],
+  "t010": [
+   "contract-db8b1e4"
+  ],
   "t015": [
    "c1-it1",
    "c1-it2",
@@ -1273,7 +1295,8 @@
    "c1-it4",
    "e1",
    "e2",
-   "v2"
+   "v2",
+   "contract-db8b1e4"
   ],
   "t022": [
    "c1-it4"

@@ -1,6 +1,6 @@
 # Snitch benchmark results
 
-Run `qwen06-it4`, report written 2026-11-29 02:03 UTC by `eval/run_all.sh`. Models: fine-tuned (local), base (local), rules (local).
+Run `qwen06-it4`, report written 2026-11-29 02:08 UTC by `eval/run_all.sh`. Models: fine-tuned (local), base (local), rules (local).
 
 ## Benchmark
 
@@ -13,16 +13,16 @@ Run `qwen06-it4`, report written 2026-11-29 02:03 UTC by `eval/run_all.sh`. Mode
 
 ## Model comparison (leak-free first)
 
-Leak-free = the benchmark without the 39 turns any training set touched (`data/bench/leaked_turns.json`). Splits: clean / stt (stock whisper base.en) / stt_ft (fine-tuned whisper, the live path). calls_v2 = the sealed second call set with the probability RiskTracker (functions branch, see each run's `call_metrics_calls_v2_probrisk.json`): scams red by the money ask, false reds.
+Leak-free = the benchmark without the 40 turns any training set touched (`data/bench/leaked_turns.json`). Splits: clean / stt (stock whisper base.en) / stt_ft (fine-tuned whisper, the live path). calls_v2 = the sealed second call set with the probability RiskTracker (functions branch, see each run's `call_metrics_calls_v2_probrisk.json`): scams red by the money ask, false reds.
 
 | run | model | GGUF | micro-F1 leak-free (clean / stt / stt_ft) | micro-F1 all | stt_ft exact, leak-free | stt_ft look-alike FA, leak-free | p50 ms | calls_v2: red by ask, false reds (clean · stt · stt_ft) |
 |---|---|---|---|---|---|---|---|---|
-| lfm350-e2 | finetuned | `snitch-lfm350m-v2-3.gguf` | 0.89 / 0.86 / 0.89 | 0.90 / 0.87 / 0.90 | 76% | 18% | 80.0 | 5/5, 3/5 · 4/5, 2/5 · 5/5, 2/5 |
+| qwen06-it4 | finetuned | `snitch-0.6b-iter4.gguf` | 0.87 / 0.85 / 0.86 | 0.89 / 0.87 / 0.87 | 73% | 10% | 108 | 5/5, 0/5 · 2/5, 0/5 · 4/5, 1/5 |
+| qwen06-it4 | base | `base-Qwen3-0.6B-Q8_0.gguf` | 0.30 / 0.30 / - | 0.27 / 0.28 / - | - | - | 92.3 | 1/5, 0/5 · 2/5, 0/5 · 2/5, 0/5 |
+| lfm350-e2 | finetuned | `snitch-lfm350m-v2-3.gguf` | 0.90 / 0.86 / 0.89 | 0.90 / 0.87 / 0.90 | 77% | 17% | 80.0 | 5/5, 3/5 · 4/5, 2/5 · 5/5, 2/5 |
 | lfm350-e2 | base | `base-LFM2.5-350M-Q8_0.gguf` | 0.02 / 0.01 / 0.01 | 0.01 / 0.01 / 0.01 | 29% | 2% | 88.3 | 0/5, 0/5 · 0/5, 0/5 · 0/5, 0/5 |
-| qwen06-e2 | finetuned | `snitch-0.6b-v2-3.gguf` | 0.89 / 0.85 / 0.87 | 0.91 / 0.87 / 0.88 | 70% | 13% | 112 | 5/5, 2/5 · 5/5, 1/5 · 5/5, 3/5 |
-| qwen06-e2 | base | `base-Qwen3-0.6B-Q8_0.gguf` | 0.29 / 0.30 / 0.30 | 0.27 / 0.28 / 0.28 | 35% | 11% | 109 | 1/5, 0/5 · 2/5, 0/5 · 2/5, 0/5 |
-| qwen06-it4 | finetuned | `snitch-0.6b-iter4.gguf` | 0.86 / 0.84 / 0.86 | 0.89 / 0.87 / 0.87 | 72% | 10% | 108 | 5/5, 0/5 · 2/5, 0/5 · 4/5, 1/5 |
-| qwen06-it4 | base | `base-Qwen3-0.6B-Q8_0.gguf` | 0.29 / 0.30 / - | 0.27 / 0.28 / - | - | - | 92.3 | 1/5, 0/5 · 2/5, 0/5 · 2/5, 0/5 |
+| qwen06-e2 | finetuned | `snitch-0.6b-v2-3.gguf` | 0.90 / 0.85 / 0.87 | 0.91 / 0.87 / 0.88 | 71% | 13% | 112 | 5/5, 2/5 · 5/5, 1/5 · 5/5, 3/5 |
+| qwen06-e2 | base | `base-Qwen3-0.6B-Q8_0.gguf` | 0.30 / 0.30 / 0.30 | 0.27 / 0.28 / 0.28 | 35% | 12% | 109 | 1/5, 0/5 · 2/5, 0/5 · 2/5, 0/5 |
 
 ## Run
 
@@ -33,17 +33,17 @@ Leak-free = the benchmark without the 39 turns any training set touched (`data/b
 
 ## Turn level: full set vs leak-free subset
 
-The leak-free subset leaves out the 39 benchmark turns that a training set touched (shared 6-word run or Jaccard >= 0.5; `data/bench/leaked_turns.json`, from c1-it1 (`train.jsonl`, 1658 rows), c1-it2 (`train.jsonl`, 2309 rows), c1-it3 (`train.jsonl`, 2834 rows), c1-it4 (`train.jsonl`, 3277 rows), e1 (`train.jsonl`, 3397 rows), e2 (`train.jsonl`, 3641 rows), v2 (`model-train-v2-for-stt.jsonl`, 3088 rows)). A model trained on such a set has seen those phrasings: its full-set number is inflated and the leak-free number is the fair one. The rules tagger never saw training data, so its gap (all minus leak-free) only says how easy the left-out turns are; a model's gap beyond the rules gap is the leak's effect.
+The leak-free subset leaves out the 40 benchmark turns that a training set touched (shared 6-word run or Jaccard >= 0.5; `data/bench/leaked_turns.json`, from c1-it1 (`train.jsonl`, 1658 rows), c1-it2 (`train.jsonl`, 2309 rows), c1-it3 (`train.jsonl`, 2834 rows), c1-it4 (`train.jsonl`, 3277 rows), e1 (`train.jsonl`, 3397 rows), e2 (`train.jsonl`, 3641 rows), v2 (`model-train-v2-for-stt.jsonl`, 3088 rows), contract-db8b1e4 (`contract_db8b1e4_rows.jsonl`, 13 rows)). A model trained on such a set has seen those phrasings: its full-set number is inflated and the leak-free number is the fair one. The rules tagger never saw training data, so its gap (all minus leak-free) only says how easy the left-out turns are; a model's gap beyond the rules gap is the leak's effect.
 
-| model | split | micro-F1, all 230 | micro-F1, leak-free 191 | gap | gap beyond rules | exact, all 230 | exact, leak-free 191 | look-alike FA, all | look-alike FA, leak-free |
+| model | split | micro-F1, all 230 | micro-F1, leak-free 190 | gap | gap beyond rules | exact, all 230 | exact, leak-free 190 | look-alike FA, all | look-alike FA, leak-free |
 |---|---|---|---|---|---|---|---|---|---|
-| fine-tuned (local) | clean | 0.89 | 0.86 | +0.02 | +0.00 | 77% | 74% | 11% | 11% |
-| fine-tuned (local) | stt | 0.87 | 0.84 | +0.02 | +0.00 | 76% | 74% | 12% | 13% |
-| fine-tuned (local) | stt_ft | 0.87 | 0.86 | +0.01 | -0.01 | 73% | 72% | 11% | 10% |
-| base (local) | clean | 0.27 | 0.29 | -0.02 | -0.05 | 33% | 37% | 3% | 2% |
-| base (local) | stt | 0.28 | 0.30 | -0.02 | -0.04 | 39% | 41% | 7% | 8% |
+| fine-tuned (local) | clean | 0.89 | 0.87 | +0.02 | -0.01 | 77% | 75% | 11% | 12% |
+| fine-tuned (local) | stt | 0.87 | 0.85 | +0.02 | +0.00 | 76% | 74% | 12% | 13% |
+| fine-tuned (local) | stt_ft | 0.87 | 0.86 | +0.01 | -0.01 | 73% | 73% | 11% | 10% |
+| base (local) | clean | 0.27 | 0.30 | -0.02 | -0.05 | 33% | 37% | 3% | 2% |
+| base (local) | stt | 0.28 | 0.30 | -0.02 | -0.04 | 39% | 42% | 7% | 8% |
 | rules (local) | clean | 0.75 | 0.73 | +0.03 | - | 53% | 52% | 30% | 30% |
-| rules (local) | stt | 0.71 | 0.69 | +0.02 | - | 53% | 53% | 32% | 30% |
+| rules (local) | stt | 0.71 | 0.69 | +0.03 | - | 53% | 53% | 32% | 30% |
 | rules (local) | stt_ft | 0.74 | 0.72 | +0.02 | - | 53% | 52% | 30% | 30% |
 
 ## Turn level, full set (230 turns)
@@ -291,14 +291,14 @@ Only runs on this exact benchmark version (same hash) are compared.
 | tag | model | prompt | clean micro-F1 | stt micro-F1 | stt micro-F1, leak-free | stt_ft micro-F1 | stt_ft micro-F1, leak-free | stt exact match | stt exact, leak-free | stt look-alike false alarm |
 |---|---|---|---|---|---|---|---|---|---|---|
 | baseline | rules (local) | `-` | 0.75 | 0.71 | 0.69 | - | - | 53% | 53% | 32% |
-| qwen06-it4 | fine-tuned (local) | `d63e147d73fd` | 0.89 | 0.87 | 0.84 | 0.87 | 0.86 | 76% | 74% | 12% |
-| qwen06-it4 | base (local) | `d63e147d73fd` | 0.27 | 0.28 | 0.30 | - | - | 39% | 41% | 7% |
+| qwen06-it4 | fine-tuned (local) | `d63e147d73fd` | 0.89 | 0.87 | 0.85 | 0.87 | 0.86 | 76% | 74% | 12% |
+| qwen06-it4 | base (local) | `d63e147d73fd` | 0.27 | 0.28 | 0.30 | - | - | 39% | 42% | 7% |
 | qwen06-it4 | rules (local) | `d63e147d73fd` | 0.75 | 0.71 | 0.69 | 0.74 | 0.72 | 53% | 53% | 32% |
 | lfm350-e2 | fine-tuned (local) | `d63e147d73fd` | 0.90 | 0.87 | 0.86 | 0.90 | 0.89 | 73% | 73% | 21% |
 | lfm350-e2 | base (local) | `d63e147d73fd` | 0.01 | 0.01 | 0.01 | 0.01 | 0.01 | 30% | 34% | 1% |
 | lfm350-e2 | rules (local) | `d63e147d73fd` | 0.75 | 0.71 | 0.69 | 0.74 | 0.72 | 53% | 53% | 32% |
-| qwen06-e2 | fine-tuned (local) | `d63e147d73fd` | 0.91 | 0.87 | 0.85 | 0.88 | 0.87 | 72% | 71% | 14% |
-| qwen06-e2 | base (local) | `d63e147d73fd` | 0.27 | 0.28 | 0.30 | 0.28 | 0.30 | 39% | 41% | 7% |
+| qwen06-e2 | fine-tuned (local) | `d63e147d73fd` | 0.91 | 0.87 | 0.85 | 0.88 | 0.87 | 72% | 72% | 14% |
+| qwen06-e2 | base (local) | `d63e147d73fd` | 0.27 | 0.28 | 0.30 | 0.28 | 0.30 | 39% | 42% | 7% |
 | qwen06-e2 | rules (local) | `d63e147d73fd` | 0.75 | 0.71 | 0.69 | 0.74 | 0.72 | 53% | 53% | 32% |
 
 ## Metric definitions

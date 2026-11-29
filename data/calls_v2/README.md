@@ -16,3 +16,23 @@ false reds"). To keep it honest:
 - Its 6-word runs are in the hashed blocklist (`eval/leak_guard.py`), so no training row may share one.
 - Its results go to the coordinator and into `eval/out/results.md` only.
 - Changing a file here makes a new call set. Never edit this one; write `calls_v3` instead.
+
+## Usage log
+
+Every time this set is scored, add a dated line: what was scored, where the results went, and whether a decision
+followed. Each look at the results makes the set a little less held out; this log says how much.
+
+**Policy from 2026-11-29 on:** model choice is driven by the frozen turn benchmark (the look-alike false-alarm
+rate on `stt_ft`, leak-free, without losing recall). This set is scored **once more, on the final candidate**, and
+that run is the one quoted. Nothing about its results goes back to the model agent.
+
+| date | what was scored | results went to | decision that followed |
+|---|---|---|---|
+| 2026-11-29 | qwen06-it4 + rules, clean and stt, tag-list tracker (this branch) and probability tracker (functions branch bfd95f7); commits 8dec780, 3a6ac05 | coordinator; `eval/out/results.md` | **Yes:** the demo shows the probability formula (0 false reds there vs 2/5 with the tag-list tracker). No model decision. |
+| 2026-11-29 | qwen06-it4 + rules on stt_ft (fine-tuned whisper), both trackers; commit bfae20c | coordinator; results.md | None. |
+| 2026-11-29 | qwen06-it4, lfm350-e2, qwen06-e2 (+ bases, rules), all splits, probability tracker at functions bdd1f15; commit 4013957 | coordinator; results.md, `eval/out/runs/<tag>/` | **None** (coordinator): E2 compared, no decision taken from it. |
+
+Known contact with training data (`data/bench/leaked_turns.json`): cycle-1 training files (behind qwen06-it4) touch
+`scam_new_number_son` turns 0 (a paraphrase of the same opener, Jaccard 0.52-0.55) and 8 (a stock 6-word phrase).
+These files were written before this set, and the check before the freeze missed them: it covered
+`model/dataset/**`, not the uploaded training files. E1, E2 and the v2 STT rows touch no turn of this set.
