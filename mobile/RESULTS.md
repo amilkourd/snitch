@@ -21,7 +21,37 @@ risk round trip comes on top: one websocket message each way plus `server/risk.p
 
 ## iPhone 16 Pro
 
-_Pending: needs the Apple ID in Xcode for signing (see the coordinator thread)._
+iPhone17,1, iOS 26.6.1, 8 GB RAM, Release build (Hermes), whisper encoder on Core ML, whisper decoder
+and tagger on Metal. Run 2026-11-29 04:06-04:12 with "Benchmark all models", started from the Mac
+(`snitchphone://bench-all`); results file pulled with `devicectl` and printed with
+`scripts/device_results.py`. Tagger in "full" mode (the whole JSON object generated, as on the laptop).
+
+**Warm runs** (pass 2, both calls, 14 turns each, turns analysed back to back):
+
+| whisper | tagger | STT p50 / p95 ms | tagger p50 / p95 ms | turn end to scores p50 / p95 / max ms | peak memory MB | exact tags vs script (all passes) |
+|---|---|---|---|---|---|---|
+| fine-tuned v1 | Qwen3-0.6B v3 | 725 / 976 | 1463 / 1880 | 2227 / 2918 / 3493 | 1258 | 28/28 |
+| fine-tuned v1 | LFM2.5-350M E2 | 1375 / 1568 | 1105 / 1204 | 2638 / 2724 / 2737 | 823 | 26/28 |
+| stock | Qwen3-0.6B v3 | 1045 / 1191 | 1666 / 1734 | 2754 / 2920 / 3047 | 1305 | 26/28 |
+| stock | LFM2.5-350M E2 | 1434 / 1592 | 1086 / 1194 | 2632 / 2698 / 2710 | 1096 | 26/28 |
+
+- Cold (pass 1) runs are within 10 % of the warm ones: the models are warmed up at load.
+- Loads: whisper 0.2-0.3 s, Qwen 0.8-1.0 s, LFM 0.1-0.8 s (memory-mapped).
+- Memory is the app's resident size (`task_info`), models mmapped. With Qwen + whisper: about 1.25-1.3 GB;
+  with LFM + whisper: 0.8-1.1 GB.
+- The same STT model ran 0.7 s per turn in the first pair and 1.4 s later in the run. The pairs ran
+  one after another for 6 minutes, so this is most likely thermal throttling, not the tagger. A repeat
+  run per pair will tell.
+- App size: Qwen 609 MB, LFM 361 MB, each whisper 167 MB + 169 MB Core ML encoder. Shipping one
+  tagger and one whisper: about 0.95 GB (Qwen) or 0.7 GB (LFM).
+
+**Parity on the phone** (script text, no STT) vs llama-server on the laptop, same GGUF and prompt:
+Qwen3 v3 vs :8007 and LFM E2 vs :8003, 14 turns x 10 tactics each: 140/140 pairs agree at 0.5 for both,
+max |dp| 0.003.
+
+**Against the target** (end of caller turn to risk on screen at most 1.5 s): not met in full mode. Turn
+end to scores is 2.2 s p50 with the best pair. The tagger generates the whole object (~60 tokens), one
+decode per token, which is most of the time.
 
 ## iOS Simulator (iPhone 17 Pro, iOS 26.5, on the M-series Mac)
 
