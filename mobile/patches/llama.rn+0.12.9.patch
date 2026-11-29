@@ -1,0 +1,42 @@
+diff --git a/node_modules/llama.rn/cpp/rn-completion.cpp b/node_modules/llama.rn/cpp/rn-completion.cpp
+index 030a522..a9dd3dc 100644
+--- a/node_modules/llama.rn/cpp/rn-completion.cpp
++++ b/node_modules/llama.rn/cpp/rn-completion.cpp
+@@ -6,6 +6,7 @@
+ #include "llama-ext.h"  // llama_get_ctx_other (mem-shared MTP draft detection)
+ 
+ #include <algorithm>
++#include <cmath>
+ #include <cstring>
+ #include <cstdlib>
+ #include <limits>
+@@ -1069,7 +1070,28 @@ completion_token_output llama_rn_context_completion::nextToken()
+         llama_token new_token_id = common_sampler_sample(ctx_sampling, parent_ctx->ctx, -1);
+ 
+         const int32_t n_probs = parent_ctx->params.sampling.n_probs;
+-        if (n_probs > 0) {
++        if (n_probs > 0 && parent_ctx->params.sampling.temp <= 0.0f) {
++          // Snitch patch: at temperature <= 0 the sampler chain leaves p = 1 on the argmax
++          // and 0 elsewhere. Report the pre-sampling probabilities instead (softmax of the
++          // raw logits), which is what llama-server returns for logprobs by default.
++          const float * logits = llama_get_logits_ith(parent_ctx->ctx, -1);
++          const int32_t n_vocab = llama_vocab_n_tokens(vocab);
++          if (logits != nullptr && n_vocab > 0) {
++            float max_l = logits[0];
++            for (int32_t i = 1; i < n_vocab; ++i) max_l = std::max(max_l, logits[i]);
++            double sum = 0.0;
++            for (int32_t i = 0; i < n_vocab; ++i) sum += std::exp((double) logits[i] - (double) max_l);
++            const int32_t k = std::min<int32_t>(n_probs, n_vocab);
++            std::vector<llama_token> top(n_vocab);
++            for (int32_t i = 0; i < n_vocab; ++i) top[i] = i;
++            std::partial_sort(top.begin(), top.begin() + k, top.end(),
++                [&](llama_token a, llama_token b) { return logits[a] > logits[b]; });
++            for (int32_t i = 0; i < k; ++i) {
++              const float p = (float) (std::exp((double) logits[top[i]] - (double) max_l) / sum);
++              result.probs.push_back({top[i], p});
++            }
++          }
++        } else if (n_probs > 0) {
+           llama_token_data_array cur_p = *common_sampler_get_candidates(ctx_sampling, true);
+           for (size_t i = 0; i < std::min(cur_p.size, (size_t)n_probs); ++i)
+           {
