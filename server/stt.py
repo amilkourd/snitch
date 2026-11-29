@@ -147,32 +147,70 @@ _HALLUCINATIONS = {
 }
 
 
+DEVICES = ("cpu", "mps")
+FALLBACK_DEVICE, FALLBACK_COMPUTE = "cpu", "int8"
+CPU_THREADS = 4  # the laptop also runs the tagger and the web app
+
+
+def default_compute_type(device: str) -> str:
+    """int8 on the CPU, float16 on the Mac GPU (CTranslate2's fast path on Metal)."""
+    return "float16" if device == "mps" else "int8"
+
+
 class Transcriber:
     """faster-whisper wrapper. Loads the model once; transcribe() is called from one worker
-    thread at a time (it holds a lock)."""
+    thread at a time (it holds a lock).
 
-    def __init__(self, model_name: str = "base.en", compute_type: str = "int8") -> None:
+    device="mps" runs CTranslate2 on the Mac GPU, which CTranslate2 marks experimental. If the
+    model fails to load, warm up or decode there, the transcriber logs a warning and switches
+    to cpu int8 for the rest of the process (the failed turn is retried on the CPU), so a call
+    never dies over the GPU."""
+
+    def __init__(self, model_name: str = "base.en", compute_type: str = "", device: str = "cpu") -> None:
+        device = (device or "cpu").lower()
+        if device not in DEVICES:
+            log.warning("WHISPER_DEVICE=%s is not one of %s; using cpu", device, "|".join(DEVICES))
+            device = "cpu"
         self._model_name = model_name
-        self._compute_type = compute_type
+        self.device = device
+        self.compute_type = compute_type or default_compute_type(device)
         self._model: Any = None
         self._lock = threading.Lock()
         self.ready = False
+        self.fell_back = ""  # why the GPU was given up, "" if it wasn't
 
     def load(self) -> None:
         with self._lock:
-            if self._model is not None:
-                return
-            from faster_whisper import WhisperModel  # heavy import, keep it lazy
+            if self._model is None:
+                self._load_locked()
 
-            start = time.perf_counter()
-            self._model = WhisperModel(
-                self._model_name, device="cpu", compute_type=self._compute_type, cpu_threads=4
-            )
-            # Warm-up so the first real turn isn't slow.
-            self._run(np.zeros(SAMPLE_RATE // 2, dtype=np.float32))
-            self.ready = True
-            log.info("whisper %s (%s) ready in %.1fs", self._model_name, self._compute_type,
-                     time.perf_counter() - start)
+    def _load_locked(self) -> None:
+        start = time.perf_counter()
+        try:
+            self._open(self.device, self.compute_type)
+        except Exception as exc:
+            if self.device == FALLBACK_DEVICE and self.compute_type == FALLBACK_COMPUTE:
+                raise
+            self._fall_back_locked(f"load failed: {type(exc).__name__}: {exc}")
+        self.ready = True
+        log.info("whisper %s on %s (%s) ready in %.1fs", self._model_name, self.device,
+                 self.compute_type, time.perf_counter() - start)
+
+    def _open(self, device: str, compute_type: str) -> None:
+        from faster_whisper import WhisperModel  # heavy import, keep it lazy
+
+        self._model = WhisperModel(self._model_name, device=device, compute_type=compute_type,
+                                   cpu_threads=CPU_THREADS)
+        # Warm-up so the first real turn isn't slow (and a broken GPU path fails here).
+        self._run(np.zeros(SAMPLE_RATE // 2, dtype=np.float32))
+
+    def _fall_back_locked(self, why: str) -> None:
+        log.warning("whisper on %s (%s) %s; falling back to %s %s", self.device, self.compute_type,
+                    why, FALLBACK_DEVICE, FALLBACK_COMPUTE)
+        self.fell_back = f"{self.device} {self.compute_type}: {why}"
+        self._model = None
+        self.device, self.compute_type = FALLBACK_DEVICE, FALLBACK_COMPUTE
+        self._open(self.device, self.compute_type)
 
     def _run(self, audio: np.ndarray) -> str:
         segments, _info = self._model.transcribe(
@@ -198,7 +236,13 @@ class Transcriber:
             self.load()
         audio = np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768.0
         with self._lock:
-            text = self._run(audio)
+            try:
+                text = self._run(audio)
+            except Exception as exc:
+                if self.device == FALLBACK_DEVICE:
+                    raise
+                self._fall_back_locked(f"decode failed: {type(exc).__name__}: {exc}")
+                text = self._run(audio)
         if text.lower().strip() in _HALLUCINATIONS:
             return ""
         return text

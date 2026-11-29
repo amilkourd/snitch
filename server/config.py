@@ -72,8 +72,9 @@ class Settings:
     model_system_prompt_file: str = ""
 
     stt_enabled: bool = True
-    whisper_model: str = "base.en"
-    whisper_compute_type: str = "int8"
+    whisper_model: str = "base.en"  # a faster-whisper name or a CTranslate2 model directory
+    whisper_device: str = "cpu"  # "cpu" | "mps" (Mac GPU; falls back to cpu int8 on any error)
+    whisper_compute_type: str = ""  # "" = int8 on cpu, float16 on mps
 
     otp_mode: str = "messages"  # "messages" (option B) | "verify" (option A)
     sms_from: str = ""
@@ -150,7 +151,8 @@ def get_settings() -> Settings:
         model_system_prompt_file=_env("MODEL_SYSTEM_PROMPT_FILE"),
         stt_enabled=_env_bool("STT_ENABLED", True),
         whisper_model=_env("WHISPER_MODEL", "base.en"),
-        whisper_compute_type=_env("WHISPER_COMPUTE_TYPE", "int8"),
+        whisper_device=_env("WHISPER_DEVICE", "cpu").lower(),
+        whisper_compute_type=_env("WHISPER_COMPUTE_TYPE"),
         otp_mode=_env("OTP_MODE", "messages").lower(),
         sms_from=_env("SMS_FROM"),
         otp_brand=_env("OTP_BRAND", "Snitch"),

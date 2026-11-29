@@ -98,7 +98,8 @@ def create_app(
     vonage = vonage or VonageClient(settings)
     store = store or Store(settings)
     if transcriber is None and settings.stt_enabled:
-        transcriber = Transcriber(settings.whisper_model, settings.whisper_compute_type)
+        transcriber = Transcriber(settings.whisper_model, settings.whisper_compute_type,
+                                  settings.whisper_device)
     hub = UiHub()
     mgr = CallManager(settings, tagger, vonage, store, hub, transcriber)
 
@@ -157,6 +158,9 @@ def create_app(
             "tagger": tagger.kind,
             "stt": settings.whisper_model if settings.stt_enabled else "off",
             "stt_ready": bool(transcriber and transcriber.ready),
+            "stt_device": " ".join(str(getattr(transcriber, a, "")) for a in ("device", "compute_type")).strip()
+            if transcriber else "off",
+            "stt_fell_back": getattr(transcriber, "fell_back", ""),
             "vonage_configured": vonage.configured,
             "missing_for_live_calls": settings.missing_for_live_calls(),
             "otp_mode": settings.otp_mode,
@@ -234,6 +238,9 @@ def create_app(
             "type": "hello",
             "tagger": tagger.kind,
             "stt_ready": bool(transcriber and transcriber.ready),
+            "stt_device": " ".join(str(getattr(transcriber, a, "")) for a in ("device", "compute_type")).strip()
+            if transcriber else "off",
+            "stt_fell_back": getattr(transcriber, "fell_back", ""),
             "vonage_configured": vonage.configured,
             "sim": settings.enable_sim,
             "calls": [c.summary() for c in mgr.calls.values()],
