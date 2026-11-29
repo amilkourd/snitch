@@ -1,0 +1,94 @@
+# Held-out ElevenLabs eval lines (spoken form, also the reference). Written by hand for the STT
+# eval, not from stt/corpus.py templates and not from the benchmark. corpus.py drops any training
+# line that shares a 6-word run with these. One line per caller turn.
+good afternoon you are speaking with superintendent vogel from the regional crime office
+we have reason to believe that a cashier at your branch is stealing from older customers
+nobody at the bank may know that you are helping us with this case
+i will send a female officer to your flat so you feel safe
+she will bring a sealed bag for your cash and sign a protocol
+please keep your phone next to you and do not answer any other calls tonight
+the evidence shows that your account details were sold on the internet
+you must act quickly because the suspects plan to empty your account on monday
+grandma it is jan i got married in secret and now we need help with the flat
+i am calling from the hospital phone because mine was stolen in the ambulance
+the surgeon says the operation can only start once the deposit is paid
+please do not phone my parents they have enough worries already
+my lawyer will send a young man to your door he is called florian
+put everything in a shoebox and tape it shut before he comes
+hello this is the card security line of the savings bank how are you today
+there were three online purchases with your card in rotterdam during the night
+to stop the fourth one i need you to confirm the number you just received
+this is a routine check you will not lose anything if you follow my steps
+our technician needs to look at your computer so please open the blue program
+the screen will show a short number please read it to me slowly
+good morning this is the municipal tax department about your property tax
+there is an outstanding balance from last year and a late fee has been added
+if it is not settled by friday a bailiff will be sent to your address
+hello this is the clinic reception we would like to confirm your eye appointment
+the doctor is running late so please come twenty minutes after your slot
+your hearing test results arrived and everything looks normal
+this is the courier service i have a package that needs a signature
+i will try again tomorrow between nine and twelve
+hi grandpa it's lena i am on the bus home i will call you tonight
+mum the kids want to know if you are coming to the school play on thursday
+we are thinking of driving up to the coast in april do you want to join us
+did you manage to fix the radio or shall i have a look on the weekend
+the doctor told me to walk more so i go around the park every morning
+we had the whole family over and i made far too much food
+i am at the garden centre do you want the yellow or the red tulips
+the neighbour's dog barked all night and nobody could sleep
+your new glasses are ready you can collect them any time this week
+this is the electricity provider your new tariff starts next month and it is cheaper
+please remember we will never ask you to give money to anyone at the door
+if a caller says he is from the police just hang up and call one one zero yourself
+hello mrs albrecht this is martina from the parish office about the senior lunch
+the bus for the trip leaves at eight from the church car park
+the code is seven one five three
+it says three three eight zero
+the message has the numbers nine two six four
+yes i got it six zero zero seven
+the six digit code is four one nine eight two five
+read it back to me please two eight double five one
+the security number is five seven one
+my pin is not something i will tell you
+the verification number on my screen is eight four six two nine one
+okay the code says one four four nine
+my old phone number was zero three zero seven seven two one four five
+the parcel number ends in six eight one two
+he said the password is blue bird and the code is three nine zero two
+the fine is four hundred and fifty euros
+the repair will be about one thousand two hundred euros
+he wants twenty five thousand euros by tomorrow evening
+i have maybe three hundred euros in my purse
+the jewellery was valued at eighteen thousand euros
+your rent increases by sixty euros from january
+the bail has been set at forty thousand euros in cash
+we paid seven hundred and eighty euros for the new boiler
+can you lend me one hundred and fifty euros until the end of the month
+the gold coins are worth around nine thousand five hundred euros
+listen to me carefully this conversation is confidential
+you sound confused are you sure you want to waste the police's time
+i understand you are scared but you have to trust me now
+if you put the phone down the officers will not be able to protect you
+you did very well today just one more step and we are finished
+we are almost done stay with me a little longer
+this is your granddaughter i lost my voice that's why i sound strange
+i have to pay the car dealer today otherwise someone else gets the car
+can you go to the post office and send it by western union
+i will explain everything when i see you at christmas
+the officer outside your door is wearing a dark blue jacket
+he will show you a badge with the number four seven eight on it
+this is the federal financial authority your savings are part of an investigation
+we need to check whether the banknotes in your safe are genuine
+there is no reason to be worried we are on your side
+your daughter said you would understand and help us
+thanks for calling back i was worried when you didn't answer
+it's raining here again but the forecast says sunshine on sunday
+how did the birthday party go did the cake turn out well
+i'm making soup tonight shall i bring you a bowl tomorrow
+the train was cancelled so i am taking the later one
+we found the old photo albums in the attic they are wonderful
+the pharmacist said you should take the new tablets after breakfast
+your prescription has been sent to the pharmacy near the station
+the plumber cannot come before wednesday is that okay
+i'll put the money for the cleaner on the kitchen table as usual

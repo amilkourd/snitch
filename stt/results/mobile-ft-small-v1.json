@@ -1,0 +1,81 @@
+{
+ "name": "mobile-ft-small-v1",
+ "model": "stt/models/phone/ft-small-v1/ggml-ft-small-v1-q5_0.bin",
+ "runtime": "whisper.cpp coreml-encoder",
+ "threads": 4,
+ "beam": 1,
+ "sets": {
+  "bench_mobile": {
+   "n": 230,
+   "latency_p50_s": 0.348,
+   "latency_p95_s": 0.452,
+   "audio_mean_s": 4.57,
+   "rtf": 0.077,
+   "bench_wer_mean": 0.0,
+   "wer": 0.159,
+   "mean_utt_wer": 0.1646,
+   "median_utt_wer": 0.069,
+   "utt_with_errors": 135,
+   "crit_said": 397,
+   "crit_recall": 0.9093
+  },
+  "bench_calls_v2_mobile": {
+   "n": 58,
+   "latency_p50_s": 0.382,
+   "latency_p95_s": 0.548,
+   "audio_mean_s": 5.15,
+   "rtf": 0.0775,
+   "bench_wer_mean": 0.0,
+   "wer": 0.254,
+   "mean_utt_wer": 0.2547,
+   "median_utt_wer": 0.1396,
+   "utt_with_errors": 38,
+   "crit_said": 100,
+   "crit_recall": 0.85
+  },
+  "eleven_eval_mobile": {
+   "n": 91,
+   "latency_p50_s": 0.306,
+   "latency_p95_s": 0.389,
+   "audio_mean_s": 4.2,
+   "rtf": 0.0743,
+   "bench_wer_mean": 0.0,
+   "wer": 0.078,
+   "mean_utt_wer": 0.0835,
+   "median_utt_wer": 0.0,
+   "utt_with_errors": 30,
+   "crit_said": 108,
+   "crit_recall": 0.9167
+  },
+  "libri_clean_mobile": {
+   "n": 200,
+   "latency_p50_s": 0.304,
+   "latency_p95_s": 0.553,
+   "audio_mean_s": 6.19,
+   "rtf": 0.0534,
+   "bench_wer_mean": 0.0,
+   "wer": 0.2204,
+   "mean_utt_wer": 0.2351,
+   "median_utt_wer": 0.125,
+   "utt_with_errors": 146,
+   "crit_said": 39,
+   "crit_recall": 0.8205
+  },
+  "vox_german_mobile": {
+   "n": 200,
+   "latency_p50_s": 0.269,
+   "latency_p95_s": 0.489,
+   "audio_mean_s": 7.76,
+   "rtf": 0.0369,
+   "bench_wer_mean": 0.0,
+   "wer": 0.2888,
+   "mean_utt_wer": 0.3253,
+   "median_utt_wer": 0.2407,
+   "utt_with_errors": 186,
+   "crit_said": 52,
+   "crit_recall": 0.7115
+  }
+ },
+ "server_restarts": 0,
+ "rescored": true
+}

@@ -1,0 +1,26 @@
+{
+ "name": "dev__stock-small",
+ "model": "small.en",
+ "device": "mps",
+ "beam": 1,
+ "prompt": "none",
+ "bench_decode": false,
+ "compute_type": "float16",
+ "threads": 4,
+ "sets": {
+  "dev_phone": {
+   "n": 960,
+   "wer": 0.4206,
+   "mean_utt_wer": 0.4418,
+   "median_utt_wer": 0.3,
+   "bench_wer_mean": 0.4594,
+   "utt_with_errors": 679,
+   "latency_p50_s": 0.116,
+   "latency_p95_s": 0.176,
+   "audio_mean_s": 4.69,
+   "rtf": 0.0269,
+   "crit_said": 2838,
+   "crit_recall": 0.6191
+  }
+ }
+}

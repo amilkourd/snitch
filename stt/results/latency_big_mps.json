@@ -1,0 +1,26 @@
+[
+ {
+  "model": "distil-large-v3",
+  "device": "mps",
+  "compute_type": "float16",
+  "p50_s": 0.292,
+  "p95_s": 0.31,
+  "e2e_p95_s": 0.91
+ },
+ {
+  "model": "large-v3-turbo",
+  "device": "mps",
+  "compute_type": "float16",
+  "p50_s": 0.285,
+  "p95_s": 0.298,
+  "e2e_p95_s": 0.898
+ },
+ {
+  "model": "medium.en",
+  "device": "mps",
+  "compute_type": "float16",
+  "p50_s": 0.283,
+  "p95_s": 0.335,
+  "e2e_p95_s": 0.935
+ }
+]

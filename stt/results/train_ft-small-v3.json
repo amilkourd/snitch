@@ -1,0 +1,45 @@
+{
+ "run": "ft-small-v3",
+ "base": "openai/whisper-small.en",
+ "steps": 1172,
+ "epochs": 3.0,
+ "lr": 1.25e-05,
+ "batch": 64,
+ "tts_clean": 0.12,
+ "real_clean": 0.25,
+ "eleven_rep": 2,
+ "channel_version": 2,
+ "say_dirs": "/vol/say,/vol/say_v2",
+ "init_from": "",
+ "train_counts": {
+  "say": 6616,
+  "eleven": 10312,
+  "libri": 4145,
+  "vox": 3950
+ },
+ "val_n": 506,
+ "qc_dropped": {
+  "say": 215,
+  "eleven": 146
+ },
+ "val_wer_base": 0.26285949902071953,
+ "val_wer_final": 0.09256777651788475,
+ "minutes": 12.4,
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "ct2": "/vol/runs/ft-small-v3/ct2-int8",
+ "phone": {
+  "run": "ft-small-v3",
+  "files": [
+   "coreml-encoder-ft-small-v3.mlpackage",
+   "ggml-ft-small-v3-f16.bin",
+   "ggml-ft-small-v3-q5_0.bin",
+   "ggml-ft-small-v3-q8_0.bin"
+  ],
+  "bytes": {
+   "f16": 487614201,
+   "q8_0": 264477561,
+   "q5_0": 175222905,
+   "coreml_encoder": 176434543
+  }
+ }
+}

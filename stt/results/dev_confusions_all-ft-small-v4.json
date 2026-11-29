@@ -1,0 +1,1091 @@
+{
+ "model": "all-ft-small-v4",
+ "set": "dev_phone",
+ "lines": 960,
+ "terms": [
+  {
+   "term": "fee",
+   "said": 6,
+   "recall": 0.5,
+   "top_confusions": [
+    [
+     "bill",
+     1
+    ],
+    [
+     "<del>",
+     1
+    ],
+    [
+     "door",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "nephew",
+   "said": 18,
+   "recall": 0.667,
+   "top_confusions": [
+    [
+     "girl",
+     1
+    ],
+    [
+     "<del>",
+     1
+    ],
+    [
+     "what",
+     1
+    ],
+    [
+     "to",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "payment",
+   "said": 6,
+   "recall": 0.667,
+   "top_confusions": [
+    [
+     "there",
+     1
+    ],
+    [
+     "one",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "police",
+   "said": 18,
+   "recall": 0.722,
+   "top_confusions": [
+    [
+     "konigsegg",
+     1
+    ],
+    [
+     "home",
+     1
+    ],
+    [
+     "or",
+     1
+    ],
+    [
+     "authority",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "login",
+   "said": 18,
+   "recall": 0.778,
+   "top_confusions": [
+    [
+     "and",
+     1
+    ],
+    [
+     "is",
+     1
+    ],
+    [
+     "market",
+     1
+    ],
+    [
+     "that",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "gold",
+   "said": 24,
+   "recall": 0.833,
+   "top_confusions": [
+    [
+     "go",
+     1
+    ],
+    [
+     "pfeiffer",
+     1
+    ],
+    [
+     "<del>",
+     1
+    ],
+    [
+     "degolte",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "bag",
+   "said": 24,
+   "recall": 0.833,
+   "top_confusions": [
+    [
+     "frank",
+     1
+    ],
+    [
+     "sent",
+     1
+    ],
+    [
+     "bad",
+     1
+    ],
+    [
+     "bank",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "online banking",
+   "said": 18,
+   "recall": 0.833,
+   "top_confusions": [
+    [
+     "in bonnken",
+     1
+    ],
+    [
+     "my banking",
+     1
+    ],
+    [
+     "99 and",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "son",
+   "said": 18,
+   "recall": 0.833,
+   "top_confusions": [
+    [
+     "<del>",
+     1
+    ],
+    [
+     "just",
+     1
+    ],
+    [
+     "colleague",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "inspector",
+   "said": 18,
+   "recall": 0.833,
+   "top_confusions": [
+    [
+     "the",
+     2
+    ],
+    [
+     "of",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "mom",
+   "said": 12,
+   "recall": 0.833,
+   "top_confusions": [
+    [
+     "mum",
+     2
+    ]
+   ]
+  },
+  {
+   "term": "stay on the line",
+   "said": 12,
+   "recall": 0.833,
+   "top_confusions": [
+    [
+     "<del> <del> <del> <del>",
+     1
+    ],
+    [
+     "made save the guy",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "granddaughter",
+   "said": 6,
+   "recall": 0.833,
+   "top_confusions": [
+    [
+     "home",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "download",
+   "said": 6,
+   "recall": 0.833,
+   "top_confusions": [
+    [
+     "them",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "right away",
+   "said": 6,
+   "recall": 0.833,
+   "top_confusions": [
+    [
+     "the way",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "grandson",
+   "said": 6,
+   "recall": 0.833,
+   "top_confusions": [
+    [
+     "grandpa",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "arrested",
+   "said": 6,
+   "recall": 0.833,
+   "top_confusions": [
+    [
+     "arrest",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "deposit",
+   "said": 6,
+   "recall": 0.833,
+   "top_confusions": [
+    [
+     "office",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "pin",
+   "said": 84,
+   "recall": 0.845,
+   "top_confusions": [
+    [
+     "tan",
+     3
+    ],
+    [
+     "<del>",
+     2
+    ],
+    [
+     "the",
+     2
+    ],
+    [
+     "pen",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "transfer",
+   "said": 72,
+   "recall": 0.875,
+   "top_confusions": [
+    [
+     "is",
+     1
+    ],
+    [
+     "at",
+     1
+    ],
+    [
+     "in",
+     1
+    ],
+    [
+     "and",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "app",
+   "said": 48,
+   "recall": 0.875,
+   "top_confusions": [
+    [
+     "i",
+     1
+    ],
+    [
+     "other",
+     1
+    ],
+    [
+     "have",
+     1
+    ],
+    [
+     "react",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "immediately",
+   "said": 24,
+   "recall": 0.875,
+   "top_confusions": [
+    [
+     "police",
+     1
+    ],
+    [
+     "it",
+     1
+    ],
+    [
+     "meeting",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "<number>",
+   "said": 558,
+   "recall": 0.884,
+   "top_confusions": [
+    [
+     "one",
+     7
+    ],
+    [
+     "0518",
+     5
+    ],
+    [
+     "<del>",
+     4
+    ],
+    [
+     "a",
+     3
+    ]
+   ]
+  },
+  {
+   "term": "software",
+   "said": 18,
+   "recall": 0.889,
+   "top_confusions": [
+    [
+     "cashiers",
+     1
+    ],
+    [
+     "<del>",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "pay",
+   "said": 18,
+   "recall": 0.889,
+   "top_confusions": [
+    [
+     "please",
+     1
+    ],
+    [
+     "been",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "secret",
+   "said": 18,
+   "recall": 0.889,
+   "top_confusions": [
+    [
+     "the",
+     1
+    ],
+    [
+     "bill",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "verification",
+   "said": 18,
+   "recall": 0.889,
+   "top_confusions": [
+    [
+     "take",
+     1
+    ],
+    [
+     "the",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "nobody",
+   "said": 18,
+   "recall": 0.889,
+   "top_confusions": [
+    [
+     "company",
+     1
+    ],
+    [
+     "somebody",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "tax",
+   "said": 30,
+   "recall": 0.9,
+   "top_confusions": [
+    [
+     "bank",
+     2
+    ],
+    [
+     "text",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "prosecutor",
+   "said": 24,
+   "recall": 0.917,
+   "top_confusions": [
+    [
+     "you",
+     1
+    ],
+    [
+     "the",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "judge",
+   "said": 12,
+   "recall": 0.917,
+   "top_confusions": [
+    [
+     "cashier",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "program",
+   "said": 12,
+   "recall": 0.917,
+   "top_confusions": [
+    [
+     "code",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "savings",
+   "said": 12,
+   "recall": 0.917,
+   "top_confusions": [
+    [
+     "say",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "computer",
+   "said": 12,
+   "recall": 0.917,
+   "top_confusions": [
+    [
+     "house",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "virus",
+   "said": 12,
+   "recall": 0.917,
+   "top_confusions": [
+    [
+     "clock",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "digits",
+   "said": 42,
+   "recall": 0.929,
+   "top_confusions": [
+    [
+     "wish",
+     1
+    ],
+    [
+     "is",
+     1
+    ],
+    [
+     "dish",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "hang up",
+   "said": 30,
+   "recall": 0.933,
+   "top_confusions": [
+    [
+     "end on",
+     1
+    ],
+    [
+     "hand it",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "withdraw",
+   "said": 30,
+   "recall": 0.933,
+   "top_confusions": [
+    [
+     "got",
+     1
+    ],
+    [
+     "you",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "anyone",
+   "said": 48,
+   "recall": 0.938,
+   "top_confusions": [
+    [
+     "anywhere",
+     1
+    ],
+    [
+     "or",
+     1
+    ],
+    [
+     "one",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "minutes",
+   "said": 48,
+   "recall": 0.938,
+   "top_confusions": [
+    [
+     "1015",
+     1
+    ],
+    [
+     "it",
+     1
+    ],
+    [
+     "assembly",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "cash",
+   "said": 66,
+   "recall": 0.939,
+   "top_confusions": [
+    [
+     "this",
+     2
+    ],
+    [
+     "<del>",
+     1
+    ],
+    [
+     "and",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "card",
+   "said": 54,
+   "recall": 0.944,
+   "top_confusions": [
+    [
+     "6",
+     1
+    ],
+    [
+     "is",
+     1
+    ],
+    [
+     "9115",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "fraud",
+   "said": 36,
+   "recall": 0.944,
+   "top_confusions": [
+    [
+     "that",
+     1
+    ],
+    [
+     "bank",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "fine",
+   "said": 18,
+   "recall": 0.944,
+   "top_confusions": [
+    [
+     "money",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "install",
+   "said": 18,
+   "recall": 0.944,
+   "top_confusions": [
+    [
+     "from",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "safe",
+   "said": 18,
+   "recall": 0.944,
+   "top_confusions": [
+    [
+     "\u20ac1000",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "remote",
+   "said": 18,
+   "recall": 0.944,
+   "top_confusions": [
+    [
+     "back",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "details",
+   "said": 18,
+   "recall": 0.944,
+   "top_confusions": [
+    [
+     "<del>",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "officer",
+   "said": 42,
+   "recall": 0.952,
+   "top_confusions": [
+    [
+     "you",
+     1
+    ],
+    [
+     "a",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "code",
+   "said": 192,
+   "recall": 0.953,
+   "top_confusions": [
+    [
+     "card",
+     1
+    ],
+    [
+     "<del>",
+     1
+    ],
+    [
+     "post",
+     1
+    ],
+    [
+     "train",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "envelope",
+   "said": 72,
+   "recall": 0.958,
+   "top_confusions": [
+    [
+     "a",
+     1
+    ],
+    [
+     "there",
+     1
+    ],
+    [
+     "10",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "collect",
+   "said": 48,
+   "recall": 0.958,
+   "top_confusions": [
+    [
+     "will",
+     1
+    ],
+    [
+     "late",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "tonight",
+   "said": 48,
+   "recall": 0.958,
+   "top_confusions": [
+    [
+     "fine",
+     1
+    ],
+    [
+     "i",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "now",
+   "said": 48,
+   "recall": 0.958,
+   "top_confusions": [
+    [
+     "that",
+     2
+    ]
+   ]
+  },
+  {
+   "term": "hospital",
+   "said": 24,
+   "recall": 0.958,
+   "top_confusions": [
+    [
+     "before",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "courier",
+   "said": 84,
+   "recall": 0.964,
+   "top_confusions": [
+    [
+     "is",
+     1
+    ],
+    [
+     "court",
+     1
+    ],
+    [
+     "i",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "money",
+   "said": 60,
+   "recall": 0.967,
+   "top_confusions": [
+    [
+     "a",
+     1
+    ],
+    [
+     "will",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "quickly",
+   "said": 30,
+   "recall": 0.967,
+   "top_confusions": [
+    [
+     "the",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "account",
+   "said": 72,
+   "recall": 0.972,
+   "top_confusions": [
+    [
+     "happy",
+     1
+    ],
+    [
+     "give",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "tomorrow",
+   "said": 54,
+   "recall": 0.981,
+   "top_confusions": [
+    [
+     "you",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "number",
+   "said": 78,
+   "recall": 0.987,
+   "top_confusions": [
+    [
+     "screen",
+     1
+    ]
+   ]
+  },
+  {
+   "term": "bank",
+   "said": 42,
+   "recall": 1.0,
+   "top_confusions": []
+  },
+  {
+   "term": "dad",
+   "said": 24,
+   "recall": 1.0,
+   "top_confusions": []
+  },
+  {
+   "term": "do not tell",
+   "said": 24,
+   "recall": 1.0,
+   "top_confusions": []
+  },
+  {
+   "term": "lawyer",
+   "said": 24,
+   "recall": 1.0,
+   "top_confusions": []
+  },
+  {
+   "term": "court",
+   "said": 24,
+   "recall": 1.0,
+   "top_confusions": []
+  },
+  {
+   "term": "security",
+   "said": 24,
+   "recall": 1.0,
+   "top_confusions": []
+  },
+  {
+   "term": "doctor",
+   "said": 18,
+   "recall": 1.0,
+   "top_confusions": []
+  },
+  {
+   "term": "screen",
+   "said": 18,
+   "recall": 1.0,
+   "top_confusions": []
+  },
+  {
+   "term": "hour",
+   "said": 18,
+   "recall": 1.0,
+   "top_confusions": []
+  },
+  {
+   "term": "grandpa",
+   "said": 12,
+   "recall": 1.0,
+   "top_confusions": []
+  },
+  {
+   "term": "text message",
+   "said": 12,
+   "recall": 1.0,
+   "top_confusions": []
+  },
+  {
+   "term": "bail",
+   "said": 12,
+   "recall": 1.0,
+   "top_confusions": []
+  },
+  {
+   "term": "accident",
+   "said": 12,
+   "recall": 1.0,
+   "top_confusions": []
+  },
+  {
+   "term": "insurance",
+   "said": 12,
+   "recall": 1.0,
+   "top_confusions": []
+  },
+  {
+   "term": "hand over",
+   "said": 6,
+   "recall": 1.0,
+   "top_confusions": []
+  },
+  {
+   "term": "hurry",
+   "said": 6,
+   "recall": 1.0,
+   "top_confusions": []
+  },
+  {
+   "term": "grandma",
+   "said": 6,
+   "recall": 1.0,
+   "top_confusions": []
+  },
+  {
+   "term": "pick up",
+   "said": 6,
+   "recall": 1.0,
+   "top_confusions": []
+  },
+  {
+   "term": "station",
+   "said": 6,
+   "recall": 1.0,
+   "top_confusions": []
+  },
+  {
+   "term": "today",
+   "said": 6,
+   "recall": 1.0,
+   "top_confusions": []
+  },
+  {
+   "term": "daughter",
+   "said": 6,
+   "recall": 1.0,
+   "top_confusions": []
+  },
+  {
+   "term": "password",
+   "said": 6,
+   "recall": 1.0,
+   "top_confusions": []
+  }
+ ],
+ "overall_recall": 0.9221
+}

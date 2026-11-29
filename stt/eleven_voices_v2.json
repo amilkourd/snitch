@@ -1,0 +1,28 @@
+{
+ "dev": {
+  "Charlie - Australian, energetic": "IKne3meq5aSn9XLyUdCD",
+  "Sean - Irish Training Narrator": "tRqj2rLkZmeP61CMmIX4",
+  "Iona - Scottish female": "r3jX8PdCqoCV8ddsyMEg",
+  "Bill - older American": "pqHfZKP75CvOlQylNhV4"
+ },
+ "train_v2": {
+  "Carolynne - Australian female": "CB1ktWU43OyItIrGzi3H",
+  "Isla - Australian female": "Zf3eYnA1HBAoX9FO09bK",
+  "Scotty - Australian male": "jFRMk1U1iyAQ8goTyLZa",
+  "Aoife - Irish female": "63T2Z5X6a8FKjTpmpqjH",
+  "Sean - Dublin": "dT5SO0OPYGxTs2qJ5Cg2",
+  "Sinead - Irish female": "HHgUYJWWgtxj4ev19y6l",
+  "Dee - Scottish female": "ZfF6sWTRbMG1GrWpYwR9",
+  "Ewan - Scottish male": "vMIed7vJke9L7ACW0REf",
+  "Sinclair - Scottish male": "s4PhRwAGIyeEpXr8rZJf",
+  "Martyn Stewart - older West Midlands": "C8LbYZ6lgOO7HSVjhAeV",
+  "Gerald - older British": "fGIZlgPQ75MMlvQ6WxgY",
+  "Chris Smith - British male": "n7YPePSJZyvV6ibSLhSP",
+  "Maria Moody - older American female": "wGcFBfKz5yUQqhqr0mVy",
+  "John Jay - older Midwest American": "2qnbMAl08RtkidYFI0Sr",
+  "Tom - older American": "9CO1Vnmc0M3ePKa8DujS",
+  "Victor - fast-talking sales voice": "t8Np6Kzi4OFDJT2X3tfD",
+  "Vaikunthan - older Indian English": "xo3pkHo1LLuYznzuyHou"
+ },
+ "note": "round 2; disjoint from round-1 train and eval voices (eleven_voices.json)"
+}

@@ -1,0 +1,24 @@
+{
+ "run": "ft-base-v1",
+ "base": "openai/whisper-base.en",
+ "steps": 900,
+ "epochs": 3.0,
+ "lr": 2.5e-05,
+ "batch": 64,
+ "train_counts": {
+  "say": 3718,
+  "eleven": 7378,
+  "libri": 4160,
+  "vox": 3949
+ },
+ "val_n": 413,
+ "qc_dropped": {
+  "say": 178,
+  "eleven": 131
+ },
+ "val_wer_base": 0.1973252586424426,
+ "val_wer_final": 0.09096643956598537,
+ "minutes": 5.8,
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "ct2": "/vol/runs/ft-base-v1/ct2-int8"
+}

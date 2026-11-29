@@ -1,0 +1,26 @@
+{
+ "name": "dev__stock-turbo",
+ "model": "large-v3-turbo",
+ "device": "mps",
+ "beam": 1,
+ "prompt": "none",
+ "bench_decode": false,
+ "compute_type": "float16",
+ "threads": 4,
+ "sets": {
+  "dev_phone": {
+   "n": 960,
+   "wer": 0.2998,
+   "mean_utt_wer": 0.3191,
+   "median_utt_wer": 0.125,
+   "bench_wer_mean": 0.3353,
+   "utt_with_errors": 604,
+   "latency_p50_s": 0.336,
+   "latency_p95_s": 0.423,
+   "audio_mean_s": 4.69,
+   "rtf": 0.0734,
+   "crit_said": 2838,
+   "crit_recall": 0.697
+  }
+ }
+}
