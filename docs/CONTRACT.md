@@ -40,17 +40,25 @@ Consistency rules (the seeds contradicted these; fix rows to match):
 | hello this is dhl i'm at your door with a parcel | (none) |
 
 Adjudication rules from the benchmark review. They interpret the frozen prompt; they don't change it.
-- **Claims need the institution named and the caller on its side:** "this is X", "X here", "we at X",
-  "our X", "my colleague at X", "X asked me to". Talking about X in the third person, even passing on
-  its terms ("the court accepts a deposit…", "the judge has set bail…"), is not a claim. Identity
-  only implied by an action ("we stopped a card payment") is not a claim. A bare first name is not
-  `claims_relative`: it needs a kinship word, "it's me" or "guess who".
-- **`shock` includes presupposed custody or danger** (bail, "get out" of jail, "the medicine can save
-  him") and attempted fraud on her money ("stop the fraud", "cancel the transfer", a stopped or
-  suspicious payment). A precautionary card block, or one caused by her own wrong PIN entries, with
-  no incident, is not shock.
+The examples are kept abstract on purpose (see the leak guard).
+- **Claims need the institution named and the caller on its side:** the caller speaks as X or for X
+  ("this is X", "X here", "we at X", "our X", "my colleague at X", "X asked me to"). Reporting in the
+  third person what X said, decided or demands is not a claim, even when the caller passes the
+  demand on. Identity only implied by an action the caller says they took is not a claim. A bare
+  first name is not `claims_relative`: it needs a kinship word or the caller presenting themself as
+  someone she should recognise.
+- **`shock` includes presupposed custody or danger** (bail, release from custody, a treatment that
+  could save someone) and an attempted fraud on her money (a stopped, suspicious or unauthorised
+  payment). A purely precautionary card block, or one caused by her own wrong PIN entries, with no
+  incident, is not shock.
 - **STT masks:** on the benchmark's `stt` split, a (row, label) pair is left out of scoring when
   whisper destroyed the evidence for that label. The gold label stays.
+
+**Leak guard.** No training row may share a run of 6 words with the benchmark (clean, stt or call
+text, after lowercasing and stripping punctuation). The benchmark agent publishes those 6-word runs
+as sha1 hashes in the shared notes folder; the model agent's validator rejects every row that hits
+one. Every benchmark report shows the full set and the leak-free subset (the turns no training set
+has touched), so versions stay comparable.
 
 ## Model I/O
 - **System prompt:** `model/system_prompt.txt`, sent verbatim in training, eval and live. The model
