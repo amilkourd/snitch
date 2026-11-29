@@ -1,6 +1,7 @@
 """Call-level benchmark: the scripted calls through a tagger + server.risk.RiskTracker.
 
     python -m eval.run_call_eval --model-tag v1
+    python -m eval.run_call_eval --model-tag v1 --calls-set calls_v2   # the second held-out call set
 
 Each caller turn is tagged (clean text, or the real-STT transcript for the `stt` split) and fed
 to a fresh RiskTracker per call, imported from server/risk.py so the eval always measures the
@@ -23,7 +24,7 @@ import statistics
 from datetime import datetime, timezone
 
 from eval.common import (
-    LEVEL, OUT, GoldAdapter, _risk_api, build_adapters, frozen_status, load_calls, pin_system_prompt, timed,
+    LEVEL, OUT, GoldAdapter, _risk_api, build_adapters, callset_status, load_calls, pin_system_prompt, timed,
     tracker_update,
 )
 from eval.leak_guard import LEAKED_FILE, load_leaked
@@ -99,13 +100,14 @@ def main() -> int:
     ap.add_argument("--system-prompt", default="", help="prompt file for the LLM taggers "
                     "(default $SNITCH_SYSTEM_PROMPT, else model/system_prompt.txt)")
     ap.add_argument("--no-history", action="store_true", help="write the run files, not eval/out/history.jsonl")
+    ap.add_argument("--calls-set", default="calls", help="calls (frozen v1, default) or calls_v2")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)  # one line per request otherwise
 
-    calls = load_calls()
+    calls = load_calls(args.calls_set)
     if not calls:
-        log.error("no call scripts in data/calls/")
+        log.error("no call scripts in the %s set", args.calls_set)
         return 1
     splits = []
     for s in args.splits.split(","):
@@ -113,7 +115,11 @@ def main() -> int:
             log.warning("call scripts have no STT transcripts yet (python -m eval.stt_pipeline --calls); stt skipped")
             continue
         splits.append(s)
-    bench = frozen_status()
+    bench = callset_status(args.calls_set)
+    if not bench["frozen"]:
+        log.warning("call set %s is NOT frozen yet: numbers are provisional", args.calls_set)
+    elif not bench["matches"]:
+        log.warning("call set %s differs from its freeze record: this run is not comparable!", args.calls_set)
     risk, new_api = _risk_api()
     log.info("server.risk: %s API", "probability (CONTRACT.md)" if new_api else "tag-list (older draft)")
 
@@ -128,10 +134,12 @@ def main() -> int:
     prompt = pin_system_prompt(args.system_prompt, run_dir)  # before the adapters read it
     adapters = [gold] + build_adapters([m for m in args.models.split(",") if m], args.plugin, args.timeout)
 
-    path = run_dir / "call_metrics.json"
+    path = run_dir / ("call_metrics.json" if args.calls_set == "calls" else f"call_metrics_{args.calls_set}.json")
     results = json.loads(path.read_text()) if path.exists() else {"models": {}}
     leaked = load_leaked().get("call_turns", []) if LEAKED_FILE.exists() else []
-    results.update({"tag": args.model_tag, "bench": bench, "risk_api": "probability" if new_api else "tags",
+    ids = {c["id"] for c in calls}
+    leaked = [k for k in leaked if k.split("#")[0] in ids]
+    results.update({"tag": args.model_tag, "callset": args.calls_set, "bench": bench, "risk_api": "probability" if new_api else "tags",
                     "system_prompt": prompt, "leaked_call_turns": leaked, "skipped": results.get("skipped", {})})
     history = []
     for ad in adapters:
@@ -153,7 +161,7 @@ def main() -> int:
             history.append({
                 "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"), "level": "call",
                 "tag": args.model_tag, "model": ad.name, "where": ad.where, "split": split,
-                "bench": bench["calls"], "bench_frozen": bench["frozen"] and bench["matches"],
+                "callset": args.calls_set, "bench": bench["hash"], "bench_frozen": bench["frozen"] and bench["matches"],
                 "prompt_sha1": prompt["sha1"][:12], **{k: v for k, v in s.items() if k != "calls"},
             })
     path.write_text(json.dumps(results, indent=1) + "\n")

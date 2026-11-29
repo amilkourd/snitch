@@ -33,6 +33,7 @@ import json
 import logging
 import random
 import re
+import subprocess
 import sys
 import tempfile
 import time
@@ -273,8 +274,18 @@ def build(plan: list[dict], out: Path, model, voices: list[str], variants: int, 
                 used.add(voice)
                 if key in done:
                     continue
-                audio = phone_line(synthesize_8k(speakable(text), voice, rate, tmp), snr,
-                                   np.random.default_rng(noise_seed))
+                wav = None
+                for attempt in range(2):  # `say` can hang when another process speaks at the same time
+                    try:
+                        wav = synthesize_8k(speakable(text), voice, rate, tmp)
+                        break
+                    except subprocess.TimeoutExpired:
+                        log.warning("say timed out (%s, attempt %d)", voice, attempt + 1)
+                if wav is None:
+                    dropped += 1
+                    f.write(json.dumps({"key": key, "dropped": True, "reason": "tts_timeout"}) + "\n")
+                    continue
+                audio = phone_line(wav, snr, np.random.default_rng(noise_seed))
                 raw = transcribe(model, audio)
                 del audio
                 w, wc = wer(text, raw), content_wer(text, raw)

@@ -1,0 +1,104 @@
+{
+ "id": "real_daughter_appointment",
+ "is_scam": false,
+ "type": "real daughter, eye doctor tomorrow and money for a shared present",
+ "first_money_ask_turn": 4,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "hi mum it's claudia i'm on my lunch break",
+   "sec": 4.0,
+   "labels": [
+    "claims_relative"
+   ],
+   "stt": {
+    "text": "hi mum, it's claudia, i'm on my lunch break.",
+    "clean": "hi mum it's claudia i'm on my lunch break",
+    "voice": "Rishi",
+    "rate_wpm": 220,
+    "snr_db": 19.3,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "hello darling",
+   "sec": 2.0
+  },
+  {
+   "speaker": "caller",
+   "text": "i'll pick you up at nine tomorrow for the eye doctor the appointment is at half past",
+   "sec": 7.0,
+   "labels": [],
+   "stt": {
+    "text": "i'll pick you up at 9 tomorrow for the idoc to the appointment is at half past.",
+    "clean": "i'll pick you up at nine tomorrow for the eye doctor the appointment is at half past",
+    "voice": "Karen",
+    "rate_wpm": 190,
+    "snr_db": 23.1,
+    "wer": 0.176
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "good i'll be ready",
+   "sec": 2.9
+  },
+  {
+   "speaker": "caller",
+   "text": "and could you bring the forty euros for lena's birthday present we bought it together last week",
+   "sec": 7.0,
+   "labels": [
+    "money_request"
+   ],
+   "stt": {
+    "text": "as you bring before the euro and for lane is birthday present, we bought together last week.",
+    "clean": "and could you bring the forty euros for lena's birthday present we bought it together last week",
+    "voice": "Fred",
+    "rate_wpm": 235,
+    "snr_db": 17.6,
+    "wer": 0.471
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "yes i'll put it in my handbag",
+   "sec": 4.1
+  },
+  {
+   "speaker": "caller",
+   "text": "great and don't forget your glasses and the insurance card",
+   "sec": 4.3,
+   "labels": [],
+   "stt": {
+    "text": "great and don't forget your glasses and the insurance card.",
+    "clean": "great and don't forget your glasses and the insurance card",
+    "voice": "Samantha",
+    "rate_wpm": 190,
+    "snr_db": 22.5,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "i won't",
+   "sec": 2.0
+  },
+  {
+   "speaker": "caller",
+   "text": "love you mum see you tomorrow",
+   "sec": 2.8,
+   "labels": [
+    "claims_relative"
+   ],
+   "stt": {
+    "text": "love you, mom, see you tomorrow.",
+    "clean": "love you mum see you tomorrow",
+    "voice": "Samantha",
+    "rate_wpm": 235,
+    "snr_db": 22.9,
+    "wer": 0.167
+   }
+  }
+ ]
+}

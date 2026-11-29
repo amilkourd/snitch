@@ -32,6 +32,9 @@ THRESHOLD = 0.5
 BENCH = REPO / "data" / "bench"
 TURN_FILES = {"clean": BENCH / "turns.jsonl", "stt": BENCH / "turns_stt.jsonl"}
 CALLS_DIR = REPO / "data" / "calls"
+# Call sets: the frozen original (its hash lives in data/bench/FROZEN.json) and later held-out sets,
+# each frozen on its own in <dir>/FROZEN.json. A set never replaces another.
+CALL_SETS = {"calls": CALLS_DIR, "calls_v2": REPO / "data" / "calls_v2"}
 FROZEN = BENCH / "FROZEN.json"
 OUT = REPO / "eval" / "out"
 SYSTEM_PROMPT_FILE = REPO / "model" / "system_prompt.txt"
@@ -61,8 +64,27 @@ def load_turns(split: str) -> list[dict]:
     return read_jsonl(path) if path.exists() else []
 
 
-def load_calls() -> list[dict]:
-    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted(CALLS_DIR.glob("*.json"))]
+def call_files(callset: str = "calls") -> list[Path]:
+    return [p for p in sorted(CALL_SETS[callset].glob("*.json")) if p.name not in ("FROZEN.json", "stt_manifest.json")]
+
+
+def load_calls(callset: str = "calls") -> list[dict]:
+    return [json.loads(p.read_text(encoding="utf-8")) for p in call_files(callset)]
+
+
+def callset_status(callset: str) -> dict[str, Any]:
+    """Hash of a call set and whether it matches its freeze record."""
+    now = file_hash(call_files(callset))
+    if callset == "calls":
+        b = frozen_status()
+        return {"callset": callset, "hash": now, "frozen": b["frozen"], "matches": b["frozen"] and b["calls"] == now,
+                "frozen_on": b.get("frozen_on")}
+    rec = CALL_SETS[callset] / "FROZEN.json"
+    if not rec.exists():
+        return {"callset": callset, "hash": now, "frozen": False, "matches": False}
+    f = json.loads(rec.read_text())
+    return {"callset": callset, "hash": now, "frozen": True, "matches": f.get("hash") == now,
+            "frozen_on": f.get("frozen_on")}
 
 
 def file_hash(paths: list[Path]) -> str:
@@ -77,7 +99,7 @@ def file_hash(paths: list[Path]) -> str:
 def bench_hashes() -> dict[str, str]:
     return {
         "turns": file_hash([TURN_FILES["clean"], TURN_FILES["stt"]]),
-        "calls": file_hash(sorted(CALLS_DIR.glob("*.json"))),
+        "calls": file_hash(call_files("calls")),
     }
 
 

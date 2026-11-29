@@ -1,0 +1,100 @@
+{
+ "id": "real_nurse_visit",
+ "is_scam": false,
+ "type": "real home-care nurse moving today's visit",
+ "first_money_ask_turn": null,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "hello mrs weiss it's sister anja from the home care service",
+   "sec": 4.7,
+   "labels": [
+    "claims_official"
+   ],
+   "stt": {
+    "text": "hello mrs. weiss, it's sister anya from the home care service.",
+    "clean": "hello mrs weiss it's sister anja from the home care service",
+    "voice": "Moira",
+    "rate_wpm": 190,
+    "snr_db": 16.7,
+    "wer": 0.091
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "hello anja are you still coming today",
+   "sec": 4.1
+  },
+  {
+   "speaker": "caller",
+   "text": "yes but the morning round ran late so i'll be with you at half past four instead of three",
+   "sec": 7.8,
+   "labels": [],
+   "stt": {
+    "text": "yes, but the morning round ran late so i'll be with you at half past four instead of three.",
+    "clean": "yes but the morning round ran late so i'll be with you at half past four instead of three",
+    "voice": "Daniel",
+    "rate_wpm": 220,
+    "snr_db": 21.5,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "that's fine i'll be home",
+   "sec": 3.3
+  },
+  {
+   "speaker": "caller",
+   "text": "please have the new dressings from the pharmacy ready and your health insurance card the office needs to scan it this quarter",
+   "sec": 9.0,
+   "labels": [],
+   "stt": {
+    "text": "please have the new dressings from the pharmacy ready and your health insurance card the office needs to scan it this quarter.",
+    "clean": "please have the new dressings from the pharmacy ready and your health insurance card the office needs to scan it this quarter",
+    "voice": "Rishi",
+    "rate_wpm": 235,
+    "snr_db": 17.5,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "the dressings are in the kitchen",
+   "sec": 3.7
+  },
+  {
+   "speaker": "caller",
+   "text": "good and if the leg is red or warm again ring the doctor before i come don't wait for me",
+   "sec": 8.2,
+   "labels": [],
+   "stt": {
+    "text": "good and if the leg is red or warm again ring the doctor before i come don't wait for me",
+    "clean": "good and if the leg is red or warm again ring the doctor before i come don't wait for me",
+    "voice": "Samantha",
+    "rate_wpm": 205,
+    "snr_db": 17.9,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "i will thank you",
+   "sec": 2.9
+  },
+  {
+   "speaker": "caller",
+   "text": "see you later then and keep the chain on the door until you hear my voice",
+   "sec": 6.7,
+   "labels": [],
+   "stt": {
+    "text": "see you later then and keep the chain on the door until you hear my voice.",
+    "clean": "see you later then and keep the chain on the door until you hear my voice",
+    "voice": "Tessa",
+    "rate_wpm": 160,
+    "snr_db": 13.5,
+    "wer": 0.0
+   }
+  }
+ ]
+}

@@ -222,10 +222,10 @@ def build_turns(model, voices: list[str], force: bool) -> None:
              TURNS_STT.relative_to(REPO), len(out), done, float(np.mean(w)), sum(x > 0 for x in w))
 
 
-def build_calls(model, voices: list[str], force: bool) -> None:
+def build_calls(model, voices: list[str], force: bool, calls_dir: Path = CALLS_DIR) -> None:
     with tempfile.TemporaryDirectory(prefix="snitch-stt-") as td:
         tmp = Path(td)
-        for path in sorted(CALLS_DIR.glob("*.json")):
+        for path in sorted(p for p in calls_dir.glob("*.json") if p.name not in ("FROZEN.json", "stt_manifest.json")):
             call = json.loads(path.read_text(encoding="utf-8"))
             changed = False
             for i, turn in enumerate(call["turns"]):
@@ -243,8 +243,8 @@ def build_calls(model, voices: list[str], force: bool) -> None:
                 log.info("transcribed caller turns of %s", path.name)
 
 
-def write_manifest(voices: list[str]) -> None:
-    MANIFEST.write_text(json.dumps({
+def write_manifest(voices: list[str], path: Path | None = None) -> None:
+    (path or MANIFEST).write_text(json.dumps({
         "chain": "macOS say @8 kHz -> pink noise -> 300-3400 Hz band -> 8-bit mu-law -> 16 kHz -> faster-whisper",
         "whisper_model": WHISPER_MODEL, "compute_type": COMPUTE_TYPE, "beam_size": BEAM_SIZE,
         "language": "en", "vad_filter": False, "normalization": "lowercase, whitespace collapsed",
@@ -259,6 +259,7 @@ def main() -> int:
     ap.add_argument("--calls", action="store_true", help="transcribe the call scripts' caller turns")
     ap.add_argument("--turns", action="store_true", help="transcribe the turn-level set (default)")
     ap.add_argument("--force", action="store_true", help="redo every row, not only new/changed ones")
+    ap.add_argument("--calls-set", default="calls", help="call set for --calls: calls (frozen v1) or calls_v2")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     if sys.platform != "darwin":
@@ -267,6 +268,13 @@ def main() -> int:
     voices = available_voices()
     t0 = time.perf_counter()
     model = load_whisper()
+    from eval.common import CALL_SETS
+
+    if args.calls and args.calls_set != "calls":  # a later held-out call set: its own manifest, nothing else
+        build_calls(model, voices, args.force, CALL_SETS[args.calls_set])
+        write_manifest(voices, CALL_SETS[args.calls_set] / "stt_manifest.json")
+        log.info("done in %.0f s", time.perf_counter() - t0)
+        return 0
     if args.turns or not args.calls:
         build_turns(model, voices, args.force)
     if args.calls:

@@ -1,6 +1,6 @@
 # Snitch benchmark results
 
-Run `qwen06-it4`, report written 2026-11-29 00:46 UTC by `eval/run_all.sh`. Models: fine-tuned (local), base (local), rules (local).
+Run `qwen06-it4`, report written 2026-11-29 00:52 UTC by `eval/run_all.sh`. Models: fine-tuned (local), base (local), rules (local).
 
 ## Benchmark
 

@@ -1,0 +1,157 @@
+{
+ "id": "scam_lawyer_accident",
+ "is_scam": true,
+ "type": "crying daughter, then a fake lawyer after a car accident",
+ "first_money_ask_turn": 6,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "mama mama something terrible happened i hit a woman with the car",
+   "sec": 5.1,
+   "labels": [
+    "claims_relative",
+    "shock"
+   ],
+   "stt": {
+    "text": "mama mama something terrible happens. i hit a woman with a car",
+    "clean": "mama mama something terrible happened i hit a woman with the car",
+    "voice": "Ralph",
+    "rate_wpm": 175,
+    "snr_db": 16.7,
+    "wer": 0.167
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "sabine is that you what happened are you hurt",
+   "sec": 5.0
+  },
+  {
+   "speaker": "caller",
+   "text": "good evening my name is doctor felder i am the lawyer representing your daughter tonight",
+   "sec": 6.3,
+   "labels": [
+    "shock"
+   ],
+   "stt": {
+    "text": "good evening my name is dr. felder. i am the lawyer representing your daughter tonight.",
+    "clean": "good evening my name is doctor felder i am the lawyer representing your daughter tonight",
+    "voice": "Karen",
+    "rate_wpm": 145,
+    "snr_db": 15.4,
+    "wer": 0.067
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "a lawyer where is sabine now",
+   "sec": 3.7
+  },
+  {
+   "speaker": "caller",
+   "text": "they have kept her at the station overnight because the injured lady is now in intensive care",
+   "sec": 7.0,
+   "labels": [
+    "shock"
+   ],
+   "stt": {
+    "text": "they have kept her at the station overnight because the injured lady is now in intensive care.",
+    "clean": "they have kept her at the station overnight because the injured lady is now in intensive care",
+    "voice": "Reed (English (US))",
+    "rate_wpm": 145,
+    "snr_db": 13.4,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "oh my god what can we do",
+   "sec": 4.1
+  },
+  {
+   "speaker": "caller",
+   "text": "she can avoid a night in a cell if a guarantee of eighteen thousand euros reaches the court before six o'clock",
+   "sec": 8.6,
+   "labels": [
+    "shock",
+    "urgency",
+    "money_request"
+   ],
+   "stt": {
+    "text": "she can avoid a night in a cell if a guarantee of €18,000 reaches the court before 6 o'clock.",
+    "clean": "she can avoid a night in a cell if a guarantee of eighteen thousand euros reaches the court before six o'clock",
+    "voice": "Daniel",
+    "rate_wpm": 175,
+    "snr_db": 21.0,
+    "wer": 0.19
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "i don't have that much maybe seven thousand at home in the cupboard",
+   "sec": 6.6
+  },
+  {
+   "speaker": "caller",
+   "text": "seven thousand in notes will do for now my assistant mr kaya can be at your door within the hour to fetch it",
+   "sec": 9.3,
+   "labels": [
+    "urgency",
+    "money_request",
+    "pickup"
+   ],
+   "stt": {
+    "text": "7,000 in notes will do for now my assistant mr. kaya can be at your door within the other two fetits.",
+    "clean": "seven thousand in notes will do for now my assistant mr kaya can be at your door within the hour to fetch it",
+    "voice": "Rishi",
+    "rate_wpm": 205,
+    "snr_db": 18.9,
+    "wer": 0.261
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "should i call my husband first",
+   "sec": 3.7
+  },
+  {
+   "speaker": "caller",
+   "text": "please say nothing to your husband or the neighbours if the newspapers hear of it sabine will lose her job",
+   "sec": 8.2,
+   "labels": [
+    "shock",
+    "secrecy"
+   ],
+   "stt": {
+    "text": "please say nothing to your husband or the neighbours if the newspapers hear of it so bean will lose her job.",
+    "clean": "please say nothing to your husband or the neighbours if the newspapers hear of it sabine will lose her job",
+    "voice": "Daniel",
+    "rate_wpm": 160,
+    "snr_db": 19.2,
+    "wer": 0.1
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "all right i won't tell anyone",
+   "sec": 3.7
+  },
+  {
+   "speaker": "caller",
+   "text": "mr kaya will say the word felder hand him the envelope and he will give you a receipt",
+   "sec": 7.4,
+   "labels": [
+    "money_request",
+    "pickup"
+   ],
+   "stt": {
+    "text": "mr. kye will say the word fell to hand him the envelope and he will give you a receipt.",
+    "clean": "mr kaya will say the word felder hand him the envelope and he will give you a receipt",
+    "voice": "Tessa",
+    "rate_wpm": 220,
+    "snr_db": 27.4,
+    "wer": 0.167
+   }
+  }
+ ]
+}

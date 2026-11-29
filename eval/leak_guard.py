@@ -6,7 +6,8 @@ benchmark turns a training set touches (data/bench/leaked_turns.json, the leak-f
 
 Normalization: lowercase, curly apostrophe -> ', words = runs of [a-z0-9'] (everything else separates
 words), a 6-word run = 6 consecutive words joined by one space, hash = sha1 hex of its UTF-8 bytes.
-Benchmark text = turns.jsonl + turns_stt.jsonl + every turn of data/calls (clean and STT, caller and Oma).
+Benchmark text = turns.jsonl + turns_stt.jsonl + every turn of every call set (data/calls, data/calls_v2;
+clean and STT, caller and Oma).
 
 A benchmark turn is leaked by a training set when its clean or STT text shares a 6-word run with a
 training row, or when a training row's word set has Jaccard >= 0.5 with it. The blocklist file holds
@@ -25,7 +26,7 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
-from eval.common import BENCH, load_calls, load_turns
+from eval.common import BENCH, CALL_SETS, load_calls, load_turns
 
 log = logging.getLogger("leak_guard")
 
@@ -62,7 +63,7 @@ def sha1(s: str) -> str:
 def bench_texts() -> list[tuple[str, str]]:
     """(turn key, text): t### for benchmark turns (clean and STT), <call>#<index> for call turns."""
     out = [(r["id"], r["input"]) for r in load_turns("clean") + load_turns("stt")]
-    for c in load_calls():
+    for c in (c for cs in CALL_SETS for c in load_calls(cs)):
         for i, t in enumerate(c["turns"]):
             out.append((f"{c['id']}#{i}", t["text"]))
             if t.get("stt"):
@@ -129,6 +130,9 @@ def main() -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("blocklist", help="write the hashed 6-word blocklist")
     b.add_argument("out")
+    ov = sub.add_parser("overlap", help="list benchmark turns of one call set sharing a 6-word run with training files")
+    ov.add_argument("--callset", required=True)
+    ov.add_argument("train", nargs="+")
     lk = sub.add_parser("leaked", help="add the turns a training set touches to data/bench/leaked_turns.json")
     lk.add_argument("train")
     lk.add_argument("--name", required=True, help="short name of the training set, e.g. v2")
@@ -138,11 +142,35 @@ def main() -> int:
     if args.cmd == "blocklist":
         hashes = sorted({sha1(r) for r in bench_runs()})
         head = ["# Snitch benchmark leak guard: sha1 of every normalized 6-word run in the benchmark",
-                f"# (turns, STT transcripts, all call turns). {len(hashes)} hashes, no text.",
+                f"# (turns, STT transcripts, all call turns of {', '.join(CALL_SETS)}). {len(hashes)} hashes, no text.",
                 f"# Normalization: {NORMALIZATION}.", "#"] + ["# " + l for l in CHECK_SNIPPET.splitlines()] + ["#"]
         Path(args.out).write_text("\n".join(head + hashes) + "\n", encoding="utf-8")
         log.info("wrote %s: %d hashes", args.out, len(hashes))
         return 0
+
+    if args.cmd == "overlap":  # benchmark-agent only: prints benchmark text
+        train = {}
+        for f in args.train:
+            for l in Path(f).read_text(encoding="utf-8").splitlines():
+                if not l.strip():
+                    continue
+                row = json.loads(l)
+                for t in [row.get(k) for k in ("input", "source_input", "question", "text")] + \
+                        [m.get("content") for m in row.get("messages") or [] if m.get("role") == "user"]:
+                    if isinstance(t, str):
+                        for r in runs(t):
+                            train.setdefault(r, Path(f).name)
+        n = 0
+        for c in load_calls(args.callset):
+            for i, t in enumerate(c["turns"]):
+                for text in [t["text"]] + ([t["stt"]["text"]] if t.get("stt") else []):
+                    shared = sorted(r for r in runs(text) if r in train)
+                    if shared:
+                        n += 1
+                        log.info("%s#%d shares %s", c["id"], i, [(r, train[r]) for r in shared])
+        log.info("%s: %d turn texts share a %d-word run with %d training files (%d distinct runs)",
+                 args.callset, n, N, len(args.train), len(train))
+        return 1 if n else 0
 
     src = Path(args.train).resolve()
     texts = train_texts(src)

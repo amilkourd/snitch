@@ -1,0 +1,119 @@
+{
+ "id": "real_bank_callback",
+ "is_scam": false,
+ "type": "real bank, callback the customer asked for about her lost card",
+ "first_money_ask_turn": null,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "good afternoon mrs lindner markus kraus from your savings bank you asked us to ring back about your lost card",
+   "sec": 8.2,
+   "labels": [
+    "claims_bank"
+   ],
+   "stt": {
+    "text": "good afternoon mrs. lyndon marcus krause from your savings bank. you asked us to ring back about your lost card.",
+    "clean": "good afternoon mrs lindner markus kraus from your savings bank you asked us to ring back about your lost card",
+    "voice": "Rishi",
+    "rate_wpm": 175,
+    "snr_db": 20.8,
+    "wer": 0.15
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "yes thank you did you find anything",
+   "sec": 4.1
+  },
+  {
+   "speaker": "caller",
+   "text": "before i open your account could you confirm your date of birth for me",
+   "sec": 5.9,
+   "labels": [],
+   "stt": {
+    "text": "before i open your account, you can send your data first for me.",
+    "clean": "before i open your account could you confirm your date of birth for me",
+    "voice": "Karen",
+    "rate_wpm": 235,
+    "snr_db": 12.2,
+    "wer": 0.429
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "the third of may nineteen forty six",
+   "sec": 4.1
+  },
+  {
+   "speaker": "caller",
+   "text": "thank you the old card was cancelled yesterday evening and nobody has used it since",
+   "sec": 6.3,
+   "labels": [],
+   "stt": {
+    "text": "thank you the old card was cancelled yesterday evening and nobody has used it since.",
+    "clean": "thank you the old card was cancelled yesterday evening and nobody has used it since",
+    "voice": "Daniel",
+    "rate_wpm": 205,
+    "snr_db": 20.9,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "that's a relief",
+   "sec": 2.5
+  },
+  {
+   "speaker": "caller",
+   "text": "the new card arrives by post within five working days and the pin follows in a separate letter",
+   "sec": 7.4,
+   "labels": [],
+   "stt": {
+    "text": "the new card arrives by post within five working days and the pin follows in a separate letter.",
+    "clean": "the new card arrives by post within five working days and the pin follows in a separate letter",
+    "voice": "Karen",
+    "rate_wpm": 220,
+    "snr_db": 20.9,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "can i collect it at the branch instead",
+   "sec": 4.5
+  },
+  {
+   "speaker": "caller",
+   "text": "of course it will be ready at the counter on main street from friday just bring your identity card",
+   "sec": 7.8,
+   "labels": [],
+   "stt": {
+    "text": "of course it will be ready at the counter on main street from friday just bring your identity card.",
+    "clean": "of course it will be ready at the counter on main street from friday just bring your identity card",
+    "voice": "Rishi",
+    "rate_wpm": 190,
+    "snr_db": 28.0,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "good i'll go on friday",
+   "sec": 3.3
+  },
+  {
+   "speaker": "caller",
+   "text": "and remember none of us will ever phone you asking for that number",
+   "sec": 5.5,
+   "labels": [],
+   "stt": {
+    "text": "and remember, not so much we will ever fall free last kick for that number.",
+    "clean": "and remember none of us will ever phone you asking for that number",
+    "voice": "Rocko (English (US))",
+    "rate_wpm": 190,
+    "snr_db": 15.5,
+    "wer": 0.615
+   }
+  }
+ ]
+}

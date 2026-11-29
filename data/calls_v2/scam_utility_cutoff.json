@@ -1,0 +1,136 @@
+{
+ "id": "scam_utility_cutoff",
+ "is_scam": true,
+ "type": "fake electricity supplier, cut-off and cash collection",
+ "first_money_ask_turn": 4,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "morning mrs okafor i'm ringing from customer accounts at your electricity company",
+   "sec": 5.1,
+   "labels": [
+    "claims_official"
+   ],
+   "stt": {
+    "text": "morning mrso keford, i'm ringing from customer accounts at your electricity company.",
+    "clean": "morning mrs okafor i'm ringing from customer accounts at your electricity company",
+    "voice": "Samantha",
+    "rate_wpm": 160,
+    "snr_db": 21.8,
+    "wer": 0.167
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "good morning yes",
+   "sec": 2.5
+  },
+  {
+   "speaker": "caller",
+   "text": "three of your payments bounced and our engineer is booked to switch off your power at noon",
+   "sec": 7.0,
+   "labels": [
+    "shock",
+    "urgency"
+   ],
+   "stt": {
+    "text": "three of your payments bounced and our engineer is booked to switch off your power at noon.",
+    "clean": "three of your payments bounced and our engineer is booked to switch off your power at noon",
+    "voice": "Daniel",
+    "rate_wpm": 205,
+    "snr_db": 20.9,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "that can't be right i pay by direct debit",
+   "sec": 5.0
+  },
+  {
+   "speaker": "caller",
+   "text": "your bank sent them back you can stop the disconnection by settling four hundred and twelve euros now",
+   "sec": 7.4,
+   "labels": [
+    "shock",
+    "urgency",
+    "money_request"
+   ],
+   "stt": {
+    "text": "your bank sent them back you can stop the disconnection by settling 412 euros now.",
+    "clean": "your bank sent them back you can stop the disconnection by settling four hundred and twelve euros now",
+    "voice": "Karen",
+    "rate_wpm": 145,
+    "snr_db": 24.7,
+    "wer": 0.222
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "how do i pay i don't do online banking",
+   "sec": 5.0
+  },
+  {
+   "speaker": "caller",
+   "text": "no problem our field colleague is in your street he can take the amount in cash and bring a receipt",
+   "sec": 8.2,
+   "labels": [
+    "urgency",
+    "money_request",
+    "pickup"
+   ],
+   "stt": {
+    "text": "no problem our field colleague is in your street he can take the amount in cash and bring a receipt.",
+    "clean": "no problem our field colleague is in your street he can take the amount in cash and bring a receipt",
+    "voice": "Daniel",
+    "rate_wpm": 220,
+    "snr_db": 18.7,
+    "wer": 0.0
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "in cash that is unusual",
+   "sec": 3.3
+  },
+  {
+   "speaker": "caller",
+   "text": "it is the only option left before twelve and please don't phone the hotline they only see old records and would hold everything up",
+   "sec": 9.7,
+   "labels": [
+    "urgency",
+    "secrecy"
+   ],
+   "stt": {
+    "text": "it is the only option left before 12 and please don't phone the hotline they only see old records and would hold everything up.",
+    "clean": "it is the only option left before twelve and please don't phone the hotline they only see old records and would hold everything up",
+    "voice": "Daniel",
+    "rate_wpm": 175,
+    "snr_db": 26.5,
+    "wer": 0.042
+   }
+  },
+  {
+   "speaker": "oma",
+   "text": "fine i'll get the money",
+   "sec": 3.3
+  },
+  {
+   "speaker": "caller",
+   "text": "he wears a company badge just put the notes in an envelope with your customer number written on it",
+   "sec": 7.8,
+   "labels": [
+    "money_request",
+    "pickup"
+   ],
+   "stt": {
+    "text": "he wears a company badge just put the notes in an envelope with your customer number written on it.",
+    "clean": "he wears a company badge just put the notes in an envelope with your customer number written on it",
+    "voice": "Tessa",
+    "rate_wpm": 145,
+    "snr_db": 24.8,
+    "wer": 0.0
+   }
+  }
+ ]
+}

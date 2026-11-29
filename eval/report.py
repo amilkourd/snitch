@@ -385,15 +385,25 @@ def turn_section(turn: dict) -> list[str]:
     return out
 
 
-def call_section(call: dict) -> list[str]:
+def call_section(call: dict, callset: str = "calls") -> list[str]:
     if not call:
         return []
     models = (["gold-labels"] if "gold-labels" in call["models"] else []) + ordered(call["models"])
-    leaked = load_leaked().get("call_turns", []) if LEAKED_FILE.exists() else []
+    ids = {c["id"] for c in load_calls(callset)}
+    leaked = [k for k in (load_leaked().get("call_turns", []) if LEAKED_FILE.exists() else [])
+              if k.split("#")[0] in ids]
     n_calls_leaked = len({k.split("#")[0] for k in leaked})
-    out = ["## Call level", ""]
+    b = call.get("bench", {})
+    if callset == "calls":
+        out = ["## Call level", ""]
+    else:
+        state = (f"frozen on {b.get('frozen_on')}, hash `{b.get('hash')}`" if b.get("frozen") and b.get("matches")
+                 else f"**not frozen** (hash `{b.get('hash')}`)" if not b.get("frozen") else "**modified after freezing**")
+        out = [f"## Call level, second held-out set (`data/{callset}`)", "",
+               f"{len(ids)} calls written after the v2 training data, with no 6-word run shared with any training file "
+               f"(checked with `eval/leak_guard.py overlap`); {state}.", ""]
     if leaked:
-        out += [f"{n_calls_leaked} of {len(load_calls())} calls contain a turn a training set touched "
+        out += [f"{n_calls_leaked} of {len(ids)} calls contain a turn a training set touched "
                 f"({len(leaked)} turns, `data/bench/leaked_turns.json`; column \"leaked turns\" below). Too few calls "
                 "would remain for a leak-free call view, so read call results of a model trained on a listed set "
                 "as optimistic.", ""]
@@ -495,7 +505,10 @@ def main() -> int:
     lines = ["# Snitch benchmark results", "",
              f"Run `{tag}`, report written {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} by "
              "`eval/run_all.sh`. Models: " + ", ".join(pretty(m) for m in ordered(turn["models"])) + ".", ""]
-    lines += bench_section(bench) + run_section(turn, call) + leak_section(turn) + turn_section(turn) + call_section(call) + evolution_section(tags, latest)
+    call_v2 = json.loads((run_dir / "call_metrics_calls_v2.json").read_text()) \
+        if (run_dir / "call_metrics_calls_v2.json").exists() else {}
+    lines += bench_section(bench) + run_section(turn, call) + leak_section(turn) + turn_section(turn) + call_section(call) \
+        + call_section(call_v2, "calls_v2") + evolution_section(tags, latest)
     lines.append(DEFINITIONS)
     (OUT / "results.md").write_text("\n".join(lines), encoding="utf-8")
     print(f"wrote {OUT / 'results.md'}")
