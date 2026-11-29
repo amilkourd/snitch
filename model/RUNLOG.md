@@ -3,7 +3,7 @@
 Entry: C (a task, seed rows only, no real data)   ·   Backend: CLI (distil 0.43.0)
 Task type: question-answering, JSON answer (`output_is_json: true`)   ·   Teacher: zai.glm-5.3-low-thinking   ·   Test-row teacher: moonshotai.kimi-k3.1-pro-low-thinking   ·   Students: Qwen3-0.6B, LFM2.5-350M (added by the coordinator); Qwen3-1.7B dropped by the user after iteration 1 (the coordinator later relayed "hard train all of them"; asked to confirm)
 Metric: exact match of the 10-key JSON (`binary` on the platform) as primary, plus per-label P/R/F1 and micro-F1 computed by `model/scripts/score.py` from the predictions files · Secondary: `llm-as-a-judge` graded (matching keys / 10) · Judge: zai.glm-5.3-low-thinking, rubric in job_description.json
-Budget: unlimited Distil credits (coordinator brief); the account shows $200.00 and has not moved after the jobs below, so the prices are the dry-run estimates   ·   Spent (dry-run prices): $67.33 · balance $195.31 at 2026-11-29 00:45 (charges do post)
+Budget: unlimited Distil credits (coordinator brief); the account shows $200.00 and has not moved after the jobs below, so the prices are the dry-run estimates   ·   Spent (dry-run prices): $81.86 · balance $195.31 at 2026-11-29 00:45 (charges do post)
 Review thresholds: every test row read by hand (no team review available; the agent reviews for the coordinator) · smoke rows read by hand (blind review skipped for speed, distil-hackathon)
 Run sizes: smoke 128 rows (test smokes 32 to 64), first train set 1,500 rows, top-up 300 to 700 rows
 Scope: model/use-case.md · Coverage table: § Log, 2026-11-28 test set
@@ -126,8 +126,10 @@ Cycle-1 models re-scored on test v2 (same predictions files):
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | v2-1 | train set under the contract rules | fresh 3,088 rows (settings v2) + 309 seeds | E1 6882c9d0 (3,397 rows) | M8 LFM2.5-350M 1eb07c4d | **0.852** | 0.957 | 0.843 / 0.861 | 1.00 | best; matches the teacher | 0.94 + 5.66 | yes |
 | v2-1 | same data | none | E1 | M9 Qwen3-0.6B 6ce444e5 | 0.806 | 0.946 | 0.783 / 0.832 | 0.94 | −0.046 vs M8 | 0.94 | yes (Qwen line) |
-| v2-2 | students underfit the rules the data teaches (Qwen most) | 5 epochs instead of 3 | E1 | M10 LFM2.5-350M 0ca78c1b | | | | | | 1.56 | |
-| v2-2 | same | 5 epochs | E1 | M11 Qwen3-0.6B 3ecbd864 | | | | | | 1.56 | |
+| v2-2 | students underfit the rules the data teaches (Qwen most) | 5 epochs instead of 3 | E1 | M10 LFM2.5-350M 0ca78c1b | 0.829 | 0.952 | 0.835 / 0.822 | 0.97 | −0.023 vs M8 | 1.56 | no (LFM keeps 3 epochs) |
+| v2-2 | same | 5 epochs | E1 | M11 Qwen3-0.6B 3ecbd864 | 0.824 | 0.952 | 0.800 / 0.851 | 0.96 | +0.018 vs M9 | 1.56 | yes (Qwen line) |
+| v2-3 | STT input is the weakest group; E1 touches the benchmark | leak filter (−317 rows) + 561 whisper-noised rows from the benchmark agent | E2 39e56aec (3,641 rows) | M12 LFM2.5-350M b9923121, 3 epochs | | | | | | 0.87 | |
+| v2-3 | same | same | E2 | M13 Qwen3-0.6B ae37e695, 5 epochs | | | | | | 1.45 | |
 
 ## Ledger, test set v1 (model/dataset/test before the contract 85a61f9 fixes, 216 rows)
 Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact, training not measured · Base 0.130 exact / 0.225 micro-F1 (Qwen3-0.6B) · closed = (score − base) / (target − base), on exact match
@@ -292,3 +294,13 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
   Qwen still misses hand-over pickups and adds claims to third-person rows. Next change for both:
   5 epochs (M10, M11). Asked the coordinator for whisper-noised copies of E1's rows (the benchmark
   agent's eval/stt_train.py) for a top-up aimed at STT input.
+- 2026-11-29 · 5 epochs (v2-2): LFM2.5-350M 0.852 → 0.829 (worse, about 1.5× the training
+  noise), Qwen3-0.6B 0.806 → 0.824. LFM keeps 3 epochs, Qwen 5.
+- 2026-11-29 · Benchmark overlap. The benchmark agent, noising E1's rows for STT, dropped 326
+  that touch the benchmark (a shared 6-word run, or word-set Jaccard ≥ 0.5) and left a hashed
+  6-gram blocklist (hashes only) in the shared notes folder. `model/scripts/leak_filter.py`
+  applies it with the benchmark's normalization: 317 of E1's 3,088 generated rows share a 6-word
+  run (cycle 1's set: 161 of 3,277; seeds: 0). Benchmark scores of models trained on E1 or
+  earlier may be inflated. Train set E2 = E1's seeds + E1's 2,771 clean generated rows + 561
+  whisper-noised rows (the benchmark agent's v2_part01–02: my E1 rows spoken by 2 voices each,
+  speaker-disjoint from the benchmark, content WER ≤ 0.4, labels copied, all pass the filter).
