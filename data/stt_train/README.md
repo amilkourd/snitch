@@ -31,6 +31,9 @@ um/uh removed from both sides); rows carry `wer` and `wer_content`, and `source_
 | 03 | 1001-1500 | 442 (57 dropped for the benchmark, 1 duplicate) | 506 | 378 | 0.238 (0.235) |
 | 04 | 1501-2000 | 443 (57 dropped for the benchmark) | 491 | 395 | 0.236 (0.232) |
 | 05 | 2001-2500 | 440 (60 dropped for the benchmark) | 485 | 395 | 0.244 (0.240) |
+| 06 | 2501-3000 | 454 (45 dropped for the benchmark, 1 duplicate) | 523 | 385 | 0.235 (0.232) |
+| 07 | 3001-3088 | 75 (13 dropped for the benchmark) | 99 | 51 | 0.243 (0.237) |
+| **all** | 1-3088 | 2,758 spoken (328 dropped for the benchmark, 2 duplicates) | **3,149** | 2,367 | 0.237 |
 
 Every row carries `stt.wer`: filter tighter (e.g. `wer <= 0.4`) if the noisiest rows hurt training.
 
