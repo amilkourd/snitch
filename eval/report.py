@@ -244,6 +244,111 @@ def chart_evolution(tags: list[str], latest: dict, path: Path) -> None:
     plt.close(fig)
 
 
+# The pitch chart: every version of both students on the live chain (stt_ft), leak-free.
+VERSIONS = ["base", "it4", "E2", "v3", "E4"]
+FAMILIES = {  # family -> version -> (run tag, model inside the run)
+    "Qwen3-0.6B": {"base": ("qwen06-e4", "base"), "it4": ("qwen06-it4", "finetuned"), "E2": ("qwen06-e2", "finetuned"),
+                   "v3": ("qwen06-v3", "finetuned"), "E4": ("qwen06-e4", "finetuned")},
+    "LFM2.5-350M": {"base": ("lfm350-e4", "base"), "E2": ("lfm350-e2", "finetuned"), "v3": ("lfm350-v3", "finetuned"),
+                    "E4": ("lfm350-e4", "finetuned")},
+}
+FAMILY_COLOR = {"Qwen3-0.6B": SLOTS[0], "LFM2.5-350M": SLOTS[3]}
+FINAL = ("Qwen3-0.6B", "v3")
+
+
+def pitch_points() -> dict:
+    cache: dict[str, dict] = {}
+    pts: dict[str, dict] = {}
+    for fam, vers in FAMILIES.items():
+        for v, (tag, m) in vers.items():
+            p = OUT / "runs" / tag / "turn_metrics.json"
+            if not p.exists():
+                continue
+            cache.setdefault(tag, json.loads(p.read_text()))
+            x = cache[tag]["models"].get(m, {}).get("stt_ft", {}).get("leak_free")
+            if x:
+                pts.setdefault(fam, {})[v] = (x["micro"]["f1"], x["lookalike_false_alarm"], x["n"])
+    return pts
+
+
+def chart_pitch(path: Path) -> bool:
+    pts = pitch_points()
+    if not pts:
+        return False
+    rules = None
+    for tag in ("qwen06-v3", "qwen06-e4"):
+        p = OUT / "runs" / tag / "turn_metrics.json"
+        if p.exists():
+            r = json.loads(p.read_text())["models"].get("rules", {}).get("stt_ft", {}).get("leak_free")
+            if r:
+                rules = (r["micro"]["f1"], r["lookalike_false_alarm"])
+                break
+    n = next(iter(next(iter(pts.values())).values()))[2]
+    lat = sorted((OUT / "latency").glob("*.json"))
+    lat_txt = ""
+    if lat:
+        d = json.loads(lat[-1].read_text())["models"]
+        q = [m["p50_ms"] for k, m in d.items() if k.startswith(("qwen", "it4"))]
+        l = [m["p50_ms"] for k, m in d.items() if k.startswith("lfm")]
+        if q and l:
+            lat_txt = f"; per turn: Qwen3-0.6B ~{statistics.median(q):.0f} ms, LFM2.5-350M ~{statistics.median(l):.0f} ms"
+    fig = _fig(10, 3.6 + HEADER_IN + FOOT_IN)
+    _title(fig, "From base model to the final tagger: every version on the live chain",
+           f"Leak-free benchmark ({n} turns), fine-tuned whisper transcripts (stt_ft){lat_txt}")
+    panels = [(0, "micro-F1 (higher is better)", (0, 1.0)), (1, "look-alike false alarms (lower is better; trained versions)", (0, 0.35))]
+    for k, (idx, label, ylim) in enumerate(panels):
+        ax = fig.add_axes(_box(fig, 0.07 + k * 0.49, 0.41))
+        _style(ax)
+        ax.grid(axis="y", color=GRID, linewidth=0.8)
+        if rules:
+            ax.axhline(rules[idx], color=SLOTS[2], linewidth=1.2, linestyle=(0, (4, 3)))
+            ax.text(len(VERSIONS) - 0.55, rules[idx], "rules tagger", va="bottom", ha="right", fontsize=7.5, color=INK2)
+        if idx == 1:
+            ax.axhline(0.10, color=INK2, linewidth=1, linestyle=(0, (1, 2)))
+            ax.text(-0.35, 0.10, "target <= 10%", va="bottom", fontsize=7.5, color=INK2)
+        ends = []
+        for fam, vals in pts.items():
+            vs = [v for v in VERSIONS if v in vals and not (idx == 1 and v == "base")]
+            xs = [VERSIONS.index(v) for v in vs]
+            ys = [vals[v][idx] for v in vs]
+            for (x0, y0), (x1, y1) in zip(zip(xs, ys), zip(xs[1:], ys[1:])):  # a skipped version: thin dashed
+                ax.plot([x0, x1], [y0, y1], color=FAMILY_COLOR[fam], linewidth=2 if x1 - x0 == 1 else 1.2,
+                        linestyle="-" if x1 - x0 == 1 else (0, (3, 2)))
+            ax.plot(xs, ys, color=FAMILY_COLOR[fam], linestyle="none", marker="o", markersize=6,
+                    markeredgecolor=SURFACE, markeredgewidth=1.5)
+            ends.append((xs[-1], ys[-1]))
+        if len(ends) == 2 and abs(ends[0][1] - ends[1][1]) < (0.03 if idx == 0 else 0.015):  # keep end labels apart
+            hi, lo = sorted(ends, key=lambda e: -e[1])
+            offs = {id(hi): 0.018 if idx == 0 else 0.008, id(lo): -0.018 if idx == 0 else -0.008}
+            ends = [(x, y, offs[id(e)]) for e in ends for x, y in [e]]
+        else:
+            ends = [(x, y, 0.0) for x, y in ends]
+        for x, y, dy in ends:
+            ax.text(x + 0.1, y + dy, f"{y:.0%}" if idx == 1 else f"{y:.2f}", va="center", fontsize=8, color=INK2)
+        fam, v = FINAL
+        if fam in pts and v in pts[fam]:
+            y = pts[fam][v][idx]
+            ax.plot([VERSIONS.index(v)], [y], marker="o", markersize=15, markerfacecolor="none",
+                    markeredgecolor=INK, markeredgewidth=1.6)
+            ax.annotate("final model" + (f"\n{y:.0%}" if idx == 1 else f"\n{y:.2f}"), (VERSIONS.index(v), y),
+                        xytext=(0, 18 if idx == 0 else -30), textcoords="offset points", ha="center", fontsize=8,
+                        color=INK)
+        ax.set_xticks(range(len(VERSIONS)))
+        ax.set_xticklabels(VERSIONS, color=INK)
+        ax.set_xlim(-0.4, len(VERSIONS) - 0.4)
+        ax.set_ylim(*ylim)
+        if idx == 1:
+            ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
+        ax.set_title(label, loc="left", fontsize=10, color=INK)
+    _legend(fig, [plt.Line2D([], [], color=FAMILY_COLOR[f], linewidth=2, marker="o", label=f"{f} student") for f in pts]
+            + [plt.Line2D([], [], color=SLOTS[2], linewidth=1.2, linestyle=(0, (4, 3)), label="rules tagger"),
+               plt.Line2D([], [], color=INK, marker="o", markersize=9, markerfacecolor="none", linestyle="none",
+                          label="final model (Qwen3-0.6B v3)")])
+    fig.savefig(path, facecolor=SURFACE)
+    plt.close(fig)
+    return True
+
+
 # ---------------------------------------------------------------------------- markdown
 
 def ms(x: float) -> str:
@@ -323,7 +428,7 @@ def comparison_section() -> list[str]:
         return []
     n_lf = next(json.loads(p.read_text())["leak_free"]["n_excluded"] for p in reversed(runs)
                 if json.loads(p.read_text()).get("leak_free"))
-    return ["## Model comparison (leak-free first)", "",
+    return ["## Model comparison (leak-free first)", "", "![every version on the live chain](pitch.png)", "",
             f"Leak-free = the benchmark without the {n_lf} turns any training set touched (`data/bench/leaked_turns.json`). "
             "Splits: clean / stt (stock whisper base.en) / stt_ft (fine-tuned whisper, the live path). calls_v2 = the "
             "sealed second call set with the probability RiskTracker (functions branch, see each run's "
@@ -587,6 +692,7 @@ def main() -> int:
     chart_per_label(turn, dest / "per_label_f1.png")
     chart_clean_vs_stt(turn, dest / "clean_vs_stt.png")
     chart_latency(turn, dest / "latency.png")
+    pitch = chart_pitch(dest / "pitch.png")
     tags, latest = latest_history("turn", hashes["turns"])
     if tags:
         chart_evolution(tags, latest, dest / "evolution.png")

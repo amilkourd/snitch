@@ -43,6 +43,16 @@ python -m eval.run_call_eval --model-tag v1 --calls-set calls_v2      # -> runs/
 python -m eval.stt_pipeline --calls --calls-set calls_v2              # its STT transcripts (already committed)
 ```
 
+**What is a clean test, and what is not (read before quoting a number).**
+- `data/calls_v2` is the clean held-out test: written after the v2 training data, sealed, scored once on the
+  final model (qwen06-v3) for the quoted result. See `data/calls_v2/README.md` for its usage log.
+- The frozen turn benchmark (`data/bench`) is **partly a validation set since Update 5** of the benchmark agent's
+  hand-over note (2026-11-29): text-free error patterns from it fed the E3 and E4 training rounds (hard negatives
+  were written to them), and E3/E4/v3 were compared and chosen on it. E3/E4 numbers on it are therefore slightly
+  optimistic. It stays the instrument for comparing versions, not the place for the headline claim.
+- `data/calls` (the first call set) is compromised for every model: all 10 calls contain a turn that some training
+  set touched (`data/bench/leaked_turns.json`).
+
 **System prompt.** The LLM taggers (base, fine-tuned, Gemini Neon, and the Decision 1 tactic definitions) get the
 prompt from `--system-prompt PATH`, else `$SNITCH_SYSTEM_PROMPT`, else `model/system_prompt.txt`. It must be
 the exact text the model was trained with. Each run copies it to `eval/out/runs/<tag>/system_prompt.txt`

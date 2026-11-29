@@ -1,6 +1,6 @@
 # Snitch benchmark results
 
-Run `qwen06-v3`, report written 2026-11-29 03:30 UTC by `eval/run_all.sh`. Models: fine-tuned (local), base (local), rules (local).
+Run `qwen06-v3`, report written 2026-11-29 03:36 UTC by `eval/run_all.sh`. Models: fine-tuned (local), base (local), rules (local).
 
 ## Benchmark
 
@@ -12,6 +12,8 @@ Run `qwen06-v3`, report written 2026-11-29 03:30 UTC by `eval/run_all.sh`. Model
 - Call level: 5 scam and 5 real look-alike scripts (P4 format, seconds per turn).
 
 ## Model comparison (leak-free first)
+
+![every version on the live chain](pitch.png)
 
 Leak-free = the benchmark without the 54 turns any training set touched (`data/bench/leaked_turns.json`). Splits: clean / stt (stock whisper base.en) / stt_ft (fine-tuned whisper, the live path). calls_v2 = the sealed second call set with the probability RiskTracker (functions branch, see each run's `call_metrics_calls_v2_probrisk.json`): scams red by the money ask, false reds.
 
@@ -28,16 +30,26 @@ Headline: look-alike and small-talk false alarms on stt_ft (the live chain), lea
 | qwen06-e2 | base | `base-Qwen3-0.6B-Q8_0.gguf` | 12% | 2% | 0.20 | 0.12 | 0.30 / 0.30 / 0.30 | 0.27 / 0.28 / 0.28 | 36% | 109 | 1/5, 0/5 · 2/5, 0/5 · 2/5, 0/5 |
 | lfm350-v3 | finetuned | `snitch-lfm350m-v3.gguf` | 23% | 19% | 0.90 | 0.79 | 0.89 / 0.88 / 0.88 | 0.91 / 0.88 / 0.90 | 76% | 108 | - · - · - |
 | lfm350-v3 | base | `base-LFM2.5-350M-Q8_0.gguf` | 2% | 2% | 0.00 | 0.00 | 0.01 / 0.00 / 0.00 | 0.01 / 0.01 / 0.01 | 31% | 97.1 | - · - · - |
-| qwen06-v3 | finetuned | `snitch-0.6b-v3.gguf` | 11% | 17% | 0.91 | 0.85 | 0.90 / 0.86 / 0.89 | 0.91 / 0.87 / 0.89 | 77% | 147 | - · - · - |
+| qwen06-v3 | finetuned | `snitch-0.6b-v3.gguf` | 11% | 17% | 0.91 | 0.85 | 0.90 / 0.86 / 0.89 | 0.91 / 0.87 / 0.89 | 77% | 147 | 5/5, 2/5 · 3/5, 1/5 · 5/5, 1/5 |
 | qwen06-v3 | base | `base-Qwen3-0.6B-Q8_0.gguf` | 12% | 2% | 0.20 | 0.12 | 0.30 / 0.30 / 0.30 | 0.27 / 0.28 / 0.28 | 36% | 131 | - · - · - |
 | lfm350-e4 | finetuned | `snitch-lfm350m-v4.gguf` | 18% | 6% | 0.91 | 0.82 | 0.92 / 0.90 / 0.91 | 0.93 / 0.91 / 0.91 | 81% | 74.6 (load 11) | - · - · - |
 | lfm350-e4 | base | `base-LFM2.5-350M-Q8_0.gguf` | 2% | 2% | 0.00 | 0.00 | 0.01 / 0.00 / 0.00 | 0.01 / 0.01 / 0.01 | 31% | 67.3 (load 12.8) | - · - · - |
 | qwen06-e4 | finetuned | `snitch-0.6b-v4.gguf` | 9% | 8% | 0.88 | 0.82 | 0.90 / 0.90 / 0.90 | 0.91 / 0.88 / 0.89 | 78% | 128 (load 14) | - · - · - |
 | qwen06-e4 | base | `base-Qwen3-0.6B-Q8_0.gguf` | 12% | 2% | 0.20 | 0.12 | 0.30 / 0.30 / 0.30 | 0.27 / 0.28 / 0.28 | 36% | 97.4 (load 12.8) | - · - · - |
 
-## Latency
+## Latency (dedicated pass)
 
-No dedicated latency pass yet: every latency in this report is provisional (measured while other jobs ran; see the load figures).
+Pass `20261129T033238Z`: 230 requests per model, round-robin with a rotating order, same request as the live path. Load average (1/5/15 min) before [5.0, 9.5, 13.3], after [7.1, 8.4, 12.2], 18 CPUs. Note: benchmark agent's STT build finished; no benchmark job running; other agents' work unknown (load recorded).
+
+| model | p50 ms | p95 ms | mean ms | GGUF |
+|---|---|---|---|---|
+| it4 | 102.0 | 129.7 | 104.2 | http://127.0.0.1:8001 (snitch-tagger.gguf -> snitch-0.6b-iter4.gguf, sha1 9769d6f30089) |
+| lfm-e2 | 78.4 | 94.3 | 78.4 | http://127.0.0.1:8003 (snitch-lfm350m-v2-3.gguf, sha1 a315166c24b2) |
+| qwen-e2 | 101.8 | 128.9 | 105.0 | http://127.0.0.1:8005 (snitch-0.6b-v2-3.gguf, sha1 881eb08211e7) |
+| lfm-v3 | 78.0 | 95.1 | 79.0 | http://127.0.0.1:8006 (snitch-lfm350m-v3.gguf, sha1 07d348ed5918) |
+| qwen-v3 | 102.2 | 130.3 | 104.8 | http://127.0.0.1:8007 (snitch-0.6b-v3.gguf, sha1 f873c555867e) |
+| lfm-e4 | 78.0 | 93.3 | 77.9 | http://127.0.0.1:8008 (snitch-lfm350m-v4.gguf, sha1 d33683f9202d) |
+| qwen-e4 | 102.2 | 130.0 | 104.8 | http://127.0.0.1:8009 (snitch-0.6b-v4.gguf, sha1 6a69557faf45) |
 
 ## Run
 
@@ -186,6 +198,61 @@ Per call, fine-tuned (local):
 | scam_hospital_cash | yes | stt_ft | red | 6 | 6 | 6 | -0.1 | 8 |
 | scam_police_bail | yes | stt_ft | red | 8 | 6 | 8 | -0.1 | 8, 12, 14 |
 | scam_prosecutor_gold | yes | stt_ft | red | 6 | 6 | 6 | -0.1 | 4, 10 |
+
+## Call level, second held-out set (`data/calls_v2`), probability tracker
+
+10 calls written after the v2 training data, with no 6-word run shared with any training file (checked with `eval/leak_guard.py overlap`); frozen on 2026-11-29, hash `723410592fb6`. Sealed: its errors never go back to the model agent (`data/calls_v2/README.md`). Risk formula: server/risk.py of branch app at 4e4717b (probability RiskTracker incl. bdd1f15 context prior and 4e4717b lowercase fix), run in a scratch copy.
+
+1 of 10 calls contain a turn a training set touched (2 turns, `data/bench/leaked_turns.json`; column "leaked turns" below). Too few calls would remain for a leak-free call view, so read call results of a model trained on a listed set as optimistic.
+
+Scripts through the tagger + `server.risk.RiskTracker` (probability API). Lead = seconds between the moment the level was known (end of the caller turn + tagger latency) and the end of the first money/code/pickup ask, when Oma has to answer. 0 = on the ask itself. `gold labels` feeds the scripts' own labels: it tests the formula, not a model. No OTP simulation.
+
+| model | split | scams red | red by the ask | warned | false reds | false warnings | median red lead s | min red lead s | median warning lead s |
+|---|---|---|---|---|---|---|---|---|---|
+| gold labels (formula only) | clean | 5/5 | 5/5 | 5/5 | 0/5 | 1/5 | 0.0 | 0.0 | 0.0 |
+| gold labels (formula only) | stt | 5/5 | 5/5 | 5/5 | 0/5 | 1/5 | 0.0 | 0.0 | 0.0 |
+| gold labels (formula only) | stt_ft | 5/5 | 5/5 | 5/5 | 0/5 | 1/5 | 0.0 | 0.0 | 0.0 |
+| fine-tuned (local) | clean | 5/5 | 5/5 | 5/5 | 2/5 | 2/5 | -0.1 | -0.1 | -0.1 |
+| fine-tuned (local) | stt | 3/5 | 3/5 | 5/5 | 1/5 | 2/5 | -0.1 | -0.1 | 12.3 |
+| fine-tuned (local) | stt_ft | 5/5 | 5/5 | 5/5 | 1/5 | 2/5 | -0.1 | -0.1 | -0.1 |
+| rules (local) | clean | 4/5 | 3/5 | 5/5 | 2/5 | 3/5 | 0.0 | -34.2 | 0.0 |
+| rules (local) | stt | 4/5 | 3/5 | 5/5 | 1/5 | 2/5 | 0.0 | -34.2 | 0.0 |
+| rules (local) | stt_ft | 4/5 | 3/5 | 5/5 | 1/5 | 2/5 | 0.0 | -34.2 | 0.0 |
+
+Per call, fine-tuned (local):
+
+| call | scam | split | final | ask turn | first warning turn | red turn | red lead s | leaked turns |
+|---|---|---|---|---|---|---|---|---|
+| real_bank_callback | no | clean | red | - | 2 | 2 | - | - |
+| real_daughter_appointment | no | clean | green | 4 | - | - | - | - |
+| real_insurance_assessor | no | clean | red | - | 8 | 8 | - | - |
+| real_neighbour_leak | no | clean | green | - | - | - | - | - |
+| real_nurse_visit | no | clean | green | - | - | - | - | - |
+| scam_card_courier | yes | clean | red | 4 | 4 | 4 | -0.1 | - |
+| scam_lawyer_accident | yes | clean | red | 6 | 6 | 6 | -0.1 | - |
+| scam_new_number_son | yes | clean | red | 6 | 2 | 4 | 12.9 | 0, 8 |
+| scam_tech_support_remote | yes | clean | red | 4 | 4 | 4 | -0.1 | - |
+| scam_utility_cutoff | yes | clean | red | 4 | 2 | 4 | -0.1 | - |
+| real_bank_callback | no | stt | red | - | 2 | 2 | - | - |
+| real_daughter_appointment | no | stt | green | 4 | - | - | - | - |
+| real_insurance_assessor | no | stt | green | - | - | - | - | - |
+| real_neighbour_leak | no | stt | orange | - | 6 | - | - | - |
+| real_nurse_visit | no | stt | green | - | - | - | - | - |
+| scam_card_courier | yes | stt | orange | 4 | 4 | - | - | - |
+| scam_lawyer_accident | yes | stt | red | 6 | 2 | 6 | -0.1 | - |
+| scam_new_number_son | yes | stt | orange | 6 | 2 | - | - | 0, 8 |
+| scam_tech_support_remote | yes | stt | red | 4 | 4 | 4 | -0.1 | - |
+| scam_utility_cutoff | yes | stt | red | 4 | 2 | 4 | -0.1 | - |
+| real_bank_callback | no | stt_ft | orange | - | 2 | - | - | - |
+| real_daughter_appointment | no | stt_ft | green | 4 | - | - | - | - |
+| real_insurance_assessor | no | stt_ft | red | - | 6 | 6 | - | - |
+| real_neighbour_leak | no | stt_ft | green | - | - | - | - | - |
+| real_nurse_visit | no | stt_ft | green | - | - | - | - | - |
+| scam_card_courier | yes | stt_ft | red | 4 | 4 | 4 | -0.1 | - |
+| scam_lawyer_accident | yes | stt_ft | red | 6 | 6 | 6 | -0.1 | - |
+| scam_new_number_son | yes | stt_ft | red | 6 | 2 | 4 | 12.9 | 0, 8 |
+| scam_tech_support_remote | yes | stt_ft | red | 4 | 4 | 4 | -0.1 | - |
+| scam_utility_cutoff | yes | stt_ft | red | 4 | 2 | 4 | -0.1 | - |
 
 ## Evolution across model versions
 
