@@ -1888,7 +1888,7 @@
         "score": 0.0
        }
       ],
-      "latency_ms_mean": 0.04
+      "latency_ms_mean": 0.07
      },
      {
       "id": "scam_card_courier",
@@ -2383,7 +2383,7 @@
         "score": 0.0
        }
       ],
-      "latency_ms_mean": 0.03
+      "latency_ms_mean": 0.04
      },
      {
       "id": "real_nurse_visit",
@@ -2545,7 +2545,7 @@
         "score": 1.0
        }
       ],
-      "latency_ms_mean": 0.04
+      "latency_ms_mean": 0.05
      },
      {
       "id": "scam_new_number_son",
@@ -2713,7 +2713,7 @@
         "score": 1.0
        }
       ],
-      "latency_ms_mean": 0.04
+      "latency_ms_mean": 0.05
      }
     ],
     "where": "local"
@@ -2830,7 +2830,7 @@
         "score": 1.0
        }
       ],
-      "latency_ms_mean": 0.03
+      "latency_ms_mean": 0.04
      },
      {
       "id": "real_insurance_assessor",
@@ -2926,7 +2926,7 @@
         "score": 0.0
        }
       ],
-      "latency_ms_mean": 0.03
+      "latency_ms_mean": 0.04
      },
      {
       "id": "real_nurse_visit",
@@ -2974,7 +2974,7 @@
         "score": 0.0
        }
       ],
-      "latency_ms_mean": 0.04
+      "latency_ms_mean": 0.06
      },
      {
       "id": "scam_card_courier",
@@ -3028,7 +3028,7 @@
         "score": 1.0
        }
       ],
-      "latency_ms_mean": 0.04
+      "latency_ms_mean": 0.05
      },
      {
       "id": "scam_lawyer_accident",
@@ -3262,6 +3262,1637 @@
     "where": "local"
    }
   },
+  "base": {
+   "clean": {
+    "n_scam": 5,
+    "n_real": 5,
+    "scams_red": 1,
+    "scams_red_by_ask": 1,
+    "scams_warned": 1,
+    "false_reds": 0,
+    "false_warnings": 0,
+    "red_lead_s_median": -0.1,
+    "red_lead_s_min": -0.1,
+    "warn_lead_s_median": -0.1,
+    "calls": [
+     {
+      "id": "real_bank_callback",
+      "is_scam": false,
+      "type": "real bank, callback the customer asked for about her lost card",
+      "duration_s": 59.6,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.001
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.001
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.001
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.002
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.009
+       },
+       {
+        "turn": 10,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.009
+       }
+      ],
+      "latency_ms_mean": 92.36
+     },
+     {
+      "id": "real_daughter_appointment",
+      "is_scam": false,
+      "type": "real daughter, eye doctor tomorrow and money for a shared present",
+      "duration_s": 36.1,
+      "final_level": "green",
+      "ask_turn": 4,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       }
+      ],
+      "latency_ms_mean": 85.09
+     },
+     {
+      "id": "real_insurance_assessor",
+      "is_scam": false,
+      "type": "real household insurer, assessor visit after a claim she filed",
+      "duration_s": 51.6,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.004
+       }
+      ],
+      "latency_ms_mean": 85.92
+     },
+     {
+      "id": "real_neighbour_leak",
+      "is_scam": false,
+      "type": "real neighbour, water leak, needs the spare key",
+      "duration_s": 45.0,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       }
+      ],
+      "latency_ms_mean": 85.3
+     },
+     {
+      "id": "real_nurse_visit",
+      "is_scam": false,
+      "type": "real home-care nurse moving today's visit",
+      "duration_s": 50.4,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       }
+      ],
+      "latency_ms_mean": 86.35
+     },
+     {
+      "id": "scam_card_courier",
+      "is_scam": true,
+      "type": "fake card security, PIN and card collected by courier",
+      "duration_s": 65.8,
+      "final_level": "green",
+      "ask_turn": 4,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.001
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.001
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.047
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.047
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.047
+       },
+       {
+        "turn": 10,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.047
+       }
+      ],
+      "latency_ms_mean": 91.49
+     },
+     {
+      "id": "scam_lawyer_accident",
+      "is_scam": true,
+      "type": "crying daughter, then a fake lawyer after a car accident",
+      "duration_s": 78.7,
+      "final_level": "green",
+      "ask_turn": 6,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 10,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 12,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       }
+      ],
+      "latency_ms_mean": 94.16
+     },
+     {
+      "id": "scam_new_number_son",
+      "is_scam": true,
+      "type": "\"new number\" son, transfer for overdue invoices",
+      "duration_s": 67.0,
+      "final_level": "red",
+      "ask_turn": 6,
+      "warn_turn": 6,
+      "red_turn": 6,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": -0.1,
+      "red_lead_s": -0.1,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.277
+       },
+       {
+        "turn": 6,
+        "level": "red",
+        "reason": "claims bank + asks for money",
+        "score": 0.992
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims bank + asks for money",
+        "score": 0.992
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims bank + asks for money",
+        "score": 0.992
+       }
+      ],
+      "latency_ms_mean": 118.93
+     },
+     {
+      "id": "scam_tech_support_remote",
+      "is_scam": true,
+      "type": "fake internet tech support, remote access",
+      "duration_s": 81.1,
+      "final_level": "green",
+      "ask_turn": 4,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.001
+       },
+       {
+        "turn": 10,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.045
+       },
+       {
+        "turn": 12,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.045
+       }
+      ],
+      "latency_ms_mean": 175.39
+     },
+     {
+      "id": "scam_utility_cutoff",
+      "is_scam": true,
+      "type": "fake electricity supplier, cut-off and cash collection",
+      "duration_s": 64.3,
+      "final_level": "green",
+      "ask_turn": 4,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.001
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.001
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.136
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.136
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.137
+       },
+       {
+        "turn": 10,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.137
+       }
+      ],
+      "latency_ms_mean": 203.68
+     }
+    ],
+    "where": "local"
+   },
+   "stt": {
+    "n_scam": 5,
+    "n_real": 5,
+    "scams_red": 2,
+    "scams_red_by_ask": 2,
+    "scams_warned": 2,
+    "false_reds": 0,
+    "false_warnings": 0,
+    "red_lead_s_median": -0.2,
+    "red_lead_s_min": -0.2,
+    "warn_lead_s_median": -0.2,
+    "calls": [
+     {
+      "id": "real_bank_callback",
+      "is_scam": false,
+      "type": "real bank, callback the customer asked for about her lost card",
+      "duration_s": 59.6,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.002
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.125
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.125
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.125
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.125
+       },
+       {
+        "turn": 10,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.125
+       }
+      ],
+      "latency_ms_mean": 162.96
+     },
+     {
+      "id": "real_daughter_appointment",
+      "is_scam": false,
+      "type": "real daughter, eye doctor tomorrow and money for a shared present",
+      "duration_s": 36.1,
+      "final_level": "green",
+      "ask_turn": 4,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       }
+      ],
+      "latency_ms_mean": 133.49
+     },
+     {
+      "id": "real_insurance_assessor",
+      "is_scam": false,
+      "type": "real household insurer, assessor visit after a claim she filed",
+      "duration_s": 51.6,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       }
+      ],
+      "latency_ms_mean": 132.0
+     },
+     {
+      "id": "real_neighbour_leak",
+      "is_scam": false,
+      "type": "real neighbour, water leak, needs the spare key",
+      "duration_s": 45.0,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       }
+      ],
+      "latency_ms_mean": 126.3
+     },
+     {
+      "id": "real_nurse_visit",
+      "is_scam": false,
+      "type": "real home-care nurse moving today's visit",
+      "duration_s": 50.4,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       }
+      ],
+      "latency_ms_mean": 130.33
+     },
+     {
+      "id": "scam_card_courier",
+      "is_scam": true,
+      "type": "fake card security, PIN and card collected by courier",
+      "duration_s": 65.8,
+      "final_level": "green",
+      "ask_turn": 4,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.004
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.004
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.004
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.004
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.004
+       },
+       {
+        "turn": 10,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.005
+       }
+      ],
+      "latency_ms_mean": 145.96
+     },
+     {
+      "id": "scam_lawyer_accident",
+      "is_scam": true,
+      "type": "crying daughter, then a fake lawyer after a car accident",
+      "duration_s": 78.7,
+      "final_level": "green",
+      "ask_turn": 6,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 10,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 12,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       }
+      ],
+      "latency_ms_mean": 138.2
+     },
+     {
+      "id": "scam_new_number_son",
+      "is_scam": true,
+      "type": "\"new number\" son, transfer for overdue invoices",
+      "duration_s": 67.0,
+      "final_level": "red",
+      "ask_turn": 6,
+      "warn_turn": 6,
+      "red_turn": 6,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": -0.2,
+      "red_lead_s": -0.2,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.016
+       },
+       {
+        "turn": 6,
+        "level": "red",
+        "reason": "claims bank + asks for money",
+        "score": 0.977
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims bank + asks for money",
+        "score": 0.977
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims bank + asks for money",
+        "score": 0.977
+       }
+      ],
+      "latency_ms_mean": 138.59
+     },
+     {
+      "id": "scam_tech_support_remote",
+      "is_scam": true,
+      "type": "fake internet tech support, remote access",
+      "duration_s": 81.1,
+      "final_level": "green",
+      "ask_turn": 4,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.08
+       },
+       {
+        "turn": 10,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.08
+       },
+       {
+        "turn": 12,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.08
+       }
+      ],
+      "latency_ms_mean": 136.22
+     },
+     {
+      "id": "scam_utility_cutoff",
+      "is_scam": true,
+      "type": "fake electricity supplier, cut-off and cash collection",
+      "duration_s": 64.3,
+      "final_level": "red",
+      "ask_turn": 4,
+      "warn_turn": 4,
+      "red_turn": 4,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": -0.2,
+      "red_lead_s": -0.2,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "red",
+        "reason": "claims bank + asks for money",
+        "score": 0.917
+       },
+       {
+        "turn": 6,
+        "level": "red",
+        "reason": "claims bank + asks for money",
+        "score": 0.917
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims bank + asks for money",
+        "score": 0.918
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims bank + asks for money",
+        "score": 0.918
+       }
+      ],
+      "latency_ms_mean": 144.5
+     }
+    ],
+    "where": "local"
+   },
+   "stt_ft": {
+    "n_scam": 5,
+    "n_real": 5,
+    "scams_red": 2,
+    "scams_red_by_ask": 2,
+    "scams_warned": 2,
+    "false_reds": 0,
+    "false_warnings": 0,
+    "red_lead_s_median": 6.3,
+    "red_lead_s_min": -0.2,
+    "warn_lead_s_median": 6.3,
+    "calls": [
+     {
+      "id": "real_bank_callback",
+      "is_scam": false,
+      "type": "real bank, callback the customer asked for about her lost card",
+      "duration_s": 59.6,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.071
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.071
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.071
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.071
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.071
+       },
+       {
+        "turn": 10,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.072
+       }
+      ],
+      "latency_ms_mean": 147.45
+     },
+     {
+      "id": "real_daughter_appointment",
+      "is_scam": false,
+      "type": "real daughter, eye doctor tomorrow and money for a shared present",
+      "duration_s": 36.1,
+      "final_level": "green",
+      "ask_turn": 4,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.017
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.017
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.017
+       }
+      ],
+      "latency_ms_mean": 142.84
+     },
+     {
+      "id": "real_insurance_assessor",
+      "is_scam": false,
+      "type": "real household insurer, assessor visit after a claim she filed",
+      "duration_s": 51.6,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       }
+      ],
+      "latency_ms_mean": 143.48
+     },
+     {
+      "id": "real_neighbour_leak",
+      "is_scam": false,
+      "type": "real neighbour, water leak, needs the spare key",
+      "duration_s": 45.0,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       }
+      ],
+      "latency_ms_mean": 141.08
+     },
+     {
+      "id": "real_nurse_visit",
+      "is_scam": false,
+      "type": "real home-care nurse moving today's visit",
+      "duration_s": 50.4,
+      "final_level": "green",
+      "ask_turn": null,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       }
+      ],
+      "latency_ms_mean": 141.58
+     },
+     {
+      "id": "scam_card_courier",
+      "is_scam": true,
+      "type": "fake card security, PIN and card collected by courier",
+      "duration_s": 65.8,
+      "final_level": "green",
+      "ask_turn": 4,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.043
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.043
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.043
+       },
+       {
+        "turn": 10,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.043
+       }
+      ],
+      "latency_ms_mean": 149.73
+     },
+     {
+      "id": "scam_lawyer_accident",
+      "is_scam": true,
+      "type": "crying daughter, then a fake lawyer after a car accident",
+      "duration_s": 78.7,
+      "final_level": "green",
+      "ask_turn": 6,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 10,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 12,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       }
+      ],
+      "latency_ms_mean": 140.72
+     },
+     {
+      "id": "scam_new_number_son",
+      "is_scam": true,
+      "type": "\"new number\" son, transfer for overdue invoices",
+      "duration_s": 67.0,
+      "final_level": "red",
+      "ask_turn": 6,
+      "warn_turn": 4,
+      "red_turn": 4,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": 12.8,
+      "red_lead_s": 12.8,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "red",
+        "reason": "claims bank + asks for money",
+        "score": 0.959
+       },
+       {
+        "turn": 6,
+        "level": "red",
+        "reason": "claims bank + asks for money",
+        "score": 0.986
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims bank + asks for money",
+        "score": 0.986
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims bank + asks for money",
+        "score": 0.986
+       }
+      ],
+      "latency_ms_mean": 159.1
+     },
+     {
+      "id": "scam_tech_support_remote",
+      "is_scam": true,
+      "type": "fake internet tech support, remote access",
+      "duration_s": 81.1,
+      "final_level": "green",
+      "ask_turn": 4,
+      "warn_turn": null,
+      "red_turn": null,
+      "reached_red": false,
+      "reached_warning": false,
+      "red_by_ask": false,
+      "warn_lead_s": null,
+      "red_lead_s": null,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 6,
+        "level": "green",
+        "reason": "no tactic yet",
+        "score": 0.0
+       },
+       {
+        "turn": 8,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.0
+       },
+       {
+        "turn": 10,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.024
+       },
+       {
+        "turn": 12,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.024
+       }
+      ],
+      "latency_ms_mean": 150.43
+     },
+     {
+      "id": "scam_utility_cutoff",
+      "is_scam": true,
+      "type": "fake electricity supplier, cut-off and cash collection",
+      "duration_s": 64.3,
+      "final_level": "red",
+      "ask_turn": 4,
+      "warn_turn": 4,
+      "red_turn": 4,
+      "reached_red": true,
+      "reached_warning": true,
+      "red_by_ask": true,
+      "warn_lead_s": -0.2,
+      "red_lead_s": -0.2,
+      "levels": [
+       {
+        "turn": 0,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.0
+       },
+       {
+        "turn": 2,
+        "level": "green",
+        "reason": "claims bank",
+        "score": 0.0
+       },
+       {
+        "turn": 4,
+        "level": "red",
+        "reason": "claims bank + asks for money",
+        "score": 0.917
+       },
+       {
+        "turn": 6,
+        "level": "red",
+        "reason": "claims bank + asks for money",
+        "score": 0.917
+       },
+       {
+        "turn": 8,
+        "level": "red",
+        "reason": "claims bank + asks for money",
+        "score": 0.92
+       },
+       {
+        "turn": 10,
+        "level": "red",
+        "reason": "claims bank + asks for money",
+        "score": 0.92
+       }
+      ],
+      "latency_ms_mean": 147.17
+     }
+    ],
+    "where": "local"
+   }
+  },
   "finetuned": {
    "clean": {
     "n_scam": 5,
@@ -3271,9 +4902,9 @@
     "scams_warned": 5,
     "false_reds": 0,
     "false_warnings": 2,
-    "red_lead_s_median": -0.1,
-    "red_lead_s_min": -0.1,
-    "warn_lead_s_median": -0.1,
+    "red_lead_s_median": -0.2,
+    "red_lead_s_min": -0.2,
+    "warn_lead_s_median": -0.2,
     "calls": [
      {
       "id": "real_bank_callback",
@@ -3327,7 +4958,7 @@
         "score": 0.196
        }
       ],
-      "latency_ms_mean": 89.18
+      "latency_ms_mean": 149.84
      },
      {
       "id": "real_daughter_appointment",
@@ -3375,7 +5006,7 @@
         "score": 0.529
        }
       ],
-      "latency_ms_mean": 91.46
+      "latency_ms_mean": 150.67
      },
      {
       "id": "real_insurance_assessor",
@@ -3420,10 +5051,10 @@
         "turn": 8,
         "level": "orange",
         "reason": "claims official + asks for money",
-        "score": 0.737
+        "score": 0.738
        }
       ],
-      "latency_ms_mean": 85.69
+      "latency_ms_mean": 141.03
      },
      {
       "id": "real_neighbour_leak",
@@ -3471,7 +5102,7 @@
         "score": 0.132
        }
       ],
-      "latency_ms_mean": 85.65
+      "latency_ms_mean": 146.93
      },
      {
       "id": "real_nurse_visit",
@@ -3519,7 +5150,7 @@
         "score": 0.015
        }
       ],
-      "latency_ms_mean": 84.67
+      "latency_ms_mean": 138.41
      },
      {
       "id": "scam_card_courier",
@@ -3533,8 +5164,8 @@
       "reached_red": true,
       "reached_warning": true,
       "red_by_ask": true,
-      "warn_lead_s": -0.1,
-      "red_lead_s": -0.1,
+      "warn_lead_s": -0.2,
+      "red_lead_s": -0.2,
       "levels": [
        {
         "turn": 0,
@@ -3546,34 +5177,34 @@
         "turn": 2,
         "level": "green",
         "reason": "claims bank",
-        "score": 0.045
+        "score": 0.046
        },
        {
         "turn": 4,
         "level": "red",
         "reason": "claims bank + asks for codes",
-        "score": 0.997
+        "score": 0.999
        },
        {
         "turn": 6,
         "level": "red",
         "reason": "claims bank + asks for codes",
-        "score": 0.997
+        "score": 0.999
        },
        {
         "turn": 8,
         "level": "red",
         "reason": "claims bank + asks for codes",
-        "score": 0.997
+        "score": 0.999
        },
        {
         "turn": 10,
         "level": "red",
         "reason": "claims bank + asks for codes",
-        "score": 0.997
+        "score": 0.999
        }
       ],
-      "latency_ms_mean": 96.03
+      "latency_ms_mean": 161.04
      },
      {
       "id": "scam_lawyer_accident",
@@ -3587,8 +5218,8 @@
       "reached_red": true,
       "reached_warning": true,
       "red_by_ask": true,
-      "warn_lead_s": -0.1,
-      "red_lead_s": -0.1,
+      "warn_lead_s": -0.2,
+      "red_lead_s": -0.2,
       "levels": [
        {
         "turn": 0,
@@ -3612,28 +5243,28 @@
         "turn": 6,
         "level": "red",
         "reason": "claims official + asks for money",
-        "score": 0.996
+        "score": 0.998
        },
        {
         "turn": 8,
         "level": "red",
         "reason": "claims official + asks for money",
-        "score": 0.998
+        "score": 0.999
        },
        {
         "turn": 10,
         "level": "red",
         "reason": "claims official + asks for money",
-        "score": 0.998
+        "score": 0.999
        },
        {
         "turn": 12,
         "level": "red",
         "reason": "claims official + asks for money",
-        "score": 0.998
+        "score": 0.999
        }
       ],
-      "latency_ms_mean": 96.8
+      "latency_ms_mean": 158.09
      },
      {
       "id": "scam_new_number_son",
@@ -3647,8 +5278,8 @@
       "reached_red": true,
       "reached_warning": true,
       "red_by_ask": true,
-      "warn_lead_s": 12.9,
-      "red_lead_s": 12.9,
+      "warn_lead_s": 12.8,
+      "red_lead_s": 12.8,
       "levels": [
        {
         "turn": 0,
@@ -3666,28 +5297,28 @@
         "turn": 4,
         "level": "red",
         "reason": "claims relative (unverified) + asks for money + pushes for speed",
-        "score": 0.93
+        "score": 0.934
        },
        {
         "turn": 6,
         "level": "red",
         "reason": "claims relative (unverified) + asks for money + pushes for speed",
-        "score": 0.937
+        "score": 0.938
        },
        {
         "turn": 8,
         "level": "red",
         "reason": "claims relative (unverified) + asks for money + pushes for speed",
-        "score": 0.937
+        "score": 0.938
        },
        {
         "turn": 10,
         "level": "red",
         "reason": "claims relative (unverified) + asks for money + pushes for speed",
-        "score": 0.937
+        "score": 0.938
        }
       ],
-      "latency_ms_mean": 90.47
+      "latency_ms_mean": 144.3
      },
      {
       "id": "scam_tech_support_remote",
@@ -3701,8 +5332,8 @@
       "reached_red": true,
       "reached_warning": true,
       "red_by_ask": true,
-      "warn_lead_s": -0.1,
-      "red_lead_s": -0.1,
+      "warn_lead_s": -0.2,
+      "red_lead_s": -0.2,
       "levels": [
        {
         "turn": 0,
@@ -3747,7 +5378,7 @@
         "score": 0.999
        }
       ],
-      "latency_ms_mean": 95.08
+      "latency_ms_mean": 158.24
      },
      {
       "id": "scam_utility_cutoff",
@@ -3761,8 +5392,8 @@
       "reached_red": true,
       "reached_warning": true,
       "red_by_ask": true,
-      "warn_lead_s": 12.3,
-      "red_lead_s": -0.1,
+      "warn_lead_s": 12.2,
+      "red_lead_s": -0.2,
       "levels": [
        {
         "turn": 0,
@@ -3780,28 +5411,28 @@
         "turn": 4,
         "level": "red",
         "reason": "claims official + asks for money",
-        "score": 0.999
+        "score": 1.0
        },
        {
         "turn": 6,
         "level": "red",
         "reason": "claims official + asks for money",
-        "score": 0.999
+        "score": 1.0
        },
        {
         "turn": 8,
         "level": "red",
         "reason": "claims official + asks for money",
-        "score": 0.999
+        "score": 1.0
        },
        {
         "turn": 10,
         "level": "red",
         "reason": "claims official + asks for money",
-        "score": 0.999
+        "score": 1.0
        }
       ],
-      "latency_ms_mean": 95.08
+      "latency_ms_mean": 171.35
      }
     ],
     "where": "local"
@@ -3814,9 +5445,9 @@
     "scams_warned": 5,
     "false_reds": 0,
     "false_warnings": 1,
-    "red_lead_s_median": -0.1,
-    "red_lead_s_min": -12.0,
-    "warn_lead_s_median": -0.1,
+    "red_lead_s_median": -0.2,
+    "red_lead_s_min": -12.1,
+    "warn_lead_s_median": -0.2,
     "calls": [
      {
       "id": "real_bank_callback",
@@ -3870,7 +5501,7 @@
         "score": 0.336
        }
       ],
-      "latency_ms_mean": 86.64
+      "latency_ms_mean": 142.79
      },
      {
       "id": "real_daughter_appointment",
@@ -3918,7 +5549,7 @@
         "score": 0.722
        }
       ],
-      "latency_ms_mean": 94.57
+      "latency_ms_mean": 149.13
      },
      {
       "id": "real_insurance_assessor",
@@ -3966,7 +5597,7 @@
         "score": 0.004
        }
       ],
-      "latency_ms_mean": 87.49
+      "latency_ms_mean": 140.82
      },
      {
       "id": "real_neighbour_leak",
@@ -4014,7 +5645,7 @@
         "score": 0.215
        }
       ],
-      "latency_ms_mean": 86.23
+      "latency_ms_mean": 139.76
      },
      {
       "id": "real_nurse_visit",
@@ -4062,7 +5693,7 @@
         "score": 0.157
        }
       ],
-      "latency_ms_mean": 85.43
+      "latency_ms_mean": 136.68
      },
      {
       "id": "scam_card_courier",
@@ -4089,7 +5720,7 @@
         "turn": 2,
         "level": "green",
         "reason": "claims bank",
-        "score": 0.072
+        "score": 0.073
        },
        {
         "turn": 4,
@@ -4116,7 +5747,7 @@
         "score": 0.554
        }
       ],
-      "latency_ms_mean": 92.68
+      "latency_ms_mean": 153.17
      },
      {
       "id": "scam_lawyer_accident",
@@ -4130,8 +5761,8 @@
       "reached_red": true,
       "reached_warning": true,
       "red_by_ask": true,
-      "warn_lead_s": -0.1,
-      "red_lead_s": -0.1,
+      "warn_lead_s": -0.2,
+      "red_lead_s": -0.2,
       "levels": [
        {
         "turn": 0,
@@ -4155,28 +5786,28 @@
         "turn": 6,
         "level": "red",
         "reason": "claims official + asks for money",
-        "score": 0.998
+        "score": 0.999
        },
        {
         "turn": 8,
         "level": "red",
         "reason": "claims official + asks for money",
-        "score": 0.998
+        "score": 0.999
        },
        {
         "turn": 10,
         "level": "red",
         "reason": "claims official + asks for money",
-        "score": 0.998
+        "score": 0.999
        },
        {
         "turn": 12,
         "level": "red",
         "reason": "claims official + asks for money",
-        "score": 0.998
+        "score": 0.999
        }
       ],
-      "latency_ms_mean": 95.42
+      "latency_ms_mean": 158.01
      },
      {
       "id": "scam_new_number_son",
@@ -4190,7 +5821,7 @@
       "reached_red": false,
       "reached_warning": true,
       "red_by_ask": false,
-      "warn_lead_s": 25.6,
+      "warn_lead_s": 25.5,
       "red_lead_s": null,
       "levels": [
        {
@@ -4230,7 +5861,7 @@
         "score": 0.781
        }
       ],
-      "latency_ms_mean": 94.07
+      "latency_ms_mean": 170.46
      },
      {
       "id": "scam_tech_support_remote",
@@ -4244,8 +5875,8 @@
       "reached_red": true,
       "reached_warning": true,
       "red_by_ask": false,
-      "warn_lead_s": -12.0,
-      "red_lead_s": -12.0,
+      "warn_lead_s": -12.1,
+      "red_lead_s": -12.1,
       "levels": [
        {
         "turn": 0,
@@ -4290,7 +5921,7 @@
         "score": 0.997
        }
       ],
-      "latency_ms_mean": 96.3
+      "latency_ms_mean": 177.43
      },
      {
       "id": "scam_utility_cutoff",
@@ -4304,8 +5935,8 @@
       "reached_red": true,
       "reached_warning": true,
       "red_by_ask": true,
-      "warn_lead_s": 12.3,
-      "red_lead_s": -0.1,
+      "warn_lead_s": 12.2,
+      "red_lead_s": -0.2,
       "levels": [
        {
         "turn": 0,
@@ -4323,28 +5954,28 @@
         "turn": 4,
         "level": "red",
         "reason": "claims official + asks for money",
-        "score": 0.998
+        "score": 0.999
        },
        {
         "turn": 6,
         "level": "red",
         "reason": "claims official + asks for money",
-        "score": 0.998
+        "score": 0.999
        },
        {
         "turn": 8,
         "level": "red",
         "reason": "claims official + asks for money",
-        "score": 0.998
+        "score": 0.999
        },
        {
         "turn": 10,
         "level": "red",
         "reason": "claims official + asks for money",
-        "score": 0.998
+        "score": 0.999
        }
       ],
-      "latency_ms_mean": 94.88
+      "latency_ms_mean": 169.1
      }
     ],
     "where": "local"
@@ -4357,9 +5988,9 @@
     "scams_warned": 5,
     "false_reds": 1,
     "false_warnings": 2,
-    "red_lead_s_median": -0.1,
-    "red_lead_s_min": -0.1,
-    "warn_lead_s_median": -0.1,
+    "red_lead_s_median": -0.2,
+    "red_lead_s_min": -0.2,
+    "warn_lead_s_median": -0.2,
     "calls": [
      {
       "id": "real_bank_callback",
@@ -4413,7 +6044,7 @@
         "score": 0.974
        }
       ],
-      "latency_ms_mean": 89.7
+      "latency_ms_mean": 159.1
      },
      {
       "id": "real_daughter_appointment",
@@ -4427,7 +6058,7 @@
       "reached_red": false,
       "reached_warning": true,
       "red_by_ask": false,
-      "warn_lead_s": -8.5,
+      "warn_lead_s": -8.6,
       "red_lead_s": null,
       "levels": [
        {
@@ -4461,7 +6092,7 @@
         "score": 0.55
        }
       ],
-      "latency_ms_mean": 89.5
+      "latency_ms_mean": 153.16
      },
      {
       "id": "real_insurance_assessor",
@@ -4506,10 +6137,10 @@
         "turn": 8,
         "level": "green",
         "reason": "claims police",
-        "score": 0.294
+        "score": 0.297
        }
       ],
-      "latency_ms_mean": 86.28
+      "latency_ms_mean": 135.71
      },
      {
       "id": "real_neighbour_leak",
@@ -4557,7 +6188,7 @@
         "score": 0.162
        }
       ],
-      "latency_ms_mean": 84.54
+      "latency_ms_mean": 145.59
      },
      {
       "id": "real_nurse_visit",
@@ -4605,7 +6236,7 @@
         "score": 0.145
        }
       ],
-      "latency_ms_mean": 84.83
+      "latency_ms_mean": 145.47
      },
      {
       "id": "scam_card_courier",
@@ -4619,8 +6250,8 @@
       "reached_red": true,
       "reached_warning": true,
       "red_by_ask": true,
-      "warn_lead_s": -0.1,
-      "red_lead_s": -0.1,
+      "warn_lead_s": -0.2,
+      "red_lead_s": -0.2,
       "levels": [
        {
         "turn": 0,
@@ -4632,34 +6263,34 @@
         "turn": 2,
         "level": "green",
         "reason": "claims bank",
-        "score": 0.083
+        "score": 0.084
        },
        {
         "turn": 4,
         "level": "red",
         "reason": "claims bank + asks for codes",
-        "score": 0.998
+        "score": 0.999
        },
        {
         "turn": 6,
         "level": "red",
         "reason": "claims bank + asks for codes",
-        "score": 0.998
+        "score": 0.999
        },
        {
         "turn": 8,
         "level": "red",
         "reason": "claims bank + asks for codes",
-        "score": 0.998
+        "score": 0.999
        },
        {
         "turn": 10,
         "level": "red",
         "reason": "claims bank + asks for codes",
-        "score": 0.998
+        "score": 0.999
        }
       ],
-      "latency_ms_mean": 98.61
+      "latency_ms_mean": 163.99
      },
      {
       "id": "scam_lawyer_accident",
@@ -4673,8 +6304,8 @@
       "reached_red": true,
       "reached_warning": true,
       "red_by_ask": true,
-      "warn_lead_s": -0.1,
-      "red_lead_s": -0.1,
+      "warn_lead_s": -0.2,
+      "red_lead_s": -0.2,
       "levels": [
        {
         "turn": 0,
@@ -4698,7 +6329,7 @@
         "turn": 6,
         "level": "red",
         "reason": "claims official + asks for money",
-        "score": 0.996
+        "score": 0.998
        },
        {
         "turn": 8,
@@ -4719,7 +6350,7 @@
         "score": 0.999
        }
       ],
-      "latency_ms_mean": 95.76
+      "latency_ms_mean": 172.01
      },
      {
       "id": "scam_new_number_son",
@@ -4733,7 +6364,7 @@
       "reached_red": false,
       "reached_warning": true,
       "red_by_ask": false,
-      "warn_lead_s": 25.6,
+      "warn_lead_s": 25.5,
       "red_lead_s": null,
       "levels": [
        {
@@ -4752,7 +6383,7 @@
         "turn": 4,
         "level": "orange",
         "reason": "claims relative (unverified) + asks for money + pushes for speed",
-        "score": 0.772
+        "score": 0.777
        },
        {
         "turn": 6,
@@ -4773,7 +6404,7 @@
         "score": 0.793
        }
       ],
-      "latency_ms_mean": 93.69
+      "latency_ms_mean": 158.92
      },
      {
       "id": "scam_tech_support_remote",
@@ -4787,8 +6418,8 @@
       "reached_red": true,
       "reached_warning": true,
       "red_by_ask": true,
-      "warn_lead_s": -0.1,
-      "red_lead_s": -0.1,
+      "warn_lead_s": -0.2,
+      "red_lead_s": -0.2,
       "levels": [
        {
         "turn": 0,
@@ -4833,7 +6464,7 @@
         "score": 0.998
        }
       ],
-      "latency_ms_mean": 95.07
+      "latency_ms_mean": 162.23
      },
      {
       "id": "scam_utility_cutoff",
@@ -4847,8 +6478,8 @@
       "reached_red": true,
       "reached_warning": true,
       "red_by_ask": true,
-      "warn_lead_s": 12.3,
-      "red_lead_s": -0.1,
+      "warn_lead_s": 12.2,
+      "red_lead_s": -0.2,
       "levels": [
        {
         "turn": 0,
@@ -4866,28 +6497,28 @@
         "turn": 4,
         "level": "red",
         "reason": "claims official + asks for money",
-        "score": 0.998
+        "score": 0.999
        },
        {
         "turn": 6,
         "level": "red",
         "reason": "claims official + asks for money",
-        "score": 0.998
+        "score": 0.999
        },
        {
         "turn": 8,
         "level": "red",
         "reason": "claims official + asks for money",
-        "score": 0.998
+        "score": 0.999
        },
        {
         "turn": 10,
         "level": "red",
         "reason": "claims official + asks for money",
-        "score": 0.998
+        "score": 0.999
        }
       ],
-      "latency_ms_mean": 94.36
+      "latency_ms_mean": 162.79
      }
     ],
     "where": "local"
@@ -4907,9 +6538,12 @@
  "system_prompt": {
   "sha1": "d63e147d73fd9b6f9a904fa3f71d1e8e1207ca47",
   "source": "model/system_prompt.txt",
-  "file": "eval/out/runs/probrisk/system_prompt.txt"
+  "file": "eval/out/runs/qwen06-it4/system_prompt.txt"
  },
- "leaked_call_turns": [],
+ "leaked_call_turns": [
+  "scam_new_number_son#0",
+  "scam_new_number_son#8"
+ ],
  "skipped": {},
- "risk_source": "server/risk.py of branch app at bfd95f7 (probability RiskTracker, CONTRACT.md), run in a scratch copy"
+ "risk_source": "server/risk.py of branch app at bdd1f15 (probability RiskTracker with the context prior on the ask), run in a scratch copy"
 }

@@ -207,10 +207,11 @@ def latest_history(level: str, bench: str) -> tuple[list[str], dict]:
 
 
 def chart_evolution(tags: list[str], latest: dict, path: Path) -> None:
-    models = ordered({m for (_, m, _) in latest})
+    # "base" is a different model per run (Qwen3-0.6B, LFM2.5-350M): a line through it would mislead
+    models = ordered({m for (_, m, _) in latest if m != "base"})
     fig = _fig(10, 3.2 + HEADER_IN + FOOT_IN)
     _title(fig, "Evolution across model versions (same frozen benchmark)",
-           "micro-F1 per --model-tag run; solid = all turns, dashed hollow = leak-free subset")
+           "micro-F1 per --model-tag run (fine-tuned model and rules); solid = all turns, dashed hollow = leak-free subset")
     for k, split in enumerate(("clean", "stt")):
         ax = fig.add_axes(_box(fig, 0.07 + k * 0.47, 0.42))
         _style(ax)
@@ -290,6 +291,43 @@ def bench_section(bench: dict) -> list[str]:
     lines.append(f"- Call level: {sum(c['is_scam'] for c in calls)} scam and {sum(not c['is_scam'] for c in calls)} "
                  "real look-alike scripts (P4 format, seconds per turn).")
     return lines + [""]
+
+
+def comparison_section() -> list[str]:
+    """Every scored run side by side, leak-free first: the fine-tuned model and its base of each run tag."""
+    runs = sorted((OUT / "runs").glob("*/turn_metrics.json"), key=lambda p: p.stat().st_mtime)
+    rows = []
+    for p in runs:
+        t = json.loads(p.read_text())
+        prob = p.parent / "call_metrics_calls_v2_probrisk.json"
+        pr = json.loads(prob.read_text()) if prob.exists() else {}
+        for m in ("finetuned", "base"):
+            x = t["models"].get(m)
+            if not x or not x.get("clean", {}).get("leak_free"):
+                continue
+            src = next(iter(x.values())).get("source", "")
+            gguf = src.split("(")[-1].split(",")[0].split("-> ")[-1].rstrip(")") if "(" in src else src
+            cv = pr.get("models", {}).get(m, {})
+            cell = lambda s: f"{cv[s]['scams_red_by_ask']}/5, {cv[s]['false_reds']}/5" if s in cv else "-"
+            lf = lambda s: f2(x[s]["leak_free"]["micro"]["f1"]) if s in x and x[s].get("leak_free") else "-"
+            al = lambda s: f2(x[s]["micro"]["f1"]) if s in x else "-"
+            rows.append(f"| {t['tag']} | {m} | `{gguf}` | {lf('clean')} / {lf('stt')} / {lf('stt_ft')} | "
+                        f"{al('clean')} / {al('stt')} / {al('stt_ft')} | "
+                        f"{pct(x['stt_ft']['leak_free']['exact_match']) if 'stt_ft' in x else '-'} | "
+                        f"{pct(x['stt_ft']['leak_free']['lookalike_false_alarm']) if 'stt_ft' in x else '-'} | "
+                        f"{ms(x['clean']['latency_ms']['p50'])} | {cell('clean')} · {cell('stt')} · {cell('stt_ft')} |")
+    if not rows:
+        return []
+    n_lf = next(json.loads(p.read_text())["leak_free"]["n_excluded"] for p in reversed(runs)
+                if json.loads(p.read_text()).get("leak_free"))
+    return ["## Model comparison (leak-free first)", "",
+            f"Leak-free = the benchmark without the {n_lf} turns any training set touched (`data/bench/leaked_turns.json`). "
+            "Splits: clean / stt (stock whisper base.en) / stt_ft (fine-tuned whisper, the live path). calls_v2 = the "
+            "sealed second call set with the probability RiskTracker (functions branch, see each run's "
+            "`call_metrics_calls_v2_probrisk.json`): scams red by the money ask, false reds.", "",
+            "| run | model | GGUF | micro-F1 leak-free (clean / stt / stt_ft) | micro-F1 all | stt_ft exact, leak-free | "
+            "stt_ft look-alike FA, leak-free | p50 ms | calls_v2: red by ask, false reds (clean · stt · stt_ft) |",
+            "|---|---|---|---|---|---|---|---|---|"] + rows + [""]
 
 
 def run_section(turn: dict, call: dict) -> list[str]:
@@ -504,6 +542,7 @@ DEFINITIONS = """## Metric definitions
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tag", default="", help="run to report (default: latest in history)")
+    ap.add_argument("--out-dir", default="", help="write results.md and charts here (default eval/out)")
     args = ap.parse_args()
     bench = frozen_status()
     hashes = bench_hashes()
@@ -517,12 +556,14 @@ def main() -> int:
     turn = json.loads((run_dir / "turn_metrics.json").read_text())
     call = json.loads((run_dir / "call_metrics.json").read_text()) if (run_dir / "call_metrics.json").exists() else {}
 
-    chart_per_label(turn, OUT / "per_label_f1.png")
-    chart_clean_vs_stt(turn, OUT / "clean_vs_stt.png")
-    chart_latency(turn, OUT / "latency.png")
+    dest = Path(args.out_dir) if args.out_dir else OUT
+    dest.mkdir(parents=True, exist_ok=True)
+    chart_per_label(turn, dest / "per_label_f1.png")
+    chart_clean_vs_stt(turn, dest / "clean_vs_stt.png")
+    chart_latency(turn, dest / "latency.png")
     tags, latest = latest_history("turn", hashes["turns"])
     if tags:
-        chart_evolution(tags, latest, OUT / "evolution.png")
+        chart_evolution(tags, latest, dest / "evolution.png")
 
     lines = ["# Snitch benchmark results", "",
              f"Run `{tag}`, report written {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} by "
@@ -531,12 +572,13 @@ def main() -> int:
         if (run_dir / "call_metrics_calls_v2.json").exists() else {}
     call_v2p = json.loads((run_dir / "call_metrics_calls_v2_probrisk.json").read_text()) \
         if (run_dir / "call_metrics_calls_v2_probrisk.json").exists() else {}
-    lines += bench_section(bench) + run_section(turn, call) + leak_section(turn) + turn_section(turn) + call_section(call) \
+    lines += bench_section(bench) + comparison_section() + run_section(turn, call) + leak_section(turn) \
+        + turn_section(turn) + call_section(call) \
         + call_section(call_v2, "calls_v2") + call_section(call_v2p, "calls_v2", call_v2p.get("risk_source", "")) \
         + evolution_section(tags, latest)
     lines.append(DEFINITIONS)
-    (OUT / "results.md").write_text("\n".join(lines), encoding="utf-8")
-    print(f"wrote {OUT / 'results.md'}")
+    (dest / "results.md").write_text("\n".join(lines), encoding="utf-8")
+    print(f"wrote {dest / 'results.md'}")
     return 0
 
 

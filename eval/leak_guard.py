@@ -137,6 +137,7 @@ def main() -> int:
     lk = sub.add_parser("leaked", help="add the turns a training set touches to data/bench/leaked_turns.json")
     lk.add_argument("train")
     lk.add_argument("--name", required=True, help="short name of the training set, e.g. v2")
+    lk.add_argument("--model", default="", help="served model(s) trained on it, e.g. qwen06-it4")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
@@ -179,12 +180,13 @@ def main() -> int:
     data = load_leaked()
     data["sources"] = [s for s in data["sources"] if s["name"] != args.name] + [{
         "name": args.name, "file": src.name, "sha1": hashlib.sha1(src.read_bytes()).hexdigest()[:12],
-        "rows": len(texts), "checked_on": date.today().isoformat(),
+        "rows": len(texts), "checked_on": date.today().isoformat(), **({"models": args.model} if args.model else {}),
         "turns": {k: v for k, v in sorted(hits.items())},
     }]
     all_keys = set().union(*(s["turns"].keys() for s in data["sources"]))
     data["turns"] = sorted(k for k in all_keys if "#" not in k)
     data["call_turns"] = sorted(k for k in all_keys if "#" in k)
+    data["turn_sources"] = {k: [s["name"] for s in data["sources"] if k in s["turns"]] for k in sorted(all_keys)}
     LEAKED_FILE.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
     log.info("%s: %d rows touch %d benchmark turns and %d call turns (%d by a shared %d-word run, %d by Jaccard "
              ">= %.1f only); leaked total now %d turns, %d call turns in %d calls", args.name, len(texts),

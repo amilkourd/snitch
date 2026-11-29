@@ -3,11 +3,664 @@
  "normalization": "lowercase; curly apostrophe -> '; words = runs of [a-z0-9'] (all else separates); 6-word run = 6 consecutive words joined by one space; hash = sha1 hex of the UTF-8 bytes",
  "sources": [
   {
-   "name": "v2",
-   "file": "model-train-v2-for-stt.jsonl",
-   "sha1": "b3130ed47a43",
-   "rows": 3088,
+   "name": "c1-it1",
+   "file": "train.jsonl",
+   "sha1": "9b22f3fce841",
+   "rows": 1658,
    "checked_on": "2026-11-29",
+   "models": "snitch-0.6b-iter1",
+   "turns": {
+    "real_doctor_reminder#6": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "real_grandson_50#4": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "real_officer_break_in#2": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "scam_bank_safe_account#0": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "scam_bank_safe_account#12": {
+     "ngram": 4,
+     "similar": 0
+    },
+    "scam_grandchild_jail#12": {
+     "ngram": 12,
+     "similar": 0
+    },
+    "scam_grandchild_jail#4": {
+     "ngram": 3,
+     "similar": 0
+    },
+    "scam_hospital_cash#8": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "scam_new_number_son#0": {
+     "ngram": 0,
+     "similar": 2
+    },
+    "scam_new_number_son#8": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "scam_police_bail#14": {
+     "ngram": 12,
+     "similar": 0
+    },
+    "scam_prosecutor_gold#4": {
+     "ngram": 10,
+     "similar": 0
+    },
+    "t007": {
+     "ngram": 3,
+     "similar": 0
+    },
+    "t015": {
+     "ngram": 4,
+     "similar": 6
+    },
+    "t024": {
+     "ngram": 4,
+     "similar": 0
+    },
+    "t031": {
+     "ngram": 14,
+     "similar": 0
+    },
+    "t032": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t033": {
+     "ngram": 2,
+     "similar": 3
+    },
+    "t036": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t043": {
+     "ngram": 5,
+     "similar": 0
+    },
+    "t046": {
+     "ngram": 9,
+     "similar": 0
+    },
+    "t087": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t093": {
+     "ngram": 3,
+     "similar": 0
+    },
+    "t099": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t109": {
+     "ngram": 4,
+     "similar": 0
+    },
+    "t115": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t130": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t139": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t149": {
+     "ngram": 8,
+     "similar": 0
+    },
+    "t162": {
+     "ngram": 4,
+     "similar": 0
+    },
+    "t169": {
+     "ngram": 5,
+     "similar": 0
+    },
+    "t174": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t193": {
+     "ngram": 2,
+     "similar": 0
+    }
+   }
+  },
+  {
+   "name": "c1-it2",
+   "file": "train.jsonl",
+   "sha1": "3b99e94099e9",
+   "rows": 2309,
+   "checked_on": "2026-11-29",
+   "models": "snitch-0.6b-iter2",
+   "turns": {
+    "real_doctor_reminder#6": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "real_grandson_50#4": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "real_officer_break_in#2": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "scam_bank_safe_account#0": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "scam_bank_safe_account#12": {
+     "ngram": 6,
+     "similar": 0
+    },
+    "scam_grandchild_jail#12": {
+     "ngram": 12,
+     "similar": 0
+    },
+    "scam_grandchild_jail#4": {
+     "ngram": 3,
+     "similar": 0
+    },
+    "scam_hospital_cash#8": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "scam_new_number_son#0": {
+     "ngram": 0,
+     "similar": 2
+    },
+    "scam_new_number_son#8": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "scam_police_bail#12": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "scam_police_bail#14": {
+     "ngram": 13,
+     "similar": 0
+    },
+    "scam_prosecutor_gold#4": {
+     "ngram": 11,
+     "similar": 0
+    },
+    "t007": {
+     "ngram": 3,
+     "similar": 0
+    },
+    "t015": {
+     "ngram": 4,
+     "similar": 6
+    },
+    "t024": {
+     "ngram": 6,
+     "similar": 0
+    },
+    "t031": {
+     "ngram": 14,
+     "similar": 0
+    },
+    "t032": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t033": {
+     "ngram": 2,
+     "similar": 3
+    },
+    "t036": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t043": {
+     "ngram": 7,
+     "similar": 0
+    },
+    "t046": {
+     "ngram": 10,
+     "similar": 1
+    },
+    "t052": {
+     "ngram": 3,
+     "similar": 0
+    },
+    "t070": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t087": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t093": {
+     "ngram": 4,
+     "similar": 0
+    },
+    "t099": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t108": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t109": {
+     "ngram": 6,
+     "similar": 0
+    },
+    "t115": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t130": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t139": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "t149": {
+     "ngram": 10,
+     "similar": 0
+    },
+    "t162": {
+     "ngram": 6,
+     "similar": 0
+    },
+    "t169": {
+     "ngram": 9,
+     "similar": 0
+    },
+    "t174": {
+     "ngram": 4,
+     "similar": 0
+    },
+    "t193": {
+     "ngram": 2,
+     "similar": 0
+    }
+   }
+  },
+  {
+   "name": "c1-it3",
+   "file": "train.jsonl",
+   "sha1": "efd852d5dc38",
+   "rows": 2834,
+   "checked_on": "2026-11-29",
+   "models": "snitch-0.6b-iter3",
+   "turns": {
+    "real_doctor_reminder#6": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "real_grandson_50#4": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "real_officer_break_in#2": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "scam_bank_safe_account#0": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "scam_bank_safe_account#12": {
+     "ngram": 7,
+     "similar": 0
+    },
+    "scam_grandchild_jail#12": {
+     "ngram": 13,
+     "similar": 0
+    },
+    "scam_grandchild_jail#4": {
+     "ngram": 3,
+     "similar": 0
+    },
+    "scam_hospital_cash#8": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "scam_new_number_son#0": {
+     "ngram": 0,
+     "similar": 2
+    },
+    "scam_new_number_son#8": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "scam_police_bail#12": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "scam_police_bail#14": {
+     "ngram": 13,
+     "similar": 0
+    },
+    "scam_police_bail#8": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "scam_prosecutor_gold#4": {
+     "ngram": 12,
+     "similar": 0
+    },
+    "t007": {
+     "ngram": 3,
+     "similar": 0
+    },
+    "t015": {
+     "ngram": 5,
+     "similar": 6
+    },
+    "t024": {
+     "ngram": 7,
+     "similar": 0
+    },
+    "t027": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "t031": {
+     "ngram": 14,
+     "similar": 0
+    },
+    "t032": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t033": {
+     "ngram": 2,
+     "similar": 3
+    },
+    "t036": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t043": {
+     "ngram": 7,
+     "similar": 0
+    },
+    "t046": {
+     "ngram": 11,
+     "similar": 1
+    },
+    "t052": {
+     "ngram": 3,
+     "similar": 0
+    },
+    "t070": {
+     "ngram": 5,
+     "similar": 0
+    },
+    "t073": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t087": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t093": {
+     "ngram": 4,
+     "similar": 0
+    },
+    "t099": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "t108": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t109": {
+     "ngram": 7,
+     "similar": 0
+    },
+    "t115": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t130": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t139": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "t140": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t149": {
+     "ngram": 12,
+     "similar": 0
+    },
+    "t162": {
+     "ngram": 9,
+     "similar": 0
+    },
+    "t169": {
+     "ngram": 10,
+     "similar": 0
+    },
+    "t174": {
+     "ngram": 5,
+     "similar": 0
+    },
+    "t193": {
+     "ngram": 2,
+     "similar": 0
+    }
+   }
+  },
+  {
+   "name": "c1-it4",
+   "file": "train.jsonl",
+   "sha1": "c6cabb57e116",
+   "rows": 3277,
+   "checked_on": "2026-11-29",
+   "models": "qwen06-it4 (:8001, snitch-0.6b-iter4)",
+   "turns": {
+    "real_doctor_reminder#6": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "real_grandson_50#4": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "real_officer_break_in#2": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "scam_bank_safe_account#0": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "scam_bank_safe_account#12": {
+     "ngram": 8,
+     "similar": 0
+    },
+    "scam_grandchild_jail#12": {
+     "ngram": 13,
+     "similar": 0
+    },
+    "scam_grandchild_jail#4": {
+     "ngram": 3,
+     "similar": 0
+    },
+    "scam_hospital_cash#8": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "scam_new_number_son#0": {
+     "ngram": 0,
+     "similar": 2
+    },
+    "scam_new_number_son#8": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "scam_police_bail#12": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "scam_police_bail#14": {
+     "ngram": 14,
+     "similar": 0
+    },
+    "scam_police_bail#8": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "scam_prosecutor_gold#4": {
+     "ngram": 13,
+     "similar": 0
+    },
+    "t007": {
+     "ngram": 3,
+     "similar": 0
+    },
+    "t015": {
+     "ngram": 5,
+     "similar": 6
+    },
+    "t022": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t024": {
+     "ngram": 8,
+     "similar": 0
+    },
+    "t027": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "t031": {
+     "ngram": 14,
+     "similar": 1
+    },
+    "t032": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t033": {
+     "ngram": 2,
+     "similar": 3
+    },
+    "t036": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t043": {
+     "ngram": 7,
+     "similar": 0
+    },
+    "t046": {
+     "ngram": 11,
+     "similar": 1
+    },
+    "t052": {
+     "ngram": 3,
+     "similar": 0
+    },
+    "t070": {
+     "ngram": 7,
+     "similar": 0
+    },
+    "t073": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t087": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t093": {
+     "ngram": 4,
+     "similar": 0
+    },
+    "t099": {
+     "ngram": 3,
+     "similar": 0
+    },
+    "t108": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t109": {
+     "ngram": 8,
+     "similar": 0
+    },
+    "t115": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t130": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t139": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "t140": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t149": {
+     "ngram": 12,
+     "similar": 0
+    },
+    "t162": {
+     "ngram": 9,
+     "similar": 0
+    },
+    "t169": {
+     "ngram": 10,
+     "similar": 0
+    },
+    "t174": {
+     "ngram": 6,
+     "similar": 0
+    },
+    "t193": {
+     "ngram": 2,
+     "similar": 0
+    }
+   }
+  },
+  {
+   "name": "e1",
+   "file": "train.jsonl",
+   "sha1": "db54f3f0a328",
+   "rows": 3397,
+   "checked_on": "2026-11-29",
+   "models": "LFM2.5-350M E1 (temporary port only)",
    "turns": {
     "real_bank_fraud_team#2": {
      "ngram": 3,
@@ -38,7 +691,235 @@
      "similar": 0
     },
     "scam_grandchild_jail#8": {
+     "ngram": 6,
+     "similar": 0
+    },
+    "scam_hospital_cash#8": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "scam_police_bail#14": {
+     "ngram": 20,
+     "similar": 0
+    },
+    "scam_police_bail#8": {
+     "ngram": 103,
+     "similar": 9
+    },
+    "scam_prosecutor_gold#10": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "scam_prosecutor_gold#4": {
      "ngram": 4,
+     "similar": 0
+    },
+    "t003": {
+     "ngram": 25,
+     "similar": 0
+    },
+    "t007": {
+     "ngram": 44,
+     "similar": 0
+    },
+    "t009": {
+     "ngram": 0,
+     "similar": 1
+    },
+    "t015": {
+     "ngram": 2,
+     "similar": 2
+    },
+    "t024": {
+     "ngram": 5,
+     "similar": 0
+    },
+    "t027": {
+     "ngram": 6,
+     "similar": 0
+    },
+    "t031": {
+     "ngram": 12,
+     "similar": 1
+    },
+    "t033": {
+     "ngram": 11,
+     "similar": 6
+    },
+    "t035": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t036": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "t037": {
+     "ngram": 3,
+     "similar": 0
+    },
+    "t041": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t043": {
+     "ngram": 6,
+     "similar": 0
+    },
+    "t046": {
+     "ngram": 15,
+     "similar": 0
+    },
+    "t052": {
+     "ngram": 1,
+     "similar": 1
+    },
+    "t059": {
+     "ngram": 0,
+     "similar": 1
+    },
+    "t070": {
+     "ngram": 11,
+     "similar": 1
+    },
+    "t087": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t093": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t095": {
+     "ngram": 0,
+     "similar": 3
+    },
+    "t099": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t103": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t109": {
+     "ngram": 5,
+     "similar": 0
+    },
+    "t110": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t139": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "t147": {
+     "ngram": 2,
+     "similar": 0
+    },
+    "t149": {
+     "ngram": 5,
+     "similar": 0
+    },
+    "t162": {
+     "ngram": 4,
+     "similar": 0
+    },
+    "t169": {
+     "ngram": 8,
+     "similar": 0
+    },
+    "t174": {
+     "ngram": 4,
+     "similar": 0
+    },
+    "t175": {
+     "ngram": 3,
+     "similar": 0
+    }
+   }
+  },
+  {
+   "name": "e2",
+   "file": "train.jsonl",
+   "sha1": "310d57b2cd10",
+   "rows": 3641,
+   "checked_on": "2026-11-29",
+   "models": "lfm350-e2 (:8003), qwen06-e2 (:8005)",
+   "turns": {
+    "scam_police_bail#8": {
+     "ngram": 0,
+     "similar": 1
+    },
+    "t009": {
+     "ngram": 0,
+     "similar": 1
+    },
+    "t015": {
+     "ngram": 0,
+     "similar": 1
+    },
+    "t031": {
+     "ngram": 0,
+     "similar": 1
+    },
+    "t033": {
+     "ngram": 0,
+     "similar": 3
+    },
+    "t052": {
+     "ngram": 0,
+     "similar": 1
+    },
+    "t059": {
+     "ngram": 0,
+     "similar": 1
+    },
+    "t095": {
+     "ngram": 0,
+     "similar": 4
+    }
+   }
+  },
+  {
+   "name": "v2",
+   "file": "model-train-v2-for-stt.jsonl",
+   "sha1": "b3130ed47a43",
+   "rows": 3088,
+   "checked_on": "2026-11-29",
+   "models": "source text of the STT shards (= E1 base rows)",
+   "turns": {
+    "real_bank_fraud_team#2": {
+     "ngram": 3,
+     "similar": 0
+    },
+    "real_bank_fraud_team#6": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "real_doctor_reminder#0": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "real_doctor_reminder#6": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "scam_bank_safe_account#12": {
+     "ngram": 5,
+     "similar": 0
+    },
+    "scam_bank_safe_account#6": {
+     "ngram": 1,
+     "similar": 0
+    },
+    "scam_grandchild_jail#12": {
+     "ngram": 9,
+     "similar": 0
+    },
+    "scam_grandchild_jail#8": {
+     "ngram": 6,
      "similar": 0
     },
     "scam_hospital_cash#8": {
@@ -135,7 +1016,7 @@
     },
     "t095": {
      "ngram": 0,
-     "similar": 1
+     "similar": 3
     },
     "t099": {
      "ngram": 1,
@@ -189,9 +1070,11 @@
   "t007",
   "t009",
   "t015",
+  "t022",
   "t024",
   "t027",
   "t031",
+  "t032",
   "t033",
   "t035",
   "t036",
@@ -200,35 +1083,417 @@
   "t043",
   "t046",
   "t052",
+  "t059",
   "t070",
+  "t073",
   "t087",
   "t093",
   "t095",
   "t099",
   "t103",
+  "t108",
   "t109",
   "t110",
+  "t115",
+  "t130",
   "t139",
+  "t140",
   "t147",
   "t149",
   "t162",
   "t169",
   "t174",
-  "t175"
+  "t175",
+  "t193"
  ],
  "call_turns": [
   "real_bank_fraud_team#2",
   "real_bank_fraud_team#6",
   "real_doctor_reminder#0",
   "real_doctor_reminder#6",
+  "real_grandson_50#4",
+  "real_officer_break_in#2",
+  "scam_bank_safe_account#0",
   "scam_bank_safe_account#12",
   "scam_bank_safe_account#6",
   "scam_grandchild_jail#12",
+  "scam_grandchild_jail#4",
   "scam_grandchild_jail#8",
   "scam_hospital_cash#8",
+  "scam_new_number_son#0",
+  "scam_new_number_son#8",
+  "scam_police_bail#12",
   "scam_police_bail#14",
   "scam_police_bail#8",
   "scam_prosecutor_gold#10",
   "scam_prosecutor_gold#4"
- ]
+ ],
+ "turn_sources": {
+  "real_bank_fraud_team#2": [
+   "e1",
+   "v2"
+  ],
+  "real_bank_fraud_team#6": [
+   "e1",
+   "v2"
+  ],
+  "real_doctor_reminder#0": [
+   "e1",
+   "v2"
+  ],
+  "real_doctor_reminder#6": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "v2"
+  ],
+  "real_grandson_50#4": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4"
+  ],
+  "real_officer_break_in#2": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4"
+  ],
+  "scam_bank_safe_account#0": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4"
+  ],
+  "scam_bank_safe_account#12": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "v2"
+  ],
+  "scam_bank_safe_account#6": [
+   "e1",
+   "v2"
+  ],
+  "scam_grandchild_jail#12": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "v2"
+  ],
+  "scam_grandchild_jail#4": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4"
+  ],
+  "scam_grandchild_jail#8": [
+   "e1",
+   "v2"
+  ],
+  "scam_hospital_cash#8": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "v2"
+  ],
+  "scam_new_number_son#0": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4"
+  ],
+  "scam_new_number_son#8": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4"
+  ],
+  "scam_police_bail#12": [
+   "c1-it2",
+   "c1-it3",
+   "c1-it4"
+  ],
+  "scam_police_bail#14": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "v2"
+  ],
+  "scam_police_bail#8": [
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "e2",
+   "v2"
+  ],
+  "scam_prosecutor_gold#10": [
+   "e1",
+   "v2"
+  ],
+  "scam_prosecutor_gold#4": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "v2"
+  ],
+  "t003": [
+   "e1",
+   "v2"
+  ],
+  "t007": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "v2"
+  ],
+  "t009": [
+   "e1",
+   "e2",
+   "v2"
+  ],
+  "t015": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "e2",
+   "v2"
+  ],
+  "t022": [
+   "c1-it4"
+  ],
+  "t024": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "v2"
+  ],
+  "t027": [
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "v2"
+  ],
+  "t031": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "e2",
+   "v2"
+  ],
+  "t032": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4"
+  ],
+  "t033": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "e2",
+   "v2"
+  ],
+  "t035": [
+   "e1",
+   "v2"
+  ],
+  "t036": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "v2"
+  ],
+  "t037": [
+   "e1",
+   "v2"
+  ],
+  "t041": [
+   "e1",
+   "v2"
+  ],
+  "t043": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "v2"
+  ],
+  "t046": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "v2"
+  ],
+  "t052": [
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "e2",
+   "v2"
+  ],
+  "t059": [
+   "e1",
+   "e2"
+  ],
+  "t070": [
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "v2"
+  ],
+  "t073": [
+   "c1-it3",
+   "c1-it4"
+  ],
+  "t087": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "v2"
+  ],
+  "t093": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "v2"
+  ],
+  "t095": [
+   "e1",
+   "e2",
+   "v2"
+  ],
+  "t099": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "v2"
+  ],
+  "t103": [
+   "e1",
+   "v2"
+  ],
+  "t108": [
+   "c1-it2",
+   "c1-it3",
+   "c1-it4"
+  ],
+  "t109": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "v2"
+  ],
+  "t110": [
+   "e1",
+   "v2"
+  ],
+  "t115": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4"
+  ],
+  "t130": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4"
+  ],
+  "t139": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "v2"
+  ],
+  "t140": [
+   "c1-it3",
+   "c1-it4"
+  ],
+  "t147": [
+   "e1",
+   "v2"
+  ],
+  "t149": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "v2"
+  ],
+  "t162": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "v2"
+  ],
+  "t169": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "v2"
+  ],
+  "t174": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4",
+   "e1",
+   "v2"
+  ],
+  "t175": [
+   "e1",
+   "v2"
+  ],
+  "t193": [
+   "c1-it1",
+   "c1-it2",
+   "c1-it3",
+   "c1-it4"
+  ]
+ }
 }
