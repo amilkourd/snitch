@@ -118,7 +118,10 @@ def main() -> int:
                      f" codes {v['code_acc']:.1%}" if "code_acc" in v else "", v["latency_p50_s"])
     finally:
         srv.terminate()
-        srv.wait(timeout=10)
+        try:
+            srv.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            srv.kill()
         if hidden is not None:
             hidden.rename(enc)
     return 0

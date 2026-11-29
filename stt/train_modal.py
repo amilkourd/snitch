@@ -373,7 +373,7 @@ def train(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs:
           say_max_wer: float = 0.4, eleven_max_wer: float = 0.3, warmup: int = 300,
           eval_every: int = 300, seed: int = 17, max_steps: int = 0, val_max: int = 700,
           tts_clean: float = 0.12, real_clean: float = 0.12, channel_version: int = 1,
-          say_dirs: str = "/vol/say", init_from: str = "") -> dict:
+          say_dirs: str = "/vol/say", init_from: str = "", phone_export: bool = False) -> dict:
     import random
     import shutil
     import subprocess
@@ -528,13 +528,17 @@ def train(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epochs:
     tok.save_pretrained(str(best))
     fe.save_pretrained(str(best))
     shutil.rmtree(run_dir / "ckpt", ignore_errors=True)
+    vol.commit()
+    # conversions run remotely too, so a detached run finishes without the laptop
+    ct2_path = convert.remote(run)
+    phone = export_phone.remote(run, base, True) if phone_export else None
     out = {"run": run, "base": base, "steps": steps, "epochs": epochs, "lr": lr, "batch": batch,
            "tts_clean": tts_clean, "real_clean": real_clean, "eleven_rep": eleven_rep,
            "channel_version": channel_version, "say_dirs": say_dirs, "init_from": init_from,
            "train_counts": counts, "val_n": len(val_items), "qc_dropped": dropped,
            "val_wer_base": base_eval.get("eval_wer"), "val_wer_final": final_eval.get("eval_wer"),
            "log": trainer.state.log_history, "minutes": round((time.time() - t_start) / 60, 1),
-           "gpu": torch.cuda.get_device_name(0)}
+           "gpu": torch.cuda.get_device_name(0), "ct2": ct2_path, "phone": phone}
     (run_dir / "metrics.json").write_text(json.dumps(out, indent=1))
     vol.commit()
     return {k: v for k, v in out.items() if k != "log"}
@@ -696,9 +700,11 @@ def export_phone(run: str, base: str, coreml: bool = True) -> dict:
     import glob
     import shutil
     import subprocess
-    from huggingface_hub import hf_hub_download
+    from huggingface_hub import hf_hub_download, snapshot_download
     vol.reload()
     best, out = Path(f"/vol/runs/{run}/best"), Path(f"/vol/runs/{run}/phone")
+    if run.startswith("stock") and not best.exists():  # stock reference: the base model, same export
+        best = Path(snapshot_download(base, allow_patterns=["*.json", "*.safetensors", "*.txt"]))
     out.mkdir(parents=True, exist_ok=True)
     work = Path("/tmp/model")
     shutil.rmtree(work, ignore_errors=True)
@@ -710,7 +716,9 @@ def export_phone(run: str, base: str, coreml: bool = True) -> dict:
                    check=True)
     f16 = out / f"ggml-{run}-f16.bin"
     shutil.move("/tmp/ggml-model.bin", f16)
-    quant = next(p for p in glob.glob("/opt/whisper.cpp/build/bin/*quantize*"))
+    quant = "/opt/whisper.cpp/build/bin/whisper-quantize"  # not parakeet-quantize, which v1.9 also builds
+    if not Path(quant).exists():
+        quant = next(p for p in glob.glob("/opt/whisper.cpp/build/bin/*quantize*") if "parakeet" not in p)
     sizes = {"f16": f16.stat().st_size}
     for q in ("q8_0", "q5_0"):
         dst = out / f"ggml-{run}-{q}.bin"
@@ -755,8 +763,7 @@ def train_run(base: str = "openai/whisper-base.en", run: str = "ft-base-v1", epo
     res = train.remote(base=base, run=run, epochs=epochs, lr=lr, batch=batch, eleven_rep=eleven_rep,
                        max_steps=max_steps, eval_every=eval_every, val_max=val_max, warmup=warmup,
                        tts_clean=tts_clean, real_clean=real_clean, channel_version=channel_version,
-                       say_dirs=say_dirs, init_from=init_from)
-    res["ct2"] = convert.remote(run)
+                       say_dirs=say_dirs, init_from=init_from, phone_export=True)
     print(json.dumps(res, indent=1))
     out = HERE / "results" / f"train_{run}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
