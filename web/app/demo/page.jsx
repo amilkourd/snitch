@@ -76,9 +76,17 @@ export default function Demo() {
         <h1>Snitch</h1>
         <span className="pill"><span className="dot" style={{ background: connected ? "var(--good)" : "var(--critical)" }} />
           {connected ? "live" : "reconnecting…"}</span>
-        <span className="pill">tagger: {hello?.tagger || "–"}</span>
-        <span className="pill">STT: {hello?.stt_ready ? "ready" : "loading / off"}</span>
+        <span className="pill">mode: {hello?.analysis_mode || "–"}</span>
+        <span className="pill"><span className="dot" style={{ background: hello?.phone_connected ? "var(--good)" : "var(--text-muted)" }} />
+          phone app {hello?.phone_connected ? "connected" : "not connected"}</span>
+        <span className="pill">laptop tagger: {hello?.tagger || "–"} · STT {hello?.stt_ready ? "ready" : "loading / off"}</span>
         {current && <span className="pill">call {current.sim ? "(sim) " : ""}{current.from || current.id} · {current.status}</span>}
+        {current?.analyser && (
+          <span className={`pill analyser analyser-${current.analyser}`} title={current.analyserReason}>
+            analysing on {current.analyser === "phone" ? "the phone" : "the laptop"}
+            {current.analyserReason ? ` · ${current.analyserReason}` : ""}
+          </span>
+        )}
         <div className="grow" />
         {hello?.sim && (
           <div className="toolbar">
@@ -108,7 +116,7 @@ export default function Demo() {
                     </span>
                     {t.tags.map((tag) => <span key={tag} className={chipClass(tag)}>{tag}</span>)}
                     <span className="lat">
-                      {t.tagger} {Math.round(t.latency_ms)} ms{t.stt_ms ? ` · stt ${Math.round(t.stt_ms)} ms` : ""}
+                      {t.analysed_on === "phone" ? "on phone · " : ""}{t.tagger} {Math.round(t.latency_ms)} ms{t.stt_ms ? ` · stt ${Math.round(t.stt_ms)} ms` : ""}
                       {t.e2e_ms != null ? ` · on screen ${Math.round(t.e2e_ms)} ms after speech` : ""}
                     </span>
                   </div>

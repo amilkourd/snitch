@@ -1,7 +1,8 @@
 "use client";
 
 // Live state from the backend's /ui websocket. Everything stays in browser memory; nothing is
-// stored. Event shapes: GEMINI.md ("turn", "action") plus "call", "risk" and "hello".
+// stored. Event shapes: GEMINI.md ("turn", "action") plus "call", "risk", "hello", "analyser"
+// (who analyses a call: the phone app or the laptop) and "phone" (app connected or not).
 
 import { useEffect, useReducer, useRef, useState } from "react";
 
@@ -31,6 +32,8 @@ function blankCall(id, extra = {}) {
     risk: { level: "green", score: 0, claim: "none", reason: "no tactic yet" },
     lastWarning: null,
     otp: null, // {state, detail}
+    analyser: null, // "phone" | "server"
+    analyserReason: "",
     ended: false,
     ...extra,
   };
@@ -55,11 +58,14 @@ function reducer(state, ev) {
         sim: c.sim,
         startedAt: c.started_at,
         risk: c.risk,
+        analyser: c.analyser ?? call.analyser,
+        analyserReason: c.analyser_reason ?? call.analyserReason,
       }));
     }
     return next;
   }
   if (ev.type === "status") return { ...state, hello: { ...(state.hello || {}), ...ev, type: "hello" } };
+  if (ev.type === "phone") return { ...state, hello: { ...(state.hello || {}), phone_connected: ev.connected } };
   const id = ev.call_id;
   if (!id) return state;
   switch (ev.type) {
@@ -83,6 +89,8 @@ function reducer(state, ev) {
           curve: [...c.curve, { t: ev.ts, score: ev.risk.score, level: ev.risk.level, label: `turn ${ev.turn}`, reason: ev.risk.reason }],
         };
       });
+    case "analyser":
+      return withCall(state, id, (c) => ({ ...c, analyser: ev.analyser, analyserReason: ev.reason || "" }));
     case "risk":
       return withCall(state, id, (c) => ({
         ...c,
