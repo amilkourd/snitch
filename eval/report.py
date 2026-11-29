@@ -311,11 +311,14 @@ def comparison_section() -> list[str]:
             cell = lambda s: f"{cv[s]['scams_red_by_ask']}/5, {cv[s]['false_reds']}/5" if s in cv else "-"
             lf = lambda s: f2(x[s]["leak_free"]["micro"]["f1"]) if s in x and x[s].get("leak_free") else "-"
             al = lambda s: f2(x[s]["micro"]["f1"]) if s in x else "-"
-            rows.append(f"| {t['tag']} | {m} | `{gguf}` | {lf('clean')} / {lf('stt')} / {lf('stt_ft')} | "
-                        f"{al('clean')} / {al('stt')} / {al('stt_ft')} | "
-                        f"{pct(x['stt_ft']['leak_free']['exact_match']) if 'stt_ft' in x else '-'} | "
-                        f"{pct(x['stt_ft']['leak_free']['lookalike_false_alarm']) if 'stt_ft' in x else '-'} | "
-                        f"{ms(x['clean']['latency_ms']['p50'])} | {cell('clean')} · {cell('stt')} · {cell('stt_ft')} |")
+            ft = x.get("stt_ft", {}).get("leak_free")
+            load = x["clean"].get("host_load")
+            rows.append(f"| {t['tag']} | {m} | `{gguf}` | {pct(ft['lookalike_false_alarm']) if ft else '-'} | "
+                        f"{pct(ft['smalltalk_false_alarm']) if ft else '-'} | {f2(ft['micro']['r']) if ft else '-'} | "
+                        f"{f2(ft['warn_recall']) if ft else '-'} | {lf('clean')} / {lf('stt')} / {lf('stt_ft')} | "
+                        f"{al('clean')} / {al('stt')} / {al('stt_ft')} | {pct(ft['exact_match']) if ft else '-'} | "
+                        f"{ms(x['clean']['latency_ms']['p50'])}{f' (load {load[0]:g})' if load else ''} | "
+                        f"{cell('clean')} · {cell('stt')} · {cell('stt_ft')} |")
     if not rows:
         return []
     n_lf = next(json.loads(p.read_text())["leak_free"]["n_excluded"] for p in reversed(runs)
@@ -325,9 +328,32 @@ def comparison_section() -> list[str]:
             "Splits: clean / stt (stock whisper base.en) / stt_ft (fine-tuned whisper, the live path). calls_v2 = the "
             "sealed second call set with the probability RiskTracker (functions branch, see each run's "
             "`call_metrics_calls_v2_probrisk.json`): scams red by the money ask, false reds.", "",
-            "| run | model | GGUF | micro-F1 leak-free (clean / stt / stt_ft) | micro-F1 all | stt_ft exact, leak-free | "
-            "stt_ft look-alike FA, leak-free | p50 ms | calls_v2: red by ask, false reds (clean · stt · stt_ft) |",
-            "|---|---|---|---|---|---|---|---|---|"] + rows + [""]
+            "Headline: look-alike and small-talk false alarms on stt_ft (the live chain), leak-free, against the v3 "
+            "target, without losing recall. Latency is provisional unless a dedicated latency pass says otherwise "
+            "(load = 1-min load average when the run ended; an empty laptop sits near 2-4).", "",
+            "| run | model | GGUF | look-alike FA (stt_ft) | small-talk FA (stt_ft) | micro recall (stt_ft) | "
+            "warn recall (stt_ft) | micro-F1 leak-free (clean / stt / stt_ft) | micro-F1 all | exact (stt_ft) | "
+            "p50 ms | calls_v2: red by ask, false reds (clean · stt · stt_ft) |",
+            "|---|---|---|---|---|---|---|---|---|---|---|---|",
+            "| **v3 target** | | | **<= 10%** | **<= 12%** | **>= 0.90** | **>= 0.85** | | | | | not scored before the final pick |",
+            ] + rows + [""]
+
+
+def latency_section() -> list[str]:
+    """The latest dedicated latency pass (eval/latency_pass.py), if any."""
+    passes = sorted((OUT / "latency").glob("*.json"))
+    if not passes:
+        return ["## Latency", "", "No dedicated latency pass yet: every latency in this report is provisional "
+                "(measured while other jobs ran; see the load figures).", ""]
+    d = json.loads(passes[-1].read_text())
+    out = ["## Latency (dedicated pass)", "",
+           f"Pass `{d['at']}`: {d['requests_per_model']} requests per model, round-robin with a rotating order, same "
+           f"request as the live path. Load average (1/5/15 min) before {d['load_before']}, after {d['load_after']}, "
+           f"{d['cpus']} CPUs. Note: {d['note'] or '-'}.", "",
+           "| model | p50 ms | p95 ms | mean ms | GGUF |", "|---|---|---|---|---|"]
+    for name, m in d["models"].items():
+        out.append(f"| {name} | {m['p50_ms']} | {m['p95_ms']} | {m['mean_ms']} | {m['source']} |")
+    return out + [""]
 
 
 def run_section(turn: dict, call: dict) -> list[str]:
@@ -572,7 +598,8 @@ def main() -> int:
         if (run_dir / "call_metrics_calls_v2.json").exists() else {}
     call_v2p = json.loads((run_dir / "call_metrics_calls_v2_probrisk.json").read_text()) \
         if (run_dir / "call_metrics_calls_v2_probrisk.json").exists() else {}
-    lines += bench_section(bench) + comparison_section() + run_section(turn, call) + leak_section(turn) \
+    lines += bench_section(bench) + comparison_section() + latency_section() + run_section(turn, call) \
+        + leak_section(turn) \
         + turn_section(turn) + call_section(call) \
         + call_section(call_v2, "calls_v2") + call_section(call_v2p, "calls_v2", call_v2p.get("risk_source", "")) \
         + evolution_section(tags, latest)

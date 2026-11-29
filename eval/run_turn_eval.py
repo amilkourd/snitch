@@ -24,6 +24,7 @@ import argparse
 import hashlib
 import json
 import logging
+import os
 import time
 from datetime import datetime, timezone
 
@@ -172,6 +173,7 @@ def main() -> int:
     adapters = build_adapters([m for m in args.models.split(",") if m], args.plugin, args.timeout)
     metrics_path = run_dir / "turn_metrics.json"
     results = json.loads(metrics_path.read_text()) if metrics_path.exists() else {"models": {}}
+    load_start = os.getloadavg()
     results.update({"tag": args.model_tag, "bench": bench, "system_prompt": prompt, "leak_free": leak_info(),
                     "skipped": results.get("skipped", {})})
     history = []
@@ -190,6 +192,7 @@ def main() -> int:
             t0 = time.perf_counter()
             preds: list[Prediction] = [timed(ad, r["input"]) for r in rows]
             m = add_leak_free(rows, preds, turn_metrics(rows, preds), leaked)
+            m["host_load"] = [round(x, 1) for x in os.getloadavg()]  # 1/5/15-min load average after this split
             m["where"] = ad.where
             m["source"] = why
             results["models"].setdefault(ad.name, {})[split] = m
@@ -214,6 +217,8 @@ def main() -> int:
                                         **({"raw": p.raw} if p.raw and not p.parse_ok else {})}) + "\n")
             history.append(history_line(args.model_tag, ad.name, ad.where, split, m, bench, prompt["sha1"][:12]))
 
+    results["host_load"] = {"start": [round(x, 1) for x in load_start], "end": [round(x, 1) for x in os.getloadavg()],
+                            "cpus": os.cpu_count(), "note": "os.getloadavg(): 1/5/15-min load average"}
     metrics_path.write_text(json.dumps(results, indent=1) + "\n")
     if args.limit or args.no_history:
         log.info("%s set: history not updated", "--limit" if args.limit else "--no-history")

@@ -1,6 +1,6 @@
 # Snitch benchmark results
 
-Run `lfm350-e2`, report written 2026-11-29 02:17 UTC by `eval/run_all.sh`. Models: fine-tuned (local), base (local), rules (local).
+Run `lfm350-e2`, report written 2026-11-29 02:36 UTC by `eval/run_all.sh`. Models: fine-tuned (local), base (local), rules (local).
 
 ## Benchmark
 
@@ -15,14 +15,21 @@ Run `lfm350-e2`, report written 2026-11-29 02:17 UTC by `eval/run_all.sh`. Model
 
 Leak-free = the benchmark without the 51 turns any training set touched (`data/bench/leaked_turns.json`). Splits: clean / stt (stock whisper base.en) / stt_ft (fine-tuned whisper, the live path). calls_v2 = the sealed second call set with the probability RiskTracker (functions branch, see each run's `call_metrics_calls_v2_probrisk.json`): scams red by the money ask, false reds.
 
-| run | model | GGUF | micro-F1 leak-free (clean / stt / stt_ft) | micro-F1 all | stt_ft exact, leak-free | stt_ft look-alike FA, leak-free | p50 ms | calls_v2: red by ask, false reds (clean · stt · stt_ft) |
-|---|---|---|---|---|---|---|---|---|
-| qwen06-it4 | finetuned | `snitch-0.6b-iter4.gguf` | 0.87 / 0.85 / 0.86 | 0.89 / 0.87 / 0.87 | 73% | 10% | 108 | 5/5, 0/5 · 2/5, 0/5 · 4/5, 1/5 |
-| qwen06-it4 | base | `base-Qwen3-0.6B-Q8_0.gguf` | 0.29 / 0.30 / - | 0.27 / 0.28 / - | - | - | 92.3 | 1/5, 0/5 · 2/5, 0/5 · 2/5, 0/5 |
-| lfm350-e2 | finetuned | `snitch-lfm350m-v2-3.gguf` | 0.90 / 0.86 / 0.90 | 0.90 / 0.87 / 0.90 | 77% | 17% | 80.0 | 5/5, 3/5 · 4/5, 2/5 · 5/5, 2/5 |
-| lfm350-e2 | base | `base-LFM2.5-350M-Q8_0.gguf` | 0.01 / 0.00 / 0.00 | 0.01 / 0.01 / 0.01 | 30% | 2% | 88.3 | 0/5, 0/5 · 0/5, 0/5 · 0/5, 0/5 |
-| qwen06-e2 | finetuned | `snitch-0.6b-v2-3.gguf` | 0.90 / 0.86 / 0.87 | 0.91 / 0.87 / 0.88 | 70% | 14% | 112 | 5/5, 2/5 · 5/5, 1/5 · 5/5, 3/5 |
-| qwen06-e2 | base | `base-Qwen3-0.6B-Q8_0.gguf` | 0.29 / 0.30 / 0.30 | 0.27 / 0.28 / 0.28 | 36% | 12% | 109 | 1/5, 0/5 · 2/5, 0/5 · 2/5, 0/5 |
+Headline: look-alike and small-talk false alarms on stt_ft (the live chain), leak-free, against the v3 target, without losing recall. Latency is provisional unless a dedicated latency pass says otherwise (load = 1-min load average when the run ended; an empty laptop sits near 2-4).
+
+| run | model | GGUF | look-alike FA (stt_ft) | small-talk FA (stt_ft) | micro recall (stt_ft) | warn recall (stt_ft) | micro-F1 leak-free (clean / stt / stt_ft) | micro-F1 all | exact (stt_ft) | p50 ms | calls_v2: red by ask, false reds (clean · stt · stt_ft) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **v3 target** | | | **<= 10%** | **<= 12%** | **>= 0.90** | **>= 0.85** | | | | | not scored before the final pick |
+| qwen06-it4 | finetuned | `snitch-0.6b-iter4.gguf` | 10% | 10% | 0.82 | 0.73 | 0.87 / 0.85 / 0.86 | 0.89 / 0.87 / 0.87 | 73% | 108 | 5/5, 0/5 · 2/5, 0/5 · 4/5, 1/5 |
+| qwen06-it4 | base | `base-Qwen3-0.6B-Q8_0.gguf` | - | - | - | - | 0.29 / 0.30 / - | 0.27 / 0.28 / - | - | 92.3 | 1/5, 0/5 · 2/5, 0/5 · 2/5, 0/5 |
+| lfm350-e2 | finetuned | `snitch-lfm350m-v2-3.gguf` | 17% | 12% | 0.92 | 0.85 | 0.90 / 0.86 / 0.90 | 0.90 / 0.87 / 0.90 | 77% | 80.0 | 5/5, 3/5 · 4/5, 2/5 · 5/5, 2/5 |
+| lfm350-e2 | base | `base-LFM2.5-350M-Q8_0.gguf` | 2% | 2% | 0.00 | 0.00 | 0.01 / 0.00 / 0.00 | 0.01 / 0.01 / 0.01 | 30% | 88.3 | 0/5, 0/5 · 0/5, 0/5 · 0/5, 0/5 |
+| qwen06-e2 | finetuned | `snitch-0.6b-v2-3.gguf` | 14% | 31% | 0.90 | 0.85 | 0.90 / 0.86 / 0.87 | 0.91 / 0.87 / 0.88 | 70% | 112 | 5/5, 2/5 · 5/5, 1/5 · 5/5, 3/5 |
+| qwen06-e2 | base | `base-Qwen3-0.6B-Q8_0.gguf` | 12% | 2% | 0.20 | 0.12 | 0.29 / 0.30 / 0.30 | 0.27 / 0.28 / 0.28 | 36% | 109 | 1/5, 0/5 · 2/5, 0/5 · 2/5, 0/5 |
+
+## Latency
+
+No dedicated latency pass yet: every latency in this report is provisional (measured while other jobs ran; see the load figures).
 
 ## Run
 
