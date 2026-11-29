@@ -2,14 +2,23 @@
 
     python -m eval.stt_train SOURCE.jsonl [--variants 4] [--max-wer 0.5] [--name seeds]
     -> data/stt_train/<name>.jsonl  (contract format, labels copied from the source row)
+    python -m eval.stt_train SOURCE.jsonl --name v2 --shard-size 500 --shard 1
+    -> data/stt_train/v2_part01.jsonl  (source lines 1-500; run --shard 2, 3, ... for the rest)
 
 Same chain as the benchmark's stt split (eval/stt_pipeline.py: macOS say -> 8 kHz mu-law phone line
 -> faster-whisper base.en int8), with three differences that keep the benchmark honest:
   * other voices: training audio never uses a benchmark voice (speaker-disjoint train/test),
   * a different random seed namespace,
-  * every source line is checked against the benchmark (turns + call scripts); a line too close
-    to any benchmark row is dropped, and the benchmark text is never written here.
+  * every source line is checked against the benchmark (turns + STT transcripts + call scripts);
+    a line too close to any benchmark row is dropped, and the benchmark text is never written here.
+    Four tiers are counted: exact (same normalized words), near (token Jaccard >= 0.8), similar
+    (Jaccard >= 0.5) and ngram (only a shared 6-word sequence). --drop picks the dropped tiers
+    (default: all four). A shared 6-word run is often a stock phrase from the contract's rule examples
+    rather than a copy of a row, so a large generated set may keep that tier (--drop exact,near,similar).
 Variants that whisper garbled past --max-wer are dropped: their labels no longer match the words.
+The cut uses content WER: filler words (um, uh, er, ...) are removed from both sides first, because
+whisper leaves them out and that changes no label. Rows keep both `wer` (raw, comparable with the
+benchmark's stt split) and `wer_content`.
 
 Accepted source rows: {"input", "labels"} (contract), {"input", "output": {"tactics"}},
 {"question", "answer"}, or Distil {"messages": [..., user, assistant]}.
@@ -27,6 +36,7 @@ import re
 import sys
 import tempfile
 import time
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -52,11 +62,32 @@ TRAIN_ROBOTIC = [
     "Rocko (English (UK))", "Kathy", "Albert", "Junior",
 ]
 JACCARD_MAX = 0.5
+NEAR_JACCARD = 0.8  # the coordinator's isolation rule; the guard below it is stricter
+TIERS = ("exact", "near", "similar", "ngram")
 SHARED_NGRAM = 6
 
 
 def _words(s: str) -> list[str]:
     return re.findall(r"[a-z0-9']+", s.lower())
+
+
+FILLERS = re.compile(r"\b(um+|uh+|uhm|erm?|ah+|hmm+|mm+)\b[,.]?", re.IGNORECASE)
+
+
+_TITLES = [(re.compile(r"\bmrs\b\.?", re.IGNORECASE), "missus"), (re.compile(r"\bmr\b\.?", re.IGNORECASE), "mister"),
+           (re.compile(r"\bdr\b\.?", re.IGNORECASE), "doctor")]
+
+
+def speakable(text: str) -> str:
+    """What `say` is given: lowercase titles expanded (it spells "mrs" as M-R-S). The WER reference stays the source."""
+    for rx, word in _TITLES:
+        text = rx.sub(word, text)
+    return text
+
+
+def content_wer(ref: str, hyp: str) -> float:
+    """WER with filler words removed from both sides (whisper drops them; no label depends on them)."""
+    return wer(FILLERS.sub(" ", ref), FILLERS.sub(" ", hyp))
 
 
 def parse_row(row: dict) -> tuple[str, list[str], dict] | None:
@@ -85,28 +116,45 @@ def parse_row(row: dict) -> tuple[str, list[str], dict] | None:
 
 
 class BenchGuard:
-    """Says whether a sentence is too close to any benchmark row. Never exposes benchmark text."""
+    """Says how close a sentence is to the benchmark. Never exposes benchmark text."""
 
     def __init__(self) -> None:
-        texts = [r["input"] for r in load_turns("clean")] + [r["input"] for r in load_turns("stt")]
+        items = [(r["id"], r["input"]) for r in load_turns("clean")] + [(r["id"], r["input"]) for r in load_turns("stt")]
         for c in load_calls():
-            for t in c["turns"]:
+            for i, t in enumerate(c["turns"]):
                 if t["speaker"] == "caller":
-                    texts.append(t["text"])
+                    items.append((f"{c['id']}#{i}", t["text"]))
                     if t.get("stt"):
-                        texts.append(t["stt"]["text"])
-        self._sets = [set(_words(t)) for t in texts]
+                        items.append((f"{c['id']}#{i}", t["stt"]["text"]))
+        self._ids = [i for i, _ in items]
+        self._sets = [set(_words(t)) for _, t in items]
+        self._exact = {" ".join(_words(t)) for _, t in items}
         self._ngrams = set()
-        for t in texts:
+        for _, t in items:
             w = _words(t)
             self._ngrams.update(tuple(w[i:i + SHARED_NGRAM]) for i in range(len(w) - SHARED_NGRAM + 1))
 
-    def too_close(self, text: str) -> bool:
+    def check(self, text: str) -> tuple[str, float, str]:
+        """(tier, max Jaccard, closest benchmark id); tier is ok, exact, near, similar or ngram."""
         w = _words(text)
         s = set(w)
+        best, best_id = 0.0, ""
+        for i, b in zip(self._ids, self._sets):
+            j = len(s & b) / len(s | b) if s | b else 0.0
+            if j > best:
+                best, best_id = j, i
+        if " ".join(w) in self._exact:
+            return "exact", best, best_id
+        if best >= NEAR_JACCARD:
+            return "near", best, best_id
+        if best >= JACCARD_MAX:
+            return "similar", best, best_id
         if any(tuple(w[i:i + SHARED_NGRAM]) in self._ngrams for i in range(len(w) - SHARED_NGRAM + 1)):
-            return True
-        return any(len(s & b) / len(s | b) >= JACCARD_MAX for b in self._sets if s | b)
+            return "ngram", best, best_id
+        return "ok", best, best_id
+
+    def too_close(self, text: str) -> bool:
+        return self.check(text)[0] != "ok"
 
 
 def pick(key: str, voices: list[str]) -> tuple[str, int, float, int]:
@@ -119,8 +167,15 @@ def main() -> int:
     ap.add_argument("source", help="training jsonl (never a benchmark file)")
     ap.add_argument("--name", default="", help="output name (default: source file stem)")
     ap.add_argument("--variants", type=int, default=4, help="voices per sentence (default 4)")
-    ap.add_argument("--max-wer", type=float, default=0.5, help="drop variants whisper garbled more than this")
+    ap.add_argument("--max-wer", type=float, default=0.5,
+                    help="drop variants whose content WER (fillers removed) is above this")
     ap.add_argument("--limit", type=int, default=0, help="first N source rows only")
+    ap.add_argument("--shard-size", type=int, default=0, help="source lines per output shard (0 = one file)")
+    ap.add_argument("--shard", type=int, default=0, help="1-based shard to build (0 = all, one after the other)")
+    ap.add_argument("--isolation-report", default="", help="write per-line isolation results (json) here; "
+                    "keep it outside the repo and away from the model agent")
+    ap.add_argument("--check-only", action="store_true", help="isolation check and shard plan only, no audio")
+    ap.add_argument("--drop", default=",".join(TIERS), help=f"benchmark tiers to drop (default {','.join(TIERS)})")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     if sys.platform != "darwin":
@@ -131,44 +186,85 @@ def main() -> int:
         log.error("refusing a benchmark file as training source: %s", src)
         return 1
 
-    rows, bad = [], 0
-    for line in src.read_text(encoding="utf-8").splitlines():
-        if line.strip():
-            parsed = parse_row(json.loads(line))
-            bad += parsed is None
-            if parsed:
-                rows.append(parsed)
-    seen, uniq = set(), []
-    for text, labels, meta in rows:
-        k = " ".join(_words(text))
-        if k not in seen:
-            seen.add(k)
-            uniq.append((text, labels, meta))
-    dups = len(rows) - len(uniq)
-    if args.limit:
-        uniq = uniq[: args.limit]
+    # Every source line gets a status: ok, unparseable, duplicate, or a dropped benchmark tier.
+    drop = {t for t in args.drop.split(",") if t}
+    if drop - set(TIERS):
+        log.error("--drop takes %s", ",".join(TIERS))
+        return 1
     guard = BenchGuard()
-    keep = [r for r in uniq if not guard.too_close(r[0])]
-    log.info("%d source rows (%d unparseable, %d duplicates); %d dropped as too close to the benchmark; %d used",
-             len(rows) + bad, bad, dups, len(uniq) - len(keep), len(keep))
+    plan: list[dict] = []
+    seen: set[str] = set()
+    for lineno, line in enumerate(src.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        parsed = parse_row(json.loads(line))
+        if parsed is None:
+            plan.append({"line": lineno, "status": "unparseable"})
+            continue
+        text, labels, meta = parsed
+        k = " ".join(_words(text))
+        if k in seen:
+            plan.append({"line": lineno, "status": "duplicate"})
+            continue
+        seen.add(k)
+        tier, jac, bench_id = guard.check(text)
+        plan.append({"line": lineno, "status": tier if tier in drop else "ok", "tier": tier, "text": text,
+                     "labels": labels, "meta": meta, "jaccard": round(jac, 3), "bench_id": bench_id})
+    if args.limit:
+        plan = plan[: args.limit]
+    counts = Counter(p["status"] for p in plan)
+    tiers = Counter(p["tier"] for p in plan if "tier" in p)
+    log.info("%d source lines: %d to speak, %d unparseable, %d duplicates, %d dropped for the benchmark",
+             len(plan), counts["ok"], counts["unparseable"], counts["duplicate"], sum(counts[t] for t in TIERS))
+    log.info("benchmark tiers found (dropped: %s): exact %d, near (Jaccard >= %.1f) %d, similar (>= %.1f) %d, "
+             "ngram (only a shared %d-word run) %d", ",".join(sorted(drop)), tiers["exact"], NEAR_JACCARD,
+             tiers["near"], JACCARD_MAX, tiers["similar"], SHARED_NGRAM, tiers["ngram"])
+    if args.isolation_report:
+        rep = [{k: p[k] for k in ("line", "status", "tier", "jaccard", "bench_id") if k in p}
+               for p in plan if p.get("tier", p["status"]) != "ok"]
+        Path(args.isolation_report).write_text(json.dumps({"source": str(src), "counts": dict(counts),
+                                                           "dropped": rep}, indent=1) + "\n")
+        log.info("isolation report: %s", args.isolation_report)
+
+    size = args.shard_size or len(plan) or 1
+    shards = [plan[i:i + size] for i in range(0, len(plan), size)]
+    name = args.name or src.stem
+    targets = [args.shard] if args.shard else list(range(1, len(shards) + 1))
+    if any(t < 1 or t > len(shards) for t in targets):
+        log.error("--shard must be 1..%d", len(shards))
+        return 1
+    log.info("%d shard(s) of up to %d source lines", len(shards), size)
+    if args.check_only:
+        for i, sh in enumerate(shards, 1):
+            c = Counter(p["status"] for p in sh)
+            log.info("  shard %d: lines %d-%d, %d to speak", i, sh[0]["line"], sh[-1]["line"], c["ok"])
+        return 0
 
     installed = set(available_voices_any())
     voices = [v for v in TRAIN_NATURAL * 3 + TRAIN_ROBOTIC if v in installed and v not in BENCH_VOICES]
     if len(set(voices)) < args.variants:
         log.error("only %d training voices installed, need %d", len(set(voices)), args.variants)
         return 1
-
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    out = OUT_DIR / f"{args.name or src.stem}.jsonl"
-    done = {json.loads(l)["key"] for l in out.read_text().splitlines() if l.strip()} if out.exists() else set()
     model = load_whisper()
+    for t in targets:
+        out = OUT_DIR / (f"{name}_part{t:02d}.jsonl" if args.shard_size else f"{name}.jsonl")
+        build(shards[t - 1], out, model, voices, args.variants, args.max_wer)
+    return 0
+
+
+def build(plan: list[dict], out: Path, model, voices: list[str], variants: int, max_wer: float) -> None:
+    """Speaks every ok line of `plan` in `variants` voices into `out` (appends; skips keys already there)."""
+    done = {json.loads(l)["key"] for l in out.read_text().splitlines() if l.strip()} if out.exists() else set()
+    todo = [p for p in plan if p["status"] == "ok"]
     t0, made, dropped = time.perf_counter(), 0, 0
     with tempfile.TemporaryDirectory(prefix="snitch-stt-train-") as td, out.open("a", encoding="utf-8") as f:
         tmp = Path(td)
-        for n, (text, labels, meta) in enumerate(keep, 1):
+        for n, p in enumerate(todo, 1):
+            text, labels, meta = p["text"], p["labels"], p["meta"]
             sid = hashlib.sha1(text.encode()).hexdigest()[:10]
             used: set[str] = set()
-            for k in range(args.variants):
+            for k in range(variants):
                 key = f"{sid}:{k}"
                 voice, rate, snr, noise_seed = pick(key, voices)
                 j = 0
@@ -178,31 +274,43 @@ def main() -> int:
                 used.add(voice)
                 if key in done:
                     continue
-                audio = phone_line(synthesize_8k(text, voice, rate, tmp), snr, np.random.default_rng(noise_seed))
+                audio = phone_line(synthesize_8k(speakable(text), voice, rate, tmp), snr,
+                                   np.random.default_rng(noise_seed))
                 raw = transcribe(model, audio)
                 del audio
-                w = wer(text, raw)
-                if w > args.max_wer or not raw.strip():
+                w, wc = wer(text, raw), content_wer(text, raw)
+                if wc > max_wer or not raw.strip():
                     dropped += 1
-                    f.write(json.dumps({"key": key, "dropped": True, "wer": round(w, 3)}) + "\n")
+                    f.write(json.dumps({"key": key, "dropped": True, "wer": round(w, 3),
+                                        "wer_content": round(wc, 3)}) + "\n")
                     continue
                 f.write(json.dumps({
                     "key": key, "input": normalize_stt(raw), "labels": labels, "split": "train",
                     "source": "stt_aug", "kind": meta.get("kind", ""), "source_input": text,
-                    "source_origin": meta.get("source", ""),
-                    "stt": {"voice": voice, "rate_wpm": rate, "snr_db": snr, "wer": round(w, 3)},
+                    "source_origin": meta.get("source", ""), "source_line": p["line"],
+                    "stt": {"voice": voice, "rate_wpm": rate, "snr_db": snr, "wer": round(w, 3),
+                            "wer_content": round(wc, 3)},
                 }, ensure_ascii=False) + "\n")
                 made += 1
             if n % 25 == 0:
                 f.flush()
-                log.info("%d/%d sentences, %d rows kept, %d garbled dropped, %.0f s", n, len(keep), made, dropped,
-                         time.perf_counter() - t0)
+                log.info("%s: %d/%d sentences, %d rows kept, %d garbled dropped, %.0f s", out.name, n, len(todo),
+                         made, dropped, time.perf_counter() - t0)
     rows_out = [json.loads(l) for l in out.read_text().splitlines() if l.strip()]
     kept = [r for r in rows_out if not r.get("dropped")]
-    log.info("wrote %s: %d rows kept, %d dropped (WER > %.2f), mean WER %.3f, %.0f s",
-             out.relative_to(REPO), len(kept), len(rows_out) - len(kept), args.max_wer,
-             float(np.mean([r["stt"]["wer"] for r in kept])) if kept else 0.0, time.perf_counter() - t0)
-    return 0
+    c = Counter(p["status"] for p in plan)
+    summary = {
+        "file": str(out.relative_to(REPO)), "source_lines": [plan[0]["line"], plan[-1]["line"]],
+        "sentences": len(todo), "rows": len(kept), "garbled_dropped": len(rows_out) - len(kept),
+        "max_wer_content": max_wer,
+        "mean_wer": round(float(np.mean([r["stt"]["wer"] for r in kept])), 3) if kept else None,
+        "mean_wer_content": round(float(np.mean([r["stt"].get("wer_content", r["stt"]["wer"]) for r in kept])), 3)
+        if kept else None,
+        "sentences_covered": len({r["key"].split(":")[0] for r in kept}),
+        "isolation_dropped": sum(c[t] for t in TIERS), "duplicates": c["duplicate"],
+        "unparseable": c["unparseable"], "seconds": round(time.perf_counter() - t0),
+    }
+    log.info("SHARD_SUMMARY %s", json.dumps(summary))
 
 
 def available_voices_any() -> list[str]:
