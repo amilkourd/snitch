@@ -1,5 +1,12 @@
 # STT run log
 
+**Result (2026-11-29 01:10):** fine-tuned whisper small.en (`ft-small-v1`) cuts WER on the
+benchmark's phone-call turns from 0.137 (stock base.en, today's live model) to **0.045** (-67 %),
+reads **100 %** of held-out spoken OTP codes (stock: 85 %), is better on real German-accented
+phone speech (0.283 -> 0.141; 0.188 -> 0.141 when stock's runaway lines are capped) and keeps general clean English intact (LibriSpeech 0.041 -> 0.030).
+On the Apple GPU (MPS) it needs 0.11 s per turn. **Recommendation: use it in the live path**
+(details at the end). Fallback without MPS: `ft-base-v3`, same speed as stock base.en, WER 0.086.
+
 Goal: a whisper that transcribes dirty phone-call audio better than stock `base.en`, small enough
 for the laptop (live path, CPU int8), proven on held-out audio. Keep it only if it wins.
 
@@ -32,7 +39,7 @@ own hand-written lines.
 
 ### 2026-11-28 22:00 - stock base.en baselines (free, local)
 
-Pre-digit-join numbers (first pass; re-run below with the final normalizer):
+First pass, before two scoring fixes (digit runs, codes); the final, rescored numbers are at the end of this log:
 
 | model | bench_turns | bench_calls | bench_clean | digits WER | codes right | p50 latency |
 |---|---|---|---|---|---|---|
@@ -208,3 +215,167 @@ large-v3 on every clean TTS clip vs its target. `say` (first 4,000 lines): mean 
 40 steps of base.en on an H100, saved, converted, and loaded by faster-whisper from a path. Found
 and fixed: the ctranslate2 4.5 wheel cannot load in Modal's sandbox; conversion now runs in its
 own CPU image with ctranslate2 4.9.1 (the laptop's version) and transformers 4.57.
+
+### 2026-11-28 23:00 - fine-tuning runs (Modal H100)
+
+All runs: 3 epochs, batch 64, 900 steps, warmup 150, linear decay, bf16, SpecAugment (time and
+feature masks 5 %), dropout 0.05, best checkpoint by validation WER. Training mix per epoch:
+3,718 `say` + 7,378 ElevenLabs (3,689 x 2) + 4,160 LibriSpeech + 3,949 VoxPopuli = 19,205
+utterances, each through a fresh random phone line (`channel.py`). Validation: 413 held-out
+corpus lines + real utterances (lines never trained on, same distribution), fixed degradation.
+`real_clean` = share of real-speech examples left clean (TTS stays at 12 %).
+
+| run | base | lr | real_clean | H100 train min | val WER stock -> fine-tuned |
+|---|---|---|---|---|---|
+| ft-base-v1 | base.en | 2.5e-5 | 0.12 | 5.8 | 0.197 -> 0.091 |
+| ft-base-v2 | base.en | 2.5e-5 | 0.35 | 4.5 | 0.197 -> 0.093 |
+| ft-base-v3 | base.en | 1.25e-5 | 0.35 | 4.6 | 0.197 -> 0.096 |
+| ft-small-v1 | small.en | 1.25e-5 | 0.12 | 9.3 | 0.126 -> 0.059 |
+| ft-small-v2 | small.en | 1e-5 | 0.35 | 9.3 | 0.126 -> 0.060 |
+
+GPU quick-compare on the held-out sets (HF fp16, greedy, no live-path filters; used only to rank
+checkpoints, the decision uses the laptop numbers below):
+
+| model | bench_turns | bench_calls | bench_clean | digits | eleven_eval_phone | vox_german_phone | vox_german | libri_clean | libri_clean_phone |
+|---|---|---|---|---|---|---|---|---|---|
+| stock base.en | 0.149 | 0.119 | 0.081 | 0.238 | 0.030 | 0.176 | 0.176 | 0.038 | 0.123 |
+| ft-base-v1 | 0.095 | 0.087 | 0.046 | 0.132 | 0.021 | 0.163 | 0.166 | 0.051 | 0.066 |
+| ft-base-v2 | 0.098 | 0.084 | 0.047 | 0.142 | 0.019 | 0.165 | 0.159 | 0.046 | 0.069 |
+| ft-base-v3 | 0.088 | 0.079 | 0.040 | 0.156 | 0.016 | 0.154 | 0.156 | 0.042 | 0.067 |
+| stock small.en | 0.092 | 0.070 | 0.047 | 0.174 | 0.018 | 0.171 | 0.158 | 0.028 | 0.043 |
+| ft-small-v1 | 0.049 | 0.040 | 0.032 | 0.113 | 0.010 | 0.141 | 0.124 | 0.030 | 0.042 |
+| ft-small-v2 | 0.047 | 0.037 | 0.028 | 0.113 | 0.008 | 0.140 | 0.126 | 0.031 | 0.041 |
+
+ft-base-v1 regressed on clean LibriSpeech (0.038 -> 0.051): 88 % of its training audio was
+phone-degraded. Keeping 35 % of real speech clean and halving the learning rate (v3) brings it
+back to 0.042. small.en shows no such regression even in v1.
+
+Note on scoring (2026-11-29 00:15): whisper's normalizer turns "1-1-6-1" into "one one 6 one" and
+"0018" into "18", so correct code readouts were scored as errors. Fixed in `eval_wer.py` (codes
+protected during normalization; code accuracy reads digits from the raw text) and every local
+result was rescored from its saved hypotheses (`--rescore`). The GPU table above predates the fix,
+so its digit column is inflated for all models alike.
+
+### 2026-11-29 00:30-01:10 - final eval on the laptop (live-path decoding)
+
+faster-whisper, beam 1, temperature 0, server/stt.py's no-speech and hallucination filters,
+4 CPU threads, int8 (unless noted), machine shared with the other agents (load ~6). All sets are
+held out (see the eval-set table at the top). "stock+prompt" = `initial_prompt` with domain words,
+"stock+hotwords" = faster-whisper `hotwords`; `ft-small-v1-mps` = the same model on the Apple GPU
+(float16). ft-base-v2 was only ranked on the GPU (it was between v1 and v3).
+
+Held-out, phone channel (WER):
+
+| model | bench_turns | bench_calls | eleven_eval_phone | vox_german_phone | vox_accented_phone | libri_clean_phone |
+|---|---|---|---|---|---|---|
+| stock | 0.137 | 0.101 | 0.022 | 0.283 | 0.239 | 0.071 |
+| stock+prompt | 0.129 | 0.112 | 0.022 | 0.201 | 0.202 | 0.073 |
+| stock+hotwords | 0.141 | 0.115 | 0.028 | 0.239 | 0.206 | 0.070 |
+| stock-small | 0.090 | 0.066 | 0.014 | 0.167 | 0.207 | 0.041 |
+| ft-base-v1 | 0.096 | 0.088 | 0.015 | 0.162 | 0.172 | 0.068 |
+| ft-base-v3 | 0.086 | 0.065 | 0.014 | 0.158 | 0.171 | 0.069 |
+| ft-small-v1 | 0.045 | 0.041 | 0.007 | 0.141 | 0.150 | 0.043 |
+| ft-small-v2 | 0.046 | 0.042 | 0.005 | 0.136 | 0.152 | 0.041 |
+| ft-small-v1-mps | 0.045 | 0.041 | 0.007 | 0.142 | 0.149 | 0.042 |
+
+Clean speech, no phone line (WER):
+
+| model | bench_clean | libri_clean | eleven_eval | vox_german | vox_accented |
+|---|---|---|---|---|---|
+| stock | 0.074 | 0.041 | 0.011 | 0.143 | 0.156 |
+| stock+prompt | 0.129 | 0.043 | 0.014 | 0.179 | 0.190 |
+| stock+hotwords | 0.071 | 0.042 | 0.015 | 0.223 | 0.249 |
+| stock-small | 0.108 | 0.029 | 0.010 | 0.156 | 0.172 |
+| ft-base-v1 | 0.050 | 0.049 | 0.008 | 0.172 | 0.150 |
+| ft-base-v3 | 0.044 | 0.045 | 0.007 | 0.132 | 0.146 |
+| ft-small-v1 | 0.033 | 0.030 | 0.005 | 0.126 | 0.136 |
+| ft-small-v2 | 0.028 | 0.030 | 0.003 | 0.124 | 0.131 |
+| ft-small-v1-mps | 0.029 | 0.032 | 0.005 | 0.124 | 0.136 |
+
+Same, each line's errors capped at its length (one runaway line can't dominate):
+
+| model | bench_turns | bench_calls | eleven_eval_phone | vox_german_phone | vox_accented_phone | libri_clean_phone | bench_clean | libri_clean | eleven_eval | vox_german | vox_accented | runaway lines |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| stock | 0.137 | 0.101 | 0.022 | 0.188 | 0.195 | 0.071 | 0.075 | 0.041 | 0.012 | 0.142 | 0.153 | 7 |
+| stock+prompt | 0.129 | 0.112 | 0.022 | 0.200 | 0.201 | 0.073 | 0.072 | 0.043 | 0.014 | 0.179 | 0.189 | 3 |
+| stock+hotwords | 0.140 | 0.115 | 0.028 | 0.217 | 0.205 | 0.070 | 0.071 | 0.041 | 0.015 | 0.223 | 0.222 | 4 |
+| stock-small | 0.089 | 0.066 | 0.014 | 0.167 | 0.206 | 0.041 | 0.051 | 0.029 | 0.010 | 0.156 | 0.171 | 3 |
+| ft-base-v1 | 0.096 | 0.088 | 0.015 | 0.162 | 0.171 | 0.068 | 0.050 | 0.049 | 0.008 | 0.135 | 0.149 | 3 |
+| ft-base-v3 | 0.086 | 0.065 | 0.014 | 0.157 | 0.169 | 0.069 | 0.044 | 0.045 | 0.007 | 0.131 | 0.145 | 3 |
+| ft-small-v1 | 0.046 | 0.041 | 0.007 | 0.141 | 0.149 | 0.043 | 0.033 | 0.030 | 0.005 | 0.125 | 0.135 | 2 |
+| ft-small-v2 | 0.046 | 0.042 | 0.005 | 0.136 | 0.150 | 0.041 | 0.028 | 0.030 | 0.003 | 0.124 | 0.129 | 2 |
+| ft-small-v1-mps | 0.045 | 0.041 | 0.007 | 0.141 | 0.148 | 0.041 | 0.029 | 0.032 | 0.005 | 0.123 | 0.135 | 2 |
+
+Digits (OTP) and CPU latency per turn (bench_turns, mean audio 4.7 s):
+
+| model | digit WER | codes right | p50 latency (s) | p95 latency (s) | real-time factor |
+|---|---|---|---|---|---|
+| stock | 0.190 | 85.0% | 0.24 | 0.26 | 0.050 |
+| stock+prompt | 0.177 | 82.5% | 0.25 | 0.28 | 0.054 |
+| stock+hotwords | 0.196 | 84.2% | 0.24 | 0.26 | 0.052 |
+| stock-small | 0.136 | 95.0% | 0.82 | 0.88 | 0.175 |
+| ft-base-v1 | 0.079 | 95.0% | 0.23 | 0.26 | 0.050 |
+| ft-base-v3 | 0.091 | 93.3% | 0.24 | 0.27 | 0.051 |
+| ft-small-v1 | 0.044 | 100.0% | 0.81 | 0.86 | 0.173 |
+| ft-small-v2 | 0.053 | 97.5% | 0.82 | 0.87 | 0.175 |
+| ft-small-v1-mps | 0.045 | 100.0% | 0.11 | 0.13 | 0.023 |
+
+Latency per turn (`stt/latency.py`, 80 benchmark turns, mean 4.8 s of audio; whisper pads every
+turn to 30 s, so the time barely depends on turn length):
+
+| model | device | p50 per turn | p95 per turn | end-to-end p95 (600 ms endpointing + p95) |
+|---|---|---|---|---|
+| base.en | cpu int8 | 0.23 s | 0.25 s | 0.85 s |
+| base.en | mps float16 | 0.05 s | 0.05 s | 0.65 s |
+| base.en | mps int8_float16 | 0.04 s | 0.06 s | 0.66 s |
+| ft-base-v3 | cpu int8 | 0.24 s | 0.26 s | 0.86 s |
+| ft-base-v3 | mps float16 | 0.05 s | 0.05 s | 0.65 s |
+| ft-base-v3 | mps int8_float16 | 0.05 s | 0.05 s | 0.65 s |
+| ft-small-v1 | cpu int8 | 0.84 s | 0.89 s | 1.49 s |
+| ft-small-v1 | mps float16 | 0.11 s | 0.13 s | 0.73 s |
+| ft-small-v1 | mps int8_float16 | 0.11 s | 0.13 s | 0.73 s |
+
+Target was < 1.5 s per turn including endpointing: small.en on CPU just meets it (1.49 s at
+p95, with no headroom once the tagger runs on the same laptop); on MPS it is 0.73 s. MPS keeps
+the accuracy (table above: same WER, 100 % codes).
+
+Domain words in the benchmark turns, written correctly (stock base.en -> ft-small-v1): Commerzbank
+0/4 -> 3/4, PIN 2/4 -> 4/4, Europol 0/2 -> 2/2, Stadtwerke 0/2 -> 2/2, photoTAN 0/1 -> 1/1,
+Deutsche Bank 0/1 -> 1/1, Sparkasse 0/6 -> 1/6, AnyDesk 0/1 -> 0/1. Sparkasse stays hard: the
+benchmark's English TTS voices pronounce it in ways none of the training voices did ("Farsi
+branch", "parka"); a German caller says it natively, which only the real-voice test (e) can show.
+Hypotheses per line are in `stt/data/eval_out/` (gitignored: they contain benchmark text).
+
+Runaway lines (hypothesis > 2x the reference, mostly repetition loops of the temperature-0 live
+decoding): stock base.en 7, fine-tuned 2-3. A cheap guard in server/stt.py would remove most of the
+rest (`repetition_penalty` / `no_repeat_ngram_size`, or drop turns that compress too well).
+
+## Cost
+
+- ElevenLabs: 370,446 credits (table above).
+- Modal: about 2 H100-hours in total (real-speech labelling 5 min, TTS QC 5 min, smoke run,
+  five training runs of 5-9 min each plus data loading, four quick-compare rounds) plus CPU
+  containers for conversion and eval-set prep. Roughly $8-10 at Modal's list price; this is an
+  estimate from the run times, not read from billing.
+- Laptop: `say` rendering of 5,000 lines (4,000 used), eval runs, 4 threads at a time.
+
+## Recommendation for the live path
+
+1. **Use `ft-small-v1`:** `WHISPER_MODEL=<abs path>/stt/models/ft-small-v1` (gitignored; copy the
+   folder or fetch it from the Modal Volume, see README). `server/config.py` already reads
+   `WHISPER_MODEL`, so nothing else is needed for CPU int8.
+2. **Run it on MPS if the functions agent can add a device switch** to server/stt.py (today it
+   hard-codes `device="cpu"`): `device="mps", compute_type="float16"` gives 0.11 s per turn with
+   the same accuracy. MPS in CTranslate2 is marked experimental: test it in the live server
+   (one long call) before the demo.
+3. **Without MPS and with the tagger on the same CPU, use `ft-base-v3`** (CPU int8, 0.24 s per
+   turn, bench WER 0.086 vs stock 0.137, codes 93 %), or ft-small-v1 on CPU if a test call shows
+   the turns arrive in time.
+4. Keep the frozen benchmark's `stt` split on stock base.en (contract); the benchmark agent can
+   add `stt_ft` with ft-small-v1.
+5. Don't turn on `initial_prompt` or `hotwords` with the stock model: the prompt nearly doubles
+   clean-speech WER (0.074 -> 0.129), hotwords make accented speech worse (0.143 -> 0.223).
+
+Not done yet: (e) the user's own voice. `stt/record.py` records 30 lines on the laptop mic and
+builds `user_rec` / `user_rec_phone`; then `stt/eval_wer.py --sets user_rec,user_rec_phone` for
+stock, ft-base-v3 and ft-small-v1.

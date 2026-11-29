@@ -1,0 +1,74 @@
+[
+ {
+  "model": "base.en",
+  "device": "cpu",
+  "compute_type": "int8",
+  "p50_s": 0.233,
+  "p95_s": 0.247,
+  "e2e_p95_s": 0.847
+ },
+ {
+  "model": "base.en",
+  "device": "mps",
+  "compute_type": "float16",
+  "p50_s": 0.046,
+  "p95_s": 0.054,
+  "e2e_p95_s": 0.654
+ },
+ {
+  "model": "base.en",
+  "device": "mps",
+  "compute_type": "int8_float16",
+  "p50_s": 0.045,
+  "p95_s": 0.056,
+  "e2e_p95_s": 0.656
+ },
+ {
+  "model": "stt/models/ft-base-v3",
+  "device": "cpu",
+  "compute_type": "int8",
+  "p50_s": 0.241,
+  "p95_s": 0.261,
+  "e2e_p95_s": 0.861
+ },
+ {
+  "model": "stt/models/ft-base-v3",
+  "device": "mps",
+  "compute_type": "float16",
+  "p50_s": 0.046,
+  "p95_s": 0.054,
+  "e2e_p95_s": 0.654
+ },
+ {
+  "model": "stt/models/ft-base-v3",
+  "device": "mps",
+  "compute_type": "int8_float16",
+  "p50_s": 0.046,
+  "p95_s": 0.054,
+  "e2e_p95_s": 0.654
+ },
+ {
+  "model": "stt/models/ft-small-v1",
+  "device": "cpu",
+  "compute_type": "int8",
+  "p50_s": 0.838,
+  "p95_s": 0.887,
+  "e2e_p95_s": 1.487
+ },
+ {
+  "model": "stt/models/ft-small-v1",
+  "device": "mps",
+  "compute_type": "float16",
+  "p50_s": 0.11,
+  "p95_s": 0.129,
+  "e2e_p95_s": 0.729
+ },
+ {
+  "model": "stt/models/ft-small-v1",
+  "device": "mps",
+  "compute_type": "int8_float16",
+  "p50_s": 0.109,
+  "p95_s": 0.129,
+  "e2e_p95_s": 0.729
+ }
+]

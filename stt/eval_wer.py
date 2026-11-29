@@ -225,6 +225,7 @@ def main() -> int:
     ap.add_argument("--sets", default=DEFAULT_SETS)
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--compute-type", default="int8")
+    ap.add_argument("--device", default="cpu", help="cpu (live path today) or mps (Apple GPU, float16)")
     ap.add_argument("--rescore", action="store_true", help="only recompute metrics from saved hypotheses")
     args = ap.parse_args()
     if args.rescore:
@@ -237,13 +238,13 @@ def main() -> int:
     from faster_whisper import WhisperModel
 
     t0 = time.perf_counter()
-    model = WhisperModel(args.model, device="cpu", compute_type=args.compute_type,
+    model = WhisperModel(args.model, device=args.device, compute_type=args.compute_type,
                          cpu_threads=args.threads, num_workers=1)
     run = make_decoder(model, 5 if args.bench_decode else args.beam, args.prompt, args.bench_decode)
     run(np.zeros(8000, dtype=np.float32))  # warm-up
     log.info("loaded %s in %.1fs", args.model, time.perf_counter() - t0)
 
-    out = {"name": args.name, "model": args.model, "beam": 5 if args.bench_decode else args.beam,
+    out = {"name": args.name, "model": args.model, "device": args.device, "beam": 5 if args.bench_decode else args.beam,
            "prompt": args.prompt, "bench_decode": args.bench_decode, "compute_type": args.compute_type,
            "threads": args.threads, "sets": {}}
     HYP_DIR.mkdir(parents=True, exist_ok=True)
