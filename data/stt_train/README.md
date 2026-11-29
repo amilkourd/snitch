@@ -30,6 +30,7 @@ um/uh removed from both sides); rows carry `wer` and `wer_content`, and `source_
 | 02 | 501-1000 | 456 (44 dropped for the benchmark) | 526 | 386 | 0.236 (0.232) |
 | 03 | 1001-1500 | 442 (57 dropped for the benchmark, 1 duplicate) | 506 | 378 | 0.238 (0.235) |
 | 04 | 1501-2000 | 443 (57 dropped for the benchmark) | 491 | 395 | 0.236 (0.232) |
+| 05 | 2001-2500 | 440 (60 dropped for the benchmark) | 485 | 395 | 0.244 (0.240) |
 
 Every row carries `stt.wer`: filter tighter (e.g. `wer <= 0.4`) if the noisiest rows hurt training.
 
