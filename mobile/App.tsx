@@ -4,14 +4,14 @@
  */
 
 import React, {useEffect, useState} from 'react';
-import {Linking, Pressable, StatusBar, StyleSheet, Text, View} from 'react-native';
+import {Alert, Linking, Pressable, StatusBar, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import {engine} from './src/engine';
 import {relay} from './src/relay/RelayClient';
 import {OmaScreen} from './src/screens/OmaScreen';
 import {SettingsScreen} from './src/screens/SettingsScreen';
 import {AutoRun, TestScreen} from './src/screens/TestScreen';
-import {loadSettings, phoneUrl} from './src/settings';
+import {loadSettings, parseConnectLink, phoneUrl, saveSettings} from './src/settings';
 
 type Tab = 'oma' | 'test' | 'settings';
 const TABS: Array<[Tab, string]> = [
@@ -26,8 +26,26 @@ export default function App() {
 
   // snitchphone://bench-all or snitchphone://bench start a benchmark on the Test screen, so a run
   // on the iPhone can be started from the Mac: xcrun devicectl device process launch --payload-url
+  // snitchphone://connect?url=...&token=... pairs the app with a server (QR code from
+  // scripts/pair_qr.py, scanned with the iPhone camera): it asks before saving, so a random web page
+  // can't point Oma's app at another server.
   useEffect(() => {
     const handle = (url: string | null | undefined) => {
+      const pair = url ? parseConnectLink(url) : null;
+      if (pair) {
+        Alert.alert('Connect Snitch?', `Use the Snitch server at\n${phoneUrl(pair.url)}`, [
+          {text: 'Cancel', style: 'cancel'},
+          {
+            text: 'Connect',
+            onPress: async () => {
+              await saveSettings(pair);
+              relay.start(phoneUrl(pair.url), pair.token);
+              setTab('oma');
+            },
+          },
+        ]);
+        return;
+      }
       const m = url?.match(/^snitchphone:\/\/(bench-all|bench)\b/);
       if (m) {
         setTab('test');

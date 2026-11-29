@@ -43,3 +43,22 @@ export function phoneUrl(input: string): string {
   }
   return u;
 }
+
+/** snitchphone://connect?url=<server>&token=<PHONE_TOKEN> -> settings, or null. */
+export function parseConnectLink(link: string): RelaySettings | null {
+  const m = link.match(/^snitchphone:\/\/connect\?(.*)$/);
+  if (!m) {
+    return null;
+  }
+  const params: Record<string, string> = {};
+  for (const part of m[1].split('&')) {
+    const i = part.indexOf('=');
+    if (i > 0) {
+      params[decodeURIComponent(part.slice(0, i))] = decodeURIComponent(part.slice(i + 1).replace(/\+/g, ' '));
+    }
+  }
+  if (!params.url) {
+    return null;
+  }
+  return {url: params.url, token: params.token ?? ''};
+}
