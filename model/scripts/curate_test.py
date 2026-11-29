@@ -113,6 +113,19 @@ DEBATABLE = {
 }
 
 
+# Rows from real (legitimate) callers: look-alikes, family, services, warnings, small talk. The
+# rest are scam turns. Marked by hand on 2026-11-29 for the look-alike false-alarm rate (the
+# benchmark's measure: share of real turns where the model adds a tactic the gold lacks).
+REAL = {
+    "full-1": {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 16, 17, 18, 19, 26, 27, 28, 29, 30, 31, 32, 44, 45,
+               46, 47, 52, 55, 56, 58, 60, 61, 62, 66, 67, 68, 69, 77, 81, 82, 83, 84, 85, 89, 90, 91, 92,
+               104, 105, 109, 110, 111, 112, 116, 117, 119, 120, 123, 127, 133, 134, 135, 143, 147, 149,
+               171, 174},
+    "full-2": {10, 12, 13, 14, 15, 19, 20, 21, 22, 53, 54, 55, 56, 66, 68, 70, 81, 82, 83, 84, 85, 86,
+               87, 106},
+}
+
+
 def load(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
@@ -153,6 +166,7 @@ def main() -> None:
             contract_rows.append({"input": text, "labels": labels, "split": "internal_test",
                                   "source": f"kimi-k3.1-pro/{run}/{i}",
                                   "style": "stt" if is_stt(text) else "clean",
+                                  "kind": "real" if i in REAL[run] else "scam",
                                   "debatable": DEBATABLE.get((run, i))})
     (out_dir / "test.jsonl").write_text("".join(json.dumps(r) + "\n" for r in distil_rows))
     (out_dir / "test_labels.jsonl").write_text("".join(json.dumps(r) + "\n" for r in contract_rows))

@@ -6,11 +6,12 @@
 # latency (0.6B: 241 -> 110 ms p50 per turn on an M5 Max).
 #
 #   bash model/serve.sh            # start :8001 and :8002
-#   bash model/serve.sh extra      # also start the comparison ports :8003-:8005 (coordinator's list)
-#   bash model/serve.sh stop       # stop every port this script starts (8001-8005)
+#   bash model/serve.sh extra      # also start the comparison ports :8003-:8007 (coordinator's list)
+#   bash model/serve.sh stop       # stop every port this script starts (8001-8007)
 #
 # Comparison ports (EXTRA_* override the files):
 #   :8003 LFM2.5-350M student M12 (E2)      :8004 LFM2.5-350M base      :8005 Qwen3-0.6B student M13 (E2)
+#   :8006 LFM2.5-350M student M14 (E3, "v3")                            :8007 Qwen3-0.6B student M15 (E3)
 #
 # Override the models with FT_GGUF=... BASE_GGUF=... and the binary with LLAMA_SERVER=...
 set -euo pipefail
@@ -23,10 +24,12 @@ BASE_GGUF=${BASE_GGUF:-$ART/gguf/base.gguf}
 EXTRA_LFM_GGUF=${EXTRA_LFM_GGUF:-$ART/gguf/snitch-lfm350m-v2-3.gguf}
 EXTRA_LFM_BASE_GGUF=${EXTRA_LFM_BASE_GGUF:-$ART/gguf/base-LFM2.5-350M-Q8_0.gguf}
 EXTRA_QWEN_GGUF=${EXTRA_QWEN_GGUF:-$ART/gguf/snitch-0.6b-v2-3.gguf}
+EXTRA_LFM_V3_GGUF=${EXTRA_LFM_V3_GGUF:-$ART/gguf/snitch-lfm350m-v3.gguf}
+EXTRA_QWEN_V3_GGUF=${EXTRA_QWEN_V3_GGUF:-$ART/gguf/snitch-0.6b-v3.gguf}
 mkdir -p "$ART/logs"
 
 stop() {
-  for port in 8001 8002 8003 8004 8005; do
+  for port in 8001 8002 8003 8004 8005 8006 8007; do
     pid=$(lsof -ti "tcp:$port" -sTCP:LISTEN 2>/dev/null || true)
     if [ -n "$pid" ]; then kill "$pid" && echo "stopped :$port (pid $pid)"; fi
   done
@@ -55,4 +58,6 @@ if [ "${1:-start}" = extra ]; then
   start "$EXTRA_LFM_GGUF" 8003 lfm350m-e2
   start "$EXTRA_LFM_BASE_GGUF" 8004 lfm350m-base
   start "$EXTRA_QWEN_GGUF" 8005 qwen0.6b-e2
+  start "$EXTRA_LFM_V3_GGUF" 8006 lfm350m-v3
+  start "$EXTRA_QWEN_V3_GGUF" 8007 qwen0.6b-v3
 fi

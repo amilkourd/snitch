@@ -1,0 +1,21 @@
+{
+ "total": 7159,
+ "e3": {
+  "in": 4896,
+  "leak": 0,
+  "duplicate": 0,
+  "kept": 4896
+ },
+ "v4_hard_negatives": {
+  "in": 1372,
+  "leak": 99,
+  "duplicate": 0,
+  "kept": 1273
+ },
+ "stt_shards_all": {
+  "in": 2036,
+  "leak": 0,
+  "duplicate": 1046,
+  "kept": 990
+ }
+}

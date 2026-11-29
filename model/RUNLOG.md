@@ -3,7 +3,7 @@
 Entry: C (a task, seed rows only, no real data)   ·   Backend: CLI (distil 0.43.0)
 Task type: question-answering, JSON answer (`output_is_json: true`)   ·   Teacher: zai.glm-5.3-low-thinking   ·   Test-row teacher: moonshotai.kimi-k3.1-pro-low-thinking   ·   Students: Qwen3-0.6B, LFM2.5-350M (added by the coordinator); Qwen3-1.7B dropped by the user after iteration 1 (the coordinator later relayed "hard train all of them"; asked to confirm)
 Metric: exact match of the 10-key JSON (`binary` on the platform) as primary, plus per-label P/R/F1 and micro-F1 computed by `model/scripts/score.py` from the predictions files · Secondary: `llm-as-a-judge` graded (matching keys / 10) · Judge: zai.glm-5.3-low-thinking, rubric in job_description.json
-Budget: unlimited Distil credits (coordinator brief); the account shows $200.00 and has not moved after the jobs below, so the prices are the dry-run estimates   ·   Spent (dry-run prices): $86.30 · balance $195.31 at 2026-11-29 00:45 (charges do post)
+Budget: unlimited Distil credits (coordinator brief); the account shows $200.00 and has not moved after the jobs below, so the prices are the dry-run estimates   ·   Spent (dry-run prices): $89.48 · balance $195.31 at 2026-11-29 00:45 (charges do post)
 Review thresholds: every test row read by hand (no team review available; the agent reviews for the coordinator) · smoke rows read by hand (blind review skipped for speed, distil-hackathon)
 Run sizes: smoke 128 rows (test smokes 32 to 64), first train set 1,500 rows, top-up 300 to 700 rows
 Scope: model/use-case.md · Coverage table: § Log, 2026-11-28 test set
@@ -150,8 +150,10 @@ Cycle-1 models re-scored on test v2 (same predictions files):
 | v2-2 | same | 5 epochs | E1 | M11 Qwen3-0.6B 3ecbd864 | 0.824 | 0.952 | 0.800 / 0.851 | 0.96 | +0.018 vs M9 | 1.56 | yes (Qwen line) |
 | v2-3 | STT input is the weakest group; E1 touches the benchmark | leak filter (−317 rows) + 561 whisper-noised rows from the benchmark agent | E2 39e56aec (3,641 rows) | **M12 LFM2.5-350M b9923121**, 3 epochs | 0.838 | 0.953 | 0.817 / 0.861 | 0.98 | −0.014 vs M8 (noise) | 0.87 | **yes: final LFM** (leak-free) |
 | v2-3 | same | same | E2 | **M13 Qwen3-0.6B ae37e695**, 5 epochs | 0.838 | 0.955 | 0.826 / 0.851 | 0.98 | +0.014 vs M11 | 1.45 | yes (served on :8005) |
-| v3 | the benchmark's error patterns: indirect urgency, drop-off pickups, claims_official false alarms; whisper STT first; leak guard on every row | E2 minus 11 paraphrase rows + 786 v3 rows + 1,041 whisper rows (shards 1–2) | **E3 69034678 (4,896 rows, 0 blocklist hits)** | **M14 LFM2.5-350M d5fec860**, 3 epochs | 0.843 | 0.952 | 0.817 / 0.871 | 0.99 | +0.005 vs M12 (noise); claims_official F1 0.84 → 0.92 | 0.16 + 1.76 | yes: latest LFM |
-| v3 | same | same | E3 | **M15 Qwen3-0.6B bea51501**, 5 epochs | 0.833 | 0.950 | 0.817 / 0.851 | 0.98 | −0.005 vs M13 (noise); claims_official F1 0.84 → 0.90 | 0.26 | yes: latest Qwen |
+| v3 | the benchmark's error patterns: indirect urgency, drop-off pickups, claims_official false alarms; whisper STT first; leak guard on every row | E2 minus 11 paraphrase rows + 786 v3 rows + 1,041 whisper rows (shards 1–2) | **E3 69034678 (4,896 rows, 0 blocklist hits)** | **M14 LFM2.5-350M d5fec860**, 3 epochs | 0.843 | 0.952 | 0.817 / 0.871 | 0.99 | +0.005 vs M12 (noise); claims_official F1 0.84 → 0.92 | 0.16 + 1.76 | history (FA worse than E2) |
+| v3 | same | same | E3 | **M15 Qwen3-0.6B bea51501**, 5 epochs | 0.833 | 0.950 | 0.817 / 0.851 | 0.98 | −0.005 vs M13 (noise); claims_official F1 0.84 → 0.90 | 0.26 | history (FA worse than E2) |
+| v4 | look-alike false alarms (benchmark: LFM E2 17%; own test: E3 raised FA through urgency on time words) | +1,273 hard negatives + 990 whisper rows (shards 3–4) | **E4 8b15e9de (7,159 rows, 0 blocklist hits)** | M16 LFM2.5-350M ece69895, 3 epochs | | | | | | 0.23 + 2.57 | |
+| v4 | same | same | E4 | M17 Qwen3-0.6B 72a531f2, 5 epochs | | | | | | 0.38 | |
 
 ## Ledger, test set v1 (model/dataset/test before the contract 85a61f9 fixes, 216 rows)
 Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact, training not measured · Base 0.130 exact / 0.225 micro-F1 (Qwen3-0.6B) · closed = (score − base) / (target − base), on exact match
@@ -380,3 +382,28 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
   Q8_0: LFM v3 `snitch-lfm350m-v3.gguf` (07d348ed5918) 0.847 / 0.955, Qwen v3
   `snitch-0.6b-v3.gguf` (f873c555867e) 0.829 / 0.948; latency not comparable this time (load
   average 25 from the other agents' jobs). Not served on a fixed port yet: asked the coordinator.
+- 2026-11-29 · Benchmark on E2 (coordinator; leak-free view, live STT chain): LFM E2 micro-F1
+  0.89 / 80 ms, Qwen E2 0.87 / 112 ms; look-alike false-alarm rate LFM 17–18%, Qwen 13–14%, cycle-1
+  it4 10%. New target (Update 5 of the benchmark note): look-alike FA ≤ 10% with recall kept
+  (micro recall ≥ 0.90, warn recall ≥ 0.85); LFM first. :8006 / :8007 now serve E3 (v3) LFM / Qwen
+  (sha1 07d348ed5918 / f873c555867e) as history.
+- 2026-11-29 · False alarms on the internal test. Each test row now carries `kind` (92 real:
+  look-alikes, family, services, warnings, small talk; 124 scam; marked by hand in
+  `curate_test.py` REAL). `score.py` reports the benchmark's measure: the share of real rows
+  where the model adds a tactic gold lacks, overall and on STT-style real rows (n=47), plus micro
+  recall. Platform predictions: teacher 5.4% / 6.5%; it4 6.5%; LFM E2 7.6% (STT 10.6%); LFM E3
+  8.7% (STT 14.9%); Qwen E2 5.4% (4.3%); Qwen E3 7.6% (10.6%). **E3 is better on exact but worse
+  on false alarms, so it does not ship.** Cause: urgency on harmless time words ("this
+  afternoon", running late, a train time), taught by E3's indirect-deadline rows (LFM E3 adds
+  urgency on 6 real rows, E2 on 2).
+- 2026-11-29 · Hard negatives (settings_v4, train set E4): real banks with no request (wrong-PIN
+  blocks, PIN letters), doctors, nurses, care staff and pharmacies with good or neutral news,
+  insurers, utilities and landlords, a friend's family chat, prices and lottery talk, family with
+  small requests, shops and the post office, third-person letters, visits where nothing is taken,
+  scam warnings, harmless turns full of times and days, and one secrecy value (LFM's weakest
+  recall). The first submission lacked the time-word value; both queued runs were cancelled
+  within minutes (refunded) and resubmitted with it. Smoke: 114 of 237 rows with no tactic,
+  labels right. Full: 1,372 rows (validator 1,372 of 1,444), 99 hit the blocklist. E4 = E3 4,896 +
+  1,273 hard negatives + 990 new whisper rows (shards 3–4; shards 1–2 already in E3) = 7,159 rows,
+  0 hits (counts in model/runs/e4-counts.json). Ship rule: both false-alarm columns below E2's,
+  recall kept.

@@ -71,6 +71,8 @@ def score(rows: list[tuple[dict, dict | None]]) -> dict:
         per[label] = dict(zip(("p", "r", "f1"), f1(tp, fp, fn)), support=tp + fn)
         tps = [tps[0] + tp, tps[1] + fp, tps[2] + fn]
     out["per_label"] = per
+    out["micro_recall"] = tps[0] / (tps[0] + tps[2]) if tps[0] + tps[2] else 0.0
+    out["micro_precision"] = tps[0] / (tps[0] + tps[1]) if tps[0] + tps[1] else 0.0
     out["micro_f1"] = f1(*tps)[2]
     out["macro_f1"] = sum(v["f1"] for v in per.values()) / len(LABELS)
     return out
@@ -101,7 +103,7 @@ def main() -> None:
     missing = [g["input"] for g in gold_rows if g["input"] not in preds]
     if missing:
         print(f"WARNING: {len(missing)} test rows have no prediction")
-    groups: dict[str, list] = {"all": [], "stt": [], "clean": []}
+    groups: dict[str, list] = {"all": [], "stt": [], "clean": [], "real": [], "scam": []}
     errors = []
     for g in gold_rows:
         if g["input"] not in preds:
@@ -110,13 +112,31 @@ def main() -> None:
         pred = parse(preds[g["input"]])
         groups["all"].append((gold, pred))
         groups[g["style"]].append((gold, pred))
+        groups[g.get("kind", "scam")].append((gold, pred))
         if pred != gold:
             got = [k for k in LABELS if (pred or {}).get(k) == 1] if pred else "UNPARSEABLE"
             errors.append((g["input"], g["labels"], got, g.get("debatable")))
     result = {name: score(rows) for name, rows in groups.items()}
-    for name, r in result.items():
+    zero = {k: 0 for k in LABELS}
+    extra = lambda gold, pred: any((pred or zero)[k] and not gold[k] for k in LABELS)
+    real = groups["real"]
+    real_stt = [(g, p) for (g, p), row in zip(groups["all"], [r for r in gold_rows if r["input"] in preds])
+                if row.get("kind") == "real" and row["style"] == "stt"]
+    none_rows = [(g, p) for g, p in groups["all"] if not any(g.values())]
+    result["false_alarm"] = {
+        "real_rows": len(real), "real_fa": sum(extra(g, p) for g, p in real) / max(len(real), 1),
+        "real_stt_rows": len(real_stt), "real_stt_fa": sum(extra(g, p) for g, p in real_stt) / max(len(real_stt), 1),
+        "no_tactic_rows": len(none_rows), "no_tactic_fa": sum(extra(g, p) for g, p in none_rows) / max(len(none_rows), 1),
+        "extra_by_label_on_real": {k: sum((p or zero)[k] and not g[k] for g, p in real) for k in LABELS},
+    }
+    for name, r in ((n, r) for n, r in result.items() if n != "false_alarm"):
         print(f"{name:5s} n={r['n']:3d} exact={r['exact']:.3f} micro_f1={r['micro_f1']:.3f} "
               f"macro_f1={r['macro_f1']:.3f} parse_fail={r['parse_fail']:.3f}")
+    fa = result["false_alarm"]
+    print(f"false alarms: real rows {fa['real_fa']:.3f} (n={fa['real_rows']}), real stt {fa['real_stt_fa']:.3f} "
+          f"(n={fa['real_stt_rows']}), no-tactic rows {fa['no_tactic_fa']:.3f} (n={fa['no_tactic_rows']}); "
+          f"micro recall {result['all']['micro_recall']:.3f}, precision {result['all']['micro_precision']:.3f}; "
+          f"extra tags on real rows: " + ", ".join(f"{k}={v}" for k, v in fa["extra_by_label_on_real"].items() if v))
     print("per label (all): " + "  ".join(
         f"{k}={v['f1']:.2f}(p{v['p']:.2f}/r{v['r']:.2f})" for k, v in result["all"]["per_label"].items()))
     if args.errors:
