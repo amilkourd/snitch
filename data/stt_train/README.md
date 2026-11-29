@@ -26,6 +26,7 @@ um/uh removed from both sides); rows carry `wer` and `wer_content`, and `source_
 
 | shard | source lines | sentences | rows kept | garbled dropped | mean WER (content) |
 |---|---|---|---|---|---|
+| 01 | 1-500 | 449 (51 dropped for the benchmark) | 521 | 377 | 0.231 (0.227) |
 
 Every row carries `stt.wer`: filter tighter (e.g. `wer <= 0.4`) if the noisiest rows hurt training.
 
@@ -41,4 +42,3 @@ Lines with `"dropped": true` are garbled variants kept only so a rerun can resum
 Accepts contract rows, `{"input", "output": {"tactics"}}`, `{"question", "answer"}` or Distil
 `{"messages": [...]}`. About 1 s of CPU per variant (whisper capped at 4 threads): 1,500 sentences
 x 4 voices is about 1.7 hours, resumable.
-| 01 | 1-500 | 449 (51 dropped for the benchmark) | 521 | 377 | 0.231 (0.227) |
