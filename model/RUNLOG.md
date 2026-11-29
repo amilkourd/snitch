@@ -3,7 +3,7 @@
 Entry: C (a task, seed rows only, no real data)   ·   Backend: CLI (distil 0.43.0)
 Task type: question-answering, JSON answer (`output_is_json: true`)   ·   Teacher: zai.glm-5.3-low-thinking   ·   Test-row teacher: moonshotai.kimi-k3.1-pro-low-thinking   ·   Students: Qwen3-0.6B, LFM2.5-350M (added by the coordinator); Qwen3-1.7B dropped by the user after iteration 1 (the coordinator later relayed "hard train all of them"; asked to confirm)
 Metric: exact match of the 10-key JSON (`binary` on the platform) as primary, plus per-label P/R/F1 and micro-F1 computed by `model/scripts/score.py` from the predictions files · Secondary: `llm-as-a-judge` graded (matching keys / 10) · Judge: zai.glm-5.3-low-thinking, rubric in job_description.json
-Budget: unlimited Distil credits (coordinator brief); the account shows $200.00 and has not moved after the jobs below, so the prices are the dry-run estimates   ·   Spent (dry-run prices): $81.86 · balance $195.31 at 2026-11-29 00:45 (charges do post)
+Budget: unlimited Distil credits (coordinator brief); the account shows $200.00 and has not moved after the jobs below, so the prices are the dry-run estimates   ·   Spent (dry-run prices): $84.12 · balance $195.31 at 2026-11-29 00:45 (charges do post)
 Review thresholds: every test row read by hand (no team review available; the agent reviews for the coordinator) · smoke rows read by hand (blind review skipped for speed, distil-hackathon)
 Run sizes: smoke 128 rows (test smokes 32 to 64), first train set 1,500 rows, top-up 300 to 700 rows
 Scope: model/use-case.md · Coverage table: § Log, 2026-11-28 test set
@@ -333,3 +333,35 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
   Qwen3-0.6B. The LFM2.5-350M GGUF (`snitch-lfm350m-v2-3.gguf`) waits for the coordinator's
   choice after the benchmark; to serve it: `FT_GGUF=model/artifacts/gguf/snitch-lfm350m-v2-3.gguf
   BASE_GGUF=model/artifacts/gguf/base-LFM2.5-350M-Q8_0.gguf bash model/serve.sh`.
+- 2026-11-29 · Ports. The coordinator asked to keep cycle-1 iteration 4 on :8001 until the
+  benchmark reported; :8001 had been switched to M13 at 02:40 and was restored to iteration 4 at
+  02:43 (told the coordinator: discard any benchmark run in that window). New comparison ports
+  (`bash model/serve.sh extra`): :8003 LFM2.5-350M M12 (snitch-lfm350m-v2-3.gguf, sha1
+  a315166c24b2), :8004 LFM2.5-350M base (82b0cdebea27), :8005 Qwen3-0.6B M13 (snitch-0.6b-v2-3.gguf,
+  881eb08211e7); :8001 snitch-0.6b-iter4.gguf (9769d6f30089), :8002 base-Qwen3-0.6B-Q8_0 (604f2075560b).
+  Same scores on the new ports as before. Every served GGUF keeps its iteration name in
+  model/artifacts/gguf/. Sent the ports and every train file behind a served model to the
+  benchmark agent for its leak-free view.
+- 2026-11-29 · Benchmark score of cycle-1 iteration 4 (the benchmark agent's report, its test set):
+  exact 77% clean / 76% STT, micro-F1 0.89 / 0.87, base 0.27 / 0.28; calls: 5/5 scams red by the
+  ask, 0/5 false reds.
+- 2026-11-29 · Leak, explained by the coordinator: 85a61f9's rule examples were benchmark
+  phrasings and settings v2 copied them. db8b1e4 makes them abstract and adds a leak guard to the
+  contract. The blocklist grew to 6,136 hashes (sha1 7dad468c4a7c of the file). **E2 against it: 0
+  hits.** E2 does hold 9 generated rows from the coordinator's 22 paraphrase-level source lines and
+  2 STT rows from those lines or line 381 (removed by the benchmark agent); v3 drops them.
+- 2026-11-29 · v3 targets (coordinator, from the benchmark agent's text-free error patterns on
+  its turn set; the sealed calls_v2 set sends no failures back): urgency said indirectly
+  (weekday, closing time, "or else", someone already outside, hurry); pickup drop-offs and
+  collectors already outside, and the look-alikes (a call transfer, a visit with nothing
+  collected); claims_official false alarms (shops, post office, third-person mentions of an
+  authority's letter, "our office" unnamed) and short "<institution> calling" openers; the
+  reported-speech and precautionary-block replacements. The German-institution target was
+  dropped by the user. STT first: weight the whisper shards heavily; STT-style rows look like
+  whisper output. Settings v3 (`model/scripts/settings_v3.py`) state the rules in this agent's own
+  words, copy no example sentence, and weight the phone-line whisper style 5 of 8. The platform's
+  LLM validator cannot hash, so the leak guard runs locally on every row before upload
+  (`leak_filter.py`, `build_e3.py`).
+- 2026-11-29 · v3 smoke: the first submission failed with an empty job log (platform); the
+  resubmission passed (validator 220 of 248; 6 rows hit the blocklist and are dropped). Full run
+  d1756a90 (800 rows, $1.51). Whisper shards 1–2 (b9be885): 1,044 rows kept after the guard (1 hit).
