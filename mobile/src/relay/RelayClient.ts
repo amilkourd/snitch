@@ -19,6 +19,8 @@ export type RelayState = {
   callActive: boolean;
   sim: boolean;
   analyser: string; // "phone" | "server" (auto mode can hand the call to the laptop)
+  mode: string; // the server's analysis_mode: "phone" (cloud hub, no fallback) | "auto" | "server"
+  dropped: boolean; // the link to the server broke during a call: that call is not protected
   risk: Risk | null;
   actions: string[];
   turns: TurnResult[]; // this call only, newest last, in memory
@@ -33,6 +35,8 @@ const INITIAL: RelayState = {
   callActive: false,
   sim: false,
   analyser: '',
+  mode: '',
+  dropped: false,
   risk: null,
   actions: [],
   turns: [],
@@ -41,6 +45,7 @@ const INITIAL: RelayState = {
 };
 
 const PING_MS = 10000;
+const SILENCE_MS = 25000; // no pong (or anything) for this long: the link is dead, reconnect
 const MAX_TURNS_KEPT = 6;
 
 type Listener = (s: RelayState) => void;
@@ -73,6 +78,7 @@ export class RelayClient {
   private turnIndex = 0;
   private pendingEnds: number[] = []; // endedAt of turns sent, waiting for their risk
   private leftover: Uint8Array | null = null;
+  private lastSeen = 0;
 
   subscribe(fn: Listener): () => void {
     this.listeners.add(fn);
@@ -148,14 +154,27 @@ export class RelayClient {
       if (this.token) {
         ws.send(JSON.stringify({type: 'auth', token: this.token}));
       }
-      this.pingTimer = setInterval(() => this.send({type: 'ping'}), PING_MS);
+      this.lastSeen = Date.now();
+      this.pingTimer = setInterval(() => {
+        if (Date.now() - this.lastSeen > SILENCE_MS) {
+          ws.onclose?.({code: 4001, reason: 'no answer from the server'} as WebSocketCloseEvent);
+          return;
+        }
+        this.send({type: 'ping'});
+      }, PING_MS);
     };
-    ws.onmessage = ev => this.onMessage(ev.data);
+    ws.onmessage = ev => {
+      this.lastSeen = Date.now();
+      this.onMessage(ev.data);
+    };
     ws.onerror = ev => {
       this.patch({connDetail: String((ev as unknown as {message?: string}).message ?? 'socket error')});
     };
     ws.onclose = ev => {
       this.closeSocket();
+      if (this.state.callActive) {
+        this.patch({dropped: true});
+      }
       if (this.state.conn === 'auth_failed' || ev.code === 1008) {
         this.patch({conn: 'auth_failed', connDetail: 'the server refused the token'});
         this.endCall();
@@ -188,10 +207,12 @@ export class RelayClient {
       return;
     }
     switch (msg.type) {
-      case 'hello':
+      case 'hello': {
         this.retry = 0;
-        this.patch({conn: 'connected', connDetail: this.url});
+        // Back online: a call still running is re-sent as call_start; otherwise it ended meanwhile.
+        this.patch({conn: 'connected', connDetail: this.url, mode: String(msg.analysis_mode ?? ''), dropped: false});
         break;
+      }
       case 'call_start':
         this.beginCall(String(msg.call_id), Boolean(msg.sim), String(msg.analyser ?? 'phone'));
         break;
@@ -237,7 +258,19 @@ export class RelayClient {
     this.turnIndex = 0;
     this.pendingEnds = [];
     this.leftover = null;
-    this.patch({callId, callActive: true, sim, analyser, risk: null, actions: [], turns: [], lastE2eMs: null, error: ''});
+    const same = callId === this.state.callId; // the same call again after a drop-out
+    this.patch({
+      callId,
+      callActive: true,
+      sim,
+      analyser,
+      dropped: false,
+      risk: same ? this.state.risk : null,
+      actions: same ? this.state.actions : [],
+      turns: same ? this.state.turns : [],
+      lastE2eMs: same ? this.state.lastE2eMs : null,
+      error: '',
+    });
   }
 
   private endCall() {

@@ -70,6 +70,20 @@ Skeleton mode cut the tagger from 1.46 s to 0.45 s (Qwen) and from 1.1 s to 0.37
 faster in the second run (0.6 vs 0.7-1.4 s); the first run was hotter and longer, so part of that
 difference is likely thermal.
 
+### Live relay through the Cloudflare hub (run 2026-11-29 06:16)
+
+The iPhone app connected to `mobile/cloud-relay` (Worker + Durable Object, free plan) over the
+internet, with no laptop in the path. `test/sim_call.py` played Vonage: it streamed
+scam_police_bail.wav to the hub's `/audio` in real time, the hub forwarded the frames to the phone,
+and the phone sent back the scores (ft-small-v4 + Qwen3-0.6B v3, skeleton mode).
+
+| turns tagged | STT ms (min-max) | tagger ms (min-max) | orange | red |
+|---|---|---|---|---|
+| 8/8 | 517-638 | 417-441 | turn 4 (police + secrecy) | turn 5 (police + money) |
+
+Same tags and levels as the laptop server and the local hub. The warning went out as `ui_only`
+(sim call, no Vonage credentials on the Worker yet).
+
 ## Android emulator (Pixel 10 AVD, arm64, Android 17 / API 37, 4 cores)
 
 Same codebase, debug APK, llama.cpp and whisper.cpp built from source for arm64-v8a (CPU only: no
