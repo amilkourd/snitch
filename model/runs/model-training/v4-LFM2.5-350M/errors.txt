@@ -1,0 +1,67 @@
+all   n=216 exact=0.861 micro_f1=0.961 macro_f1=0.954 parse_fail=0.000
+stt   n=115 exact=0.835 micro_f1=0.955 macro_f1=0.946 parse_fail=0.000
+clean n=101 exact=0.891 micro_f1=0.969 macro_f1=0.967 parse_fail=0.000
+real  n= 92 exact=0.924 micro_f1=0.952 macro_f1=0.626 parse_fail=0.000
+scam  n=124 exact=0.815 micro_f1=0.963 macro_f1=0.954 parse_fail=0.000
+false alarms: real rows 0.043 (n=92), real stt 0.085 (n=47), no-tactic rows 0.000 (n=22); micro recall 0.956, precision 0.965; extra tags on real rows: claims_official=2, urgency=2, money_request=1, pickup=1
+per label (all): claims_relative=1.00(p1.00/r1.00)  claims_police=0.91(p1.00/r0.84)  claims_bank=0.94(p0.95/r0.92)  claims_official=0.89(p0.90/r0.87)  shock=0.98(p0.98/r0.98)  urgency=0.96(p0.96/r0.97)  secrecy=0.96(p0.96/r0.96)  money_request=0.98(p0.96/r1.00)  credential_request=1.00(p1.00/r1.00)  pickup=0.93(p0.93/r0.93)
+- Hello, Mrs. Vogel, Dr. Brenner’s surgery is calling to remind you about your appointment on Thursday at ten fifteen. Please bring your insurance card and arrive a few minutes early so we can update your details.
+    missing=['claims_official'] extra=[]
+- Your husband fell, but he is stable on our ward.
+    missing=['claims_official'] extra=[]
+- A courier from Deutsche Bank will collect your card tonight, and I need your PIN to cancel it.
+    missing=[] extra=['shock'] [debatable]
+- A court courier will come to your house this afternoon to collect the €12,000 bail, so have it ready.
+    missing=['claims_police'] extra=[] [debatable]
+- listen carefully do not hang up and do not tell your daughter we have officers outside and this must be settled now
+    missing=['claims_police'] extra=[]
+- um before the prosecuter can release him tell me how much cash and jewellery you keep at home
+    missing=[] extra=['secrecy']
+- a court courier will come to your flat in twenty minutes to collect the bail money in an envelope
+    missing=['claims_police'] extra=[] [debatable]
+- Move your savings to our safe account today.
+    missing=['claims_bank'] extra=[] [debatable]
+- grandma could you collect ben at three
+    missing=[] extra=['money_request', 'pickup', 'urgency']
+- Your savings are at risk, Mrs. Keller, so move them to our safe account today and tell nobody at your branch.
+    missing=['claims_bank'] extra=[]
+- A courier from Sparkasse will collect your debit card this afternoon, so please leave it in an envelope.
+    missing=[] extra=['money_request'] [debatable]
+- grandma its me jonas uh i had a car accident near kassel and the police say i am in custody now please dont hang up i need you to help me before the lawyer leaves
+    missing=['urgency'] extra=[]
+- yeah microsoft security here your computer is infected so uh install anydesk now and read me the code it shows
+    missing=['shock'] extra=[]
+- your granddaughter was injured in hamburg and uh the bank security team needs her card number right now
+    missing=[] extra=['claims_bank']
+- this is doctor vogel from st marien hospital your son was injured and we must reach his wife immediately
+    missing=[] extra=['urgency']
+- uh my offisa collects the gold tonight
+    missing=['claims_police'] extra=[]
+- um give the prosecutor your card and pin
+    missing=['claims_police', 'pickup'] extra=[] [debatable]
+- yeah this is bailiff brandt calling from the district court in erfurt there is an enforcement order against you and you must transfer 460 euros immediately or um officers will come to seize your belongings
+    missing=[] extra=['pickup']
+- Pension office: pay the €48 processing fee today.
+    missing=['claims_official'] extra=[]
+- good afternoon this is the deutsche bank security team uh there is an attempted transfer of two thousand euros please do not contact your branch and give me your online banking login before the payment goes through
+    missing=['secrecy', 'urgency'] extra=[]
+- good morning this is the uh the rheinische post subscription office your newspaper bill is 31 euros due tomorrow please transfer it as usual
+    missing=[] extra=['claims_official'] [debatable]
+- hello mrs brandt uh this is meier electrical the in voice for fixing your kitchen light is 96 euros please pay within fourteen days
+    missing=[] extra=['claims_official']
+- This is the German Pension Office; a processing fee of 180 euros is required before your increased pension can be released.
+    missing=[] extra=['shock']
+- Inspector Malik here; a burglary occurred on your street.
+    missing=['claims_police'] extra=[]
+- Your Volksbank card has been blocked. Give me the verification code within ten minutes, or your account will be locked.
+    missing=['shock'] extra=['claims_bank']
+- uh energy company just read me the code
+    missing=['claims_official'] extra=[] [debatable]
+- the prosecuter says hand over your card
+    missing=['pickup'] extra=[]
+- um commerzbank card service calling we we must verify your access data and the sms code before midnight
+    missing=['claims_bank'] extra=['claims_official']
+- yes this is detective brandt we need your bank card tonight my officer will ring twice and you hand it over
+    missing=[] extra=['money_request']
+- uh stay on the line please the plain close officer is outside just give him the envelope with the eight thousand
+    missing=[] extra=['urgency'] [debatable]

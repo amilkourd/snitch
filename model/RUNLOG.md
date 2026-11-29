@@ -13,7 +13,7 @@ Root Dataset: e148ec91-d484-411e-ba72-40483bbf6572 (D5: frozen round-2 prompt, f
 Test set: model/dataset/test/ (216 rows: 115 STT style, 101 clean; every tactic on 25+ rows; 18 rows with no tactic) · flagged rows: `debatable` field in model/dataset/test/test_labels.jsonl (9 rows)
 Target: the teacher's score (distil-hackathon) · Teacher score (frozen prompt, final test, 4 runs TE3-TE6): exact 0.940, 0.940, 0.921, 0.949 (mean 0.938), micro-F1 0.985, 0.984, 0.981, 0.987 (mean 0.984) · Noise: evaluation ±0.015 exact and ±0.003 micro-F1 on the frozen prompt (round 1 swung ±0.03); training ±0.01 exact (iteration 3 with seeds 123 and 7: 0.806 vs 0.787) · Base students (local llama-server, contract request): Qwen3-0.6B Q8_0 exact 0.130, micro-F1 0.225; Qwen3-1.7B Q4_K_M exact 0.204, micro-F1 0.521 (platform base 0.6B: binary 0.130)
 Production model: none
-Best models (test v2, leak-free train set E2 39e56aec): M12 b9923121 LFM2.5-350M exact 0.838 / micro-F1 0.953; M13 ae37e695 Qwen3-0.6B 0.838 / 0.955, served on :8001
+Best model (test v2): **M16 ece69895 LFM2.5-350M on E4 8b15e9de: exact 0.861, micro-F1 0.961, look-alike FA 4.3%, served on :8008** (snitch-lfm350m-v4.gguf, sha1 d33683f9202d). :8001 still serves cycle-1 iteration 4 until the coordinator decides.
 
 ## Final result (test set v2): teacher vs students vs base
 
@@ -152,8 +152,8 @@ Cycle-1 models re-scored on test v2 (same predictions files):
 | v2-3 | same | same | E2 | **M13 Qwen3-0.6B ae37e695**, 5 epochs | 0.838 | 0.955 | 0.826 / 0.851 | 0.98 | +0.014 vs M11 | 1.45 | yes (served on :8005) |
 | v3 | the benchmark's error patterns: indirect urgency, drop-off pickups, claims_official false alarms; whisper STT first; leak guard on every row | E2 minus 11 paraphrase rows + 786 v3 rows + 1,041 whisper rows (shards 1–2) | **E3 69034678 (4,896 rows, 0 blocklist hits)** | **M14 LFM2.5-350M d5fec860**, 3 epochs | 0.843 | 0.952 | 0.817 / 0.871 | 0.99 | +0.005 vs M12 (noise); claims_official F1 0.84 → 0.92 | 0.16 + 1.76 | history (FA worse than E2) |
 | v3 | same | same | E3 | **M15 Qwen3-0.6B bea51501**, 5 epochs | 0.833 | 0.950 | 0.817 / 0.851 | 0.98 | −0.005 vs M13 (noise); claims_official F1 0.84 → 0.90 | 0.26 | history (FA worse than E2) |
-| v4 | look-alike false alarms (benchmark: LFM E2 17%; own test: E3 raised FA through urgency on time words) | +1,273 hard negatives + 990 whisper rows (shards 3–4) | **E4 8b15e9de (7,159 rows, 0 blocklist hits)** | M16 LFM2.5-350M ece69895, 3 epochs | | | | | | 0.23 + 2.57 | |
-| v4 | same | same | E4 | M17 Qwen3-0.6B 72a531f2, 5 epochs | | | | | | 0.38 | |
+| v4 | look-alike false alarms (benchmark: LFM E2 17%; own test: E3 raised FA through urgency on time words) | +1,273 hard negatives + 990 whisper rows (shards 3–4) | **E4 8b15e9de (7,159 rows, 0 blocklist hits)** | **M16 LFM2.5-350M ece69895**, 3 epochs | **0.861** | 0.961 | 0.835 / 0.891 | 1.02 | best; FA real 4.3% (E2 7.6%), real-STT 8.5% (10.6%), recall 0.956 | 0.23 + 2.57 | **yes: candidate, :8008** |
+| v4 | same | same | E4 | M17 Qwen3-0.6B 72a531f2, 5 epochs | 0.838 | 0.954 | 0.809 / 0.871 | 0.98 | FA real 5.4% (= E2), real-STT 6.4% (E2 4.3%) | 0.38 | no (FA rule), served on :8009 for history |
 
 ## Ledger, test set v1 (model/dataset/test before the contract 85a61f9 fixes, 216 rows)
 Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact, training not measured · Base 0.130 exact / 0.225 micro-F1 (Qwen3-0.6B) · closed = (score − base) / (target − base), on exact match
@@ -407,3 +407,11 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
   1,273 hard negatives + 990 new whisper rows (shards 3–4; shards 1–2 already in E3) = 7,159 rows,
   0 hits (counts in model/runs/e4-counts.json). Ship rule: both false-alarm columns below E2's,
   recall kept.
+- 2026-11-29 · E4 results (test v2, platform predictions): **LFM2.5-350M (M16) exact 0.861,
+  micro-F1 0.961, FA on real rows 4.3% (E2 7.6%), on STT-style real rows 8.5% (10.6%), no-tactic
+  rows 0% (9.1%), micro recall 0.956 (0.950).** Passes the ship rule; first student above the
+  teacher (0.848). Laptop Q8_0 (`snitch-lfm350m-v4.gguf`, sha1 d33683f9202d) on :8008: exact 0.866,
+  FA 4.3% / 8.5%, recall 0.959, 74 ms p50 / 89 ms p95 (load average 24). Qwen3-0.6B (M17): 0.838,
+  FA 5.4% / 6.4% vs Qwen E2 5.4% / 4.3%: fails the rule; on :8009 (`snitch-0.6b-v4.gguf`,
+  6a69557faf45) for history. Ports, sha1s and the train file sent to the benchmark agent; the
+  coordinator decides on :8001 and the phone build after the benchmark's stt_ft numbers.
