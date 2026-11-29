@@ -2,7 +2,7 @@
 // uses (600 ms endpointing -> whisper -> tagger) and shows transcript, tags and per-turn latency.
 // Fixtures are synthetic benchmark scripts (never real calls); nothing is written to disk.
 
-import React, {useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 import * as FS from '@dr.pogodin/react-native-fs';
@@ -75,7 +75,9 @@ function pct(xs: number[], q: number): number {
 
 const mb = (b: number) => `${Math.round(b / 1048576)} MB`;
 
-export function TestScreen() {
+export type AutoRun = {kind: 'all' | 'one'; nonce: number};
+
+export function TestScreen({auto}: {auto?: AutoRun | null}) {
   const e = useStore(engine);
   const [fixture, setFixture] = useState(FIXTURES[0]?.id ?? '');
   const [turns, setTurns] = useState<TurnResult[]>([]);
@@ -265,6 +267,21 @@ export function TestScreen() {
       setRunning(false);
     }
   }
+
+  // A benchmark requested by URL starts once, as soon as both models are ready.
+  const autoDone = useRef<number | null>(null);
+  const modelsReady = e.stt.state === 'ready' && e.tagger.state === 'ready';
+  useEffect(() => {
+    if (auto && modelsReady && !running && autoDone.current !== auto.nonce) {
+      autoDone.current = auto.nonce;
+      if (auto.kind === 'all') {
+        benchAll();
+      } else {
+        bench();
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto, modelsReady, running]);
 
   const stt = turns.map(t => t.sttMs);
   const tag = turns.filter(t => t.scores).map(t => t.taggerMs);

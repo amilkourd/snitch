@@ -4,13 +4,13 @@
  */
 
 import React, {useEffect, useState} from 'react';
-import {Pressable, StatusBar, StyleSheet, Text, View} from 'react-native';
+import {Linking, Pressable, StatusBar, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import {engine} from './src/engine';
 import {relay} from './src/relay/RelayClient';
 import {OmaScreen} from './src/screens/OmaScreen';
 import {SettingsScreen} from './src/screens/SettingsScreen';
-import {TestScreen} from './src/screens/TestScreen';
+import {AutoRun, TestScreen} from './src/screens/TestScreen';
 import {loadSettings, phoneUrl} from './src/settings';
 
 type Tab = 'oma' | 'test' | 'settings';
@@ -22,6 +22,22 @@ const TABS: Array<[Tab, string]> = [
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('oma');
+  const [auto, setAuto] = useState<AutoRun | null>(null);
+
+  // snitchphone://bench-all or snitchphone://bench start a benchmark on the Test screen, so a run
+  // on the iPhone can be started from the Mac: xcrun devicectl device process launch --payload-url
+  useEffect(() => {
+    const handle = (url: string | null | undefined) => {
+      const m = url?.match(/^snitchphone:\/\/(bench-all|bench)\b/);
+      if (m) {
+        setTab('test');
+        setAuto({kind: m[1] === 'bench-all' ? 'all' : 'one', nonce: Date.now()});
+      }
+    };
+    Linking.getInitialURL().then(handle);
+    const sub = Linking.addEventListener('url', e => handle(e.url));
+    return () => sub.remove();
+  }, []);
 
   useEffect(() => {
     engine.load();
@@ -45,7 +61,7 @@ export default function App() {
         </View>
         <View style={styles.body}>
           {tab === 'oma' && <OmaScreen />}
-          {tab === 'test' && <TestScreen />}
+          {tab === 'test' && <TestScreen auto={auto} />}
           {tab === 'settings' && <SettingsScreen />}
         </View>
       </SafeAreaView>
