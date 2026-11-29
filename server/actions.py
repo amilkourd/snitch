@@ -93,11 +93,12 @@ class WarningLedger:
 
 @lru_cache(maxsize=32)
 def render_tts_pcm(text: str, voice: str = "") -> bytes:
-    """16 kHz 16-bit mono PCM for a warning text, kept in memory and cached per text.
+    """16 kHz 16-bit mono PCM for a warning text (or a sim-mode caller line), kept in memory and
+    cached per text.
 
     `say` cannot write to a pipe (it fails with -54 on stdout and FIFOs), so it renders into a
     private temp dir that is deleted right after reading. That file only ever holds our fixed
-    warning wording, never call audio. Returns b"" when `say` is unavailable.
+    warning wording or synthetic sim lines, never call audio. Returns b"" when `say` is unavailable.
     """
     if not shutil.which("say"):
         return b""
@@ -108,7 +109,9 @@ def render_tts_pcm(text: str, voice: str = "") -> bytes:
         cmd = ["say", "--file-format=WAVE", "--data-format=LEI16@16000", "-r", "150", "-o", str(out)]
         if voice:
             cmd += ["-v", voice]
-        subprocess.run(cmd + [text], check=True, timeout=10, capture_output=True)
+        # A leading space keeps text that starts with "-" from being read as an option.
+        subprocess.run(cmd + [" " + text if text.startswith("-") else text], check=True, timeout=10,
+                       capture_output=True)
         with wave.open(str(out), "rb") as w:
             if w.getframerate() != 16000 or w.getsampwidth() != 2 or w.getnchannels() != 1:
                 log.error("say produced an unexpected format")

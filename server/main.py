@@ -7,6 +7,7 @@ Routes
   POST     /event               Vonage call events
   WS       /audio?call=&token=  caller audio (16 kHz L16) in, local-TTS warnings out (to Oma only)
   WS       /ui                  live events for /demo and /oma        (local or UI_TOKEN)
+  WS       /phone               the phone app: caller PCM out, turn scores in (PHONE_TOKEN)
   POST     /calls/{id}/hangup   Oma's button                          (local or UI_TOKEN)
   GET      /status              config summary, no secrets            (local or UI_TOKEN)
   /sim/*                        sim mode, only with ENABLE_SIM=1      (local or UI_TOKEN)
@@ -29,6 +30,7 @@ from pydantic import BaseModel, Field
 from starlette.requests import HTTPConnection
 
 from server.calls import CallManager, UiHub
+from server.phone import AUTH_TIMEOUT_S, PhoneLink, token_ok
 from server.config import Settings, get_settings
 from server.stt import Transcriber
 from server.store import Store
@@ -83,6 +85,12 @@ class SimEnd(BaseModel):
     call_id: str
 
 
+class SimSay(BaseModel):
+    text: str = Field(min_length=1, max_length=500)
+    call_id: str | None = None
+    voice: str = Field(default="", max_length=40, pattern=r"^([A-Za-z][A-Za-z ()]*)?$")
+
+
 def create_app(
     settings: Settings | None = None,
     *,
@@ -97,7 +105,8 @@ def create_app(
                                     settings.model_timeout_s, settings.model_system_prompt_file)
     vonage = vonage or VonageClient(settings)
     store = store or Store(settings)
-    if transcriber is None and settings.stt_enabled:
+    # ANALYSIS_MODE=phone: the app transcribes, so whisper isn't loaded on the laptop at all.
+    if transcriber is None and settings.stt_enabled and settings.analysis_mode != "phone":
         transcriber = Transcriber(settings.whisper_model, settings.whisper_compute_type,
                                   settings.whisper_device)
     hub = UiHub()
@@ -105,9 +114,10 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        log.info("snitch starting: tagger=%s stt=%s sim=%s otp=%s", tagger.kind,
-                 settings.whisper_model if settings.stt_enabled else "off",
-                 settings.enable_sim, settings.otp_mode)
+        log.info("snitch starting: analysis=%s tagger=%s stt=%s sim=%s otp=%s phone_token=%s",
+                 settings.analysis_mode, tagger.kind,
+                 settings.whisper_model if transcriber is not None else "off",
+                 settings.enable_sim, settings.otp_mode, "set" if settings.phone_token else "not set")
         missing = settings.missing_for_live_calls()
         if missing:
             log.warning("real calls need: %s (sim mode still works)", ", ".join(missing))
@@ -167,6 +177,8 @@ def create_app(
             "relatives": sorted(settings.relatives),
             "clickhouse_ready": store.ready,
             "sim": settings.enable_sim,
+            "analysis_mode": settings.analysis_mode,
+            "phone_connected": mgr.phone_alive,
             "active_calls": [c.summary() for c in mgr.calls.values()],
         }
 
@@ -243,6 +255,8 @@ def create_app(
             "stt_fell_back": getattr(transcriber, "fell_back", ""),
             "vonage_configured": vonage.configured,
             "sim": settings.enable_sim,
+            "analysis_mode": settings.analysis_mode,
+            "phone_connected": mgr.phone_alive,
             "calls": [c.summary() for c in mgr.calls.values()],
         })
         for call in list(mgr.calls.values()):
@@ -258,6 +272,60 @@ def create_app(
             pass
         finally:
             mgr.hub.clients.discard(ws)
+
+    # ---- phone app --------------------------------------------------------------------------------
+
+    @app.websocket("/phone")
+    async def phone(ws: WebSocket) -> None:
+        if "token" in ws.query_params:
+            # uvicorn logs websocket URLs with their query string: a token there would be logged.
+            log.warning("refused /phone: token in the URL; send it as Authorization: Bearer")
+            await ws.close(code=1008)
+            return
+        header = _phone_header_token(ws)
+        if settings.phone_token:
+            if header and not token_ok(header, settings.phone_token):
+                log.warning("refused /phone: wrong token")
+                await ws.close(code=1008)
+                return
+        elif not is_local(ws):
+            log.warning("refused /phone from a non-local client: PHONE_TOKEN is not set")
+            await ws.close(code=1008)
+            return
+        await ws.accept()
+        if settings.phone_token and not header and not await _phone_auth_message(ws, settings.phone_token):
+            log.warning("refused /phone: no valid auth message")
+            try:
+                await ws.send_json({"type": "error", "detail": "auth failed"})
+                await ws.close(code=1008)
+            except Exception:
+                pass
+            return
+        link = PhoneLink(ws)
+        await mgr.phone_connected(link)
+        try:
+            while True:
+                msg = await ws.receive()
+                if msg["type"] == "websocket.disconnect":
+                    break
+                if not msg.get("text"):
+                    continue  # the app sends JSON only
+                try:
+                    data = json.loads(msg["text"])
+                except json.JSONDecodeError:
+                    link.send_json({"type": "error", "detail": "not JSON"})
+                    continue
+                if isinstance(data, dict):
+                    try:
+                        await mgr.phone_message(link, data)
+                    except Exception as exc:  # one bad message must not drop the app
+                        log.error("phone message failed: %s", type(exc).__name__)
+                        link.send_json({"type": "error", "detail": "server error"})
+        except WebSocketDisconnect:
+            pass
+        finally:
+            await mgr.phone_disconnected(link)
+            await link.close()
 
     @app.post("/calls/{call_id}/hangup")
     async def hangup(call_id: str, request: Request) -> dict[str, Any]:
@@ -293,6 +361,22 @@ def create_app(
             event = await mgr.process_turn(call, body.text)
             return {"call_id": call.call_id, "turn": event}
 
+        @app.post("/sim/say")
+        async def sim_say(body: SimSay, request: Request) -> dict[str, Any]:
+            """Speak a caller line into a sim call's audio path (laptop STT or the phone app)."""
+            require_ui(request)
+            call = mgr.get(body.call_id) if body.call_id else None
+            if body.call_id and call is None:
+                raise HTTPException(status_code=404, detail="no such call")
+            if call is None:
+                call = await mgr.new_sim_call()
+            if not call.sim:
+                raise HTTPException(status_code=400, detail="not a sim call")
+            audio_s = await mgr.sim_say(call, body.text.lstrip("- "), body.voice)
+            if not audio_s:
+                raise HTTPException(status_code=501, detail="no local TTS (macOS say) on this machine")
+            return {"call_id": call.call_id, "audio_s": round(audio_s, 2), "analyser": call.analyser}
+
         @app.post("/sim/end")
         async def sim_end(body: SimEnd, request: Request) -> dict[str, bool]:
             require_ui(request)
@@ -313,6 +397,23 @@ def create_app(
             return {"code": call.otp.code, "status": call.otp.status, "relative": call.otp.label}
 
     return app
+
+
+def _phone_header_token(conn: HTTPConnection) -> str:
+    auth = conn.headers.get("authorization", "")
+    if auth.lower().startswith("bearer "):
+        return auth.split(" ", 1)[1].strip()
+    return conn.headers.get("x-phone-token", "").strip()
+
+
+async def _phone_auth_message(ws: WebSocket, expected: str) -> bool:
+    """For clients that can't set headers: the first message is {"type":"auth","token":...}."""
+    try:
+        msg = await asyncio.wait_for(ws.receive_json(), timeout=AUTH_TIMEOUT_S)
+    except Exception:
+        return False
+    return (isinstance(msg, dict) and msg.get("type") == "auth"
+            and token_ok(str(msg.get("token") or ""), expected))
 
 
 def _audio_text_event(call_id: str, text: str) -> None:

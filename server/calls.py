@@ -19,6 +19,7 @@ from server import otp as otp_mod
 from server.actions import WarningLedger, tts_pcm, warning_text
 from server.config import Settings
 from server.otp import OtpSession, find_relative_in_words, new_code, sms_text, words_of
+from server.phone import PHONE_ANSWER_TIMEOUT_S, SAMPLE_RATE, BadMessage, PhoneLink, parse_turn
 from server.risk import RiskState, RiskTracker
 from server.stt import END_SILENCE_MS, FRAME_BYTES, Endpointer, Segment, Transcriber
 from server.store import Store
@@ -37,6 +38,9 @@ log = logging.getLogger(__name__)
 ENDED_STATUSES = {"completed", "failed", "rejected", "busy", "timeout", "cancelled", "unanswered"}
 HISTORY_MAX = 400
 CLAIMS_RELATIVE_MIN_P = 0.5
+PHONE_EVENTS = {"action", "risk", "analyser"}  # also sent to the phone app
+PHONE_PENDING_MAX = 6  # unanswered caller turns kept for the laptop to take over (memory only)
+SIM_PHONE_GRACE_S = 3.0  # ANALYSIS_MODE=phone sim calls: time for the app's last turn
 
 
 class AudioSink(Protocol):
@@ -74,13 +78,23 @@ class CallSession:
     history: list[dict[str, Any]] = field(default_factory=list)
     max_level: str = "green"
     max_score: float = 0.0
+    # Who analyses the caller's speech: "server" (laptop STT + tagger) or "phone" (the app).
+    analyser: str = "server"
+    analyser_reason: str = ""
+    analysis_started: bool = False
+    phone_started: bool = False  # call_start went to the current phone link
+    # auto mode: caller turns the laptop's endpointer closed that the app hasn't answered yet
+    phone_pending: list[Segment] = field(default_factory=list)
+    phone_last_answer: float = 0.0  # time.monotonic() of the app's latest turn/skip
+    referee_ids: set[int] = field(default_factory=set)
+    sim_feed_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
     def summary(self) -> dict[str, Any]:
         state = self.tracker.state()
         return {
             "call_id": self.call_id, "status": self.status, "sim": self.sim,
             "from": self.from_number, "started_at": self.started_at,
-            "risk": state.to_ui(),
+            "risk": state.to_ui(), "analyser": self.analyser, "analyser_reason": self.analyser_reason,
         }
 
 
@@ -120,6 +134,8 @@ class CallManager:
         self.calls: dict[str, CallSession] = {}
         self.legs: dict[str, str] = {}  # leg uuid -> call id
         self.otp_timeout_s = otp_mod.OTP_TIMEOUT_S
+        self.phone: PhoneLink | None = None
+        self.phone_answer_timeout_s = PHONE_ANSWER_TIMEOUT_S
         self._tag_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="tagger")
         self._stt_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="stt")
         self._stt_warned = False
@@ -140,6 +156,8 @@ class CallManager:
         call.history.append(event)
         if len(call.history) > HISTORY_MAX:
             del call.history[: len(call.history) - HISTORY_MAX]
+        if event.get("type") in PHONE_EVENTS:
+            self._phone_send(call, event)
         await self.hub.broadcast(event)
 
     async def emit_status(self, call: CallSession, status: str, detail: str = "") -> None:
@@ -269,6 +287,10 @@ class CallManager:
             return
         call.ended = True
         call.segments.put_nowait(None)
+        self._phone_send(call, {"type": "call_end", "call_id": call.call_id, "reason": reason,
+                                "ts": round(time.time(), 3)})
+        call.phone_pending.clear()
+        call.referee_ids.clear()
         await self.emit_status(call, "ended", reason)
         self.store.call_event(call.call_id, "end", from_number=call.from_number,
                               to_number=call.to_number, level=call.max_level,
@@ -293,7 +315,30 @@ class CallManager:
         self.calls[call.call_id] = call
         self.store.call_event(call.call_id, "start", from_number=from_number, sim=True)
         await self.emit_status(call, "connected")
+        await self.start_analysis(call)
         return call
+
+    async def sim_say(self, call: CallSession, text: str, voice: str = "") -> float:
+        """Sim mode: speak `text` with `say` and feed it through the audio path as if Vonage had
+        sent it (to the laptop STT or the phone app, whichever analyses). Returns seconds queued."""
+        pcm = await tts_pcm(text, voice or self.settings.local_tts_voice)
+        if not pcm:
+            return 0.0
+        pcm += b"\x00" * (SAMPLE_RATE * 2)  # 1 s of silence so both endpointers close the turn
+        self._ensure_worker(call)
+        self._spawn(call, self._feed_sim_audio(call, pcm))
+        return len(pcm) / (SAMPLE_RATE * 2)
+
+    async def _feed_sim_audio(self, call: CallSession, pcm: bytes) -> None:
+        async with call.sim_feed_lock:
+            start = time.monotonic()
+            for i, off in enumerate(range(0, len(pcm), FRAME_BYTES)):
+                if call.ended:
+                    return
+                self.audio_frame(call, pcm[off: off + FRAME_BYTES])
+                delay = start + (i + 1) * FRAME_BYTES / (SAMPLE_RATE * 2) - time.monotonic()
+                if delay > 0:
+                    await asyncio.sleep(delay)
 
     # ---- audio --------------------------------------------------------------------------------
 
@@ -305,14 +350,30 @@ class CallManager:
             return None
         return call
 
-    async def audio_opened(self, call: CallSession, sink: AudioSink) -> None:
-        call.audio = sink
+    def _ensure_worker(self, call: CallSession) -> None:
         if call.worker is None or call.worker.done():
             call.worker = asyncio.get_running_loop().create_task(self._stt_worker(call))
             call.worker.add_done_callback(_log_task_error)
+
+    async def audio_opened(self, call: CallSession, sink: AudioSink) -> None:
+        call.audio = sink
+        self._ensure_worker(call)
         await self.emit_status(call, "listening")
+        await self.start_analysis(call)
 
     def audio_frame(self, call: CallSession, data: bytes) -> None:
+        """One chunk of caller audio (Vonage, or the sim). The phone app gets it as is when it
+        analyses this call; otherwise, or when it can't take it in auto mode, the laptop does."""
+        if call.analyser == "phone":
+            link = self.phone
+            if link is not None and call.phone_started and link.send_bytes(data):
+                if self.settings.analysis_mode == "auto":  # watch for turns the app misses
+                    for seg in call.endpointer.feed(data):
+                        self._await_phone_answer(call, seg)
+                return
+            if self.settings.analysis_mode != "auto":
+                return  # ANALYSIS_MODE=phone: nobody analyses until the app is back
+            self._switch_to_server(call, "phone app stopped taking audio" if link else "no phone app connected")
         for seg in call.endpointer.feed(data):
             call.segments.put_nowait(seg)
 
@@ -320,14 +381,25 @@ class CallManager:
         """The audio socket closed. Never blocks: the socket handler may be cancelled."""
         seg = call.endpointer.flush()
         if seg is not None:
-            call.segments.put_nowait(seg)
+            if call.analyser == "phone":
+                if self.settings.analysis_mode == "auto":
+                    self._await_phone_answer(call, seg)
+            else:
+                call.segments.put_nowait(seg)
         call.audio = None
         if call.sim and not call.ended:
-            call.segments.put_nowait(None)
             self._spawn(None, self._end_sim_after_turns(call))
 
     async def _end_sim_after_turns(self, call: CallSession) -> None:
-        """Let the queued turns finish, then end the simulated call."""
+        """Let the queued turns finish (the laptop's, or the phone app's), then end the sim call."""
+        if call.analyser == "phone":
+            if self.settings.analysis_mode == "auto":
+                end = time.monotonic() + self.phone_answer_timeout_s + 1.0
+                while call.phone_pending and time.monotonic() < end and not call.ended:
+                    await asyncio.sleep(0.05)
+            else:
+                await asyncio.sleep(SIM_PHONE_GRACE_S)
+        call.segments.put_nowait(None)
         if call.worker:
             try:
                 await asyncio.wait_for(asyncio.shield(call.worker), timeout=30)
@@ -353,8 +425,15 @@ class CallManager:
                 log.error("STT failed: %s", type(exc).__name__)
                 continue
             stt_ms = (time.perf_counter() - start) * 1000.0
+            referee = id(seg) in call.referee_ids
+            call.referee_ids.discard(id(seg))
             if not text:
                 continue
+            if referee and call.analyser == "phone":
+                if call.phone_last_answer >= seg.ended_at:
+                    continue  # the app answered after all (late): its turn counts, not this one
+                self._switch_to_server(call, "phone app did not answer a caller turn within "
+                                             f"{self.phone_answer_timeout_s:g} s")
             log.debug("turn text: %s", text)
             await self.process_turn(call, text, stt_ms=stt_ms, segment=seg)
 
@@ -381,16 +460,177 @@ class CallManager:
                     await asyncio.sleep(delay)
         return True
 
+    # ---- phone app (docs/CONTRACT.md, Phone app; protocol in server/phone.py) ----------------
+
+    @property
+    def phone_alive(self) -> bool:
+        return self.phone is not None and self.phone.alive
+
+    def _phone_call(self) -> CallSession | None:
+        return next((c for c in self.calls.values() if c.analyser == "phone" and not c.ended), None)
+
+    def _choose_analyser(self, call: CallSession) -> tuple[str, str]:
+        mode = self.settings.analysis_mode
+        if mode == "server":
+            return "server", "ANALYSIS_MODE=server"
+        busy = self._phone_call()
+        if busy is not None and busy is not call:
+            return "server", "the phone app is busy with another call"
+        if mode == "phone":
+            if self.phone_alive:
+                return "phone", "ANALYSIS_MODE=phone"
+            return "phone", "ANALYSIS_MODE=phone, no app connected: unprotected until it connects"
+        if self.phone_alive:
+            return "phone", "phone app connected"
+        return "server", "no phone app connected"
+
+    async def start_analysis(self, call: CallSession) -> None:
+        """Decide who analyses this call (once per call) and tell the UI and the app."""
+        if call.analysis_started:
+            return
+        call.analysis_started = True
+        call.analyser, call.analyser_reason = self._choose_analyser(call)
+        if call.analyser == "phone" and not self.phone_alive:
+            log.warning("call %s: %s", call.call_id, call.analyser_reason)
+        self._phone_call_start(call)
+        await self.emit(call, {"type": "analyser", "analyser": call.analyser, "reason": call.analyser_reason})
+
+    def _phone_call_start(self, call: CallSession) -> None:
+        if not self.phone_alive or self.phone is None:
+            return
+        call.phone_started = True
+        self.phone.send_json({"type": "call_start", "call_id": call.call_id, "analyser": call.analyser,
+                              "sim": call.sim, "sample_rate": SAMPLE_RATE, "ts": round(time.time(), 3)})
+
+    def _phone_send(self, call: CallSession, event: dict[str, Any]) -> None:
+        if self.phone is not None and call.phone_started:
+            self.phone.send_json(event)
+
+    def _switch_to_server(self, call: CallSession, reason: str) -> None:
+        """auto mode: the laptop takes over this call for good, starting with the turns the app
+        left unanswered. Synchronous, so the very next audio frame already goes to the laptop."""
+        if call.analyser != "phone" or call.ended:
+            return
+        call.analyser, call.analyser_reason = "server", reason
+        log.warning("call %s: the laptop takes over the analysis (%s)", call.call_id, reason)
+        if self.transcriber is None or not self.settings.stt_enabled:
+            log.error("call %s: laptop STT is off, so nobody can analyse the caller now", call.call_id)
+        for seg in call.phone_pending:
+            call.segments.put_nowait(seg)
+        call.phone_pending.clear()
+        self._ensure_worker(call)
+        self._spawn(call, self.emit(call, {"type": "analyser", "analyser": "server", "reason": reason}))
+
+    def _await_phone_answer(self, call: CallSession, seg: Segment) -> None:
+        call.phone_pending.append(seg)
+        if len(call.phone_pending) > PHONE_PENDING_MAX:
+            del call.phone_pending[0]
+        self._spawn(call, self._phone_deadline(call, seg))
+
+    async def _phone_deadline(self, call: CallSession, seg: Segment) -> None:
+        await asyncio.sleep(max(0.0, seg.ended_at + self.phone_answer_timeout_s - time.monotonic()))
+        if call.ended or call.analyser != "phone" or not any(s is seg for s in call.phone_pending):
+            return
+        # No answer for a caller turn: the laptop transcribes the unanswered turns itself and
+        # takes over only if they hold words (a cough the app rightly ignored changes nothing).
+        pending, call.phone_pending = call.phone_pending, []
+        for s in pending:
+            call.referee_ids.add(id(s))
+            call.segments.put_nowait(s)
+        self._ensure_worker(call)
+
+    def _phone_answered(self, call: CallSession) -> None:
+        call.phone_last_answer = time.monotonic()
+        call.phone_pending.clear()  # every turn the laptop closed so far is answered
+
+    async def phone_connected(self, link: PhoneLink) -> None:
+        old, self.phone = self.phone, link
+        link.start()
+        if old is not None and old is not link:
+            log.info("phone app %s replaces %s", link.id, old.id)
+            await old.close(code=4000)
+        log.info("phone app %s connected (ANALYSIS_MODE=%s)", link.id, self.settings.analysis_mode)
+        link.send_json({
+            "type": "hello", "analysis_mode": self.settings.analysis_mode,
+            "answer_timeout_s": self.phone_answer_timeout_s, "sample_rate": SAMPLE_RATE,
+            "calls": [c.summary() for c in self.calls.values() if c.analysis_started and not c.ended],
+        })
+        for call in list(self.calls.values()):
+            if call.analysis_started and not call.ended:
+                self._phone_call_start(call)
+        await self.hub.broadcast({"type": "phone", "connected": True, "ts": round(time.time(), 3)})
+
+    async def phone_disconnected(self, link: PhoneLink) -> None:
+        if self.phone is not link:
+            return  # an old, replaced link
+        self.phone = None
+        log.info("phone app %s disconnected", link.id)
+        for call in list(self.calls.values()):
+            call.phone_started = False
+            if call.analyser == "phone" and not call.ended:
+                if self.settings.analysis_mode == "auto":
+                    self._switch_to_server(call, "phone app disconnected")
+                else:
+                    log.warning("call %s: phone app gone, ANALYSIS_MODE=phone: unprotected", call.call_id)
+                    await self.emit(call, {"type": "analyser", "analyser": "phone",
+                                           "reason": "phone app disconnected: unprotected until it reconnects"})
+        await self.hub.broadcast({"type": "phone", "connected": False, "ts": round(time.time(), 3)})
+
+    async def phone_message(self, link: PhoneLink, msg: dict[str, Any]) -> None:
+        """One JSON message from the app (see server/phone.py)."""
+        if link is not self.phone:
+            return
+        kind = msg.get("type")
+        if kind == "ping":
+            link.send_json({"type": "pong", "ts": round(time.time(), 3)})
+            return
+        if kind not in ("turn", "skip", "hang_up"):
+            link.send_json({"type": "error", "detail": f"unknown message type {kind!r}"})
+            return
+        call_id = msg.get("call_id")
+        call = self.calls.get(call_id) if isinstance(call_id, str) else None
+        if call is None or call.ended:
+            link.send_json({"type": "error", "call_id": call_id, "detail": "no such call"})
+            return
+        if kind == "hang_up":
+            log.info("call %s: hang-up from the phone app", call.call_id)
+            await self.hangup(call)
+            return
+        if call.analyser != "phone":
+            link.send_json({"type": "error", "call_id": call.call_id,
+                            "detail": f"the {call.analyser} analyses this call; {kind} ignored"})
+            return
+        if kind == "skip":
+            self._phone_answered(call)
+            return
+        try:
+            _, text, scores, stt_ms, tagger_ms = parse_turn(msg)
+        except BadMessage as exc:
+            link.send_json({"type": "error", "call_id": call.call_id, "detail": str(exc)})
+            return
+        # The oldest turn the laptop saw end and the app hadn't answered: this answer's speech end.
+        speech_end = call.phone_pending[0].ended_at if call.phone_pending else None
+        self._phone_answered(call)
+        if not text:
+            return  # no words: same as a skip
+        await self.process_turn(call, text, stt_ms=stt_ms, scores=scores, tagger_ms=tagger_ms,
+                                speech_end=speech_end)
+
     # ---- the turn pipeline ----------------------------------------------------------------------
 
     async def process_turn(self, call: CallSession, text: str, *, stt_ms: float = 0.0,
-                           segment: Segment | None = None) -> dict[str, Any]:
+                           segment: Segment | None = None, scores: dict[str, float] | None = None,
+                           tagger_ms: float = 0.0, speech_end: float | None = None) -> dict[str, Any]:
+        """One caller turn. `scores` given = the phone app already tagged it (on the phone)."""
         loop = asyncio.get_running_loop()
         async with call.lock:
             call.turn_idx += 1
             call.words |= words_of(text)
-            result = await loop.run_in_executor(self._tag_pool, self.tagger.analyze, text)
-            scores = dict(result.scores)
+            if scores is None:
+                result = await loop.run_in_executor(self._tag_pool, self.tagger.analyze, text)
+                scores, source, latency_ms, on = dict(result.scores), result.source, result.latency_ms, "laptop"
+            else:
+                scores, source, latency_ms, on = dict(scores), "phone", tagger_ms, "phone"
 
             # Reading out our own OTP code is not a credential request.
             readout = call.otp is not None and call.otp.candidate(text) is not None
@@ -408,21 +648,27 @@ class CallManager:
                 "tags": tags,
                 "scores": {k: round(v, 3) for k, v in scores.items()},
                 "risk": state.to_ui(),
-                "latency_ms": round(result.latency_ms, 1),
-                "tagger": result.source,
+                "latency_ms": round(latency_ms, 1),
+                "tagger": source,
+                "analysed_on": on,
                 "stt_ms": round(stt_ms, 1),
             }
-            if segment is not None:
-                # From the end of the caller's speech: the endpoint silence + STT + tagging.
-                since_close = time.monotonic() - segment.ended_at
+            closed_at = segment.ended_at if segment is not None else speech_end
+            if closed_at is not None and time.monotonic() - closed_at < 30.0:
+                # From the end of the caller's speech (the laptop's endpointer): the endpoint
+                # silence + STT + tagging (+ the round trip to the phone for phone turns).
+                since_close = time.monotonic() - closed_at
                 event["e2e_ms"] = round((since_close + END_SILENCE_MS / 1000.0) * 1000.0, 1)
+            if segment is not None:
                 event["audio_s"] = round(segment.duration_s, 2)
             await self.emit(call, event)
+            self._phone_send(call, {"type": "risk", "call_id": call.call_id, "turn": call.turn_idx,
+                                    "risk": state.to_ui(), "ts": event["ts"]})
             self.store.turn(call.call_id, call.turn_idx, tags, scores, state.level, state.score,
-                            state.claim, result.source, result.latency_ms, stt_ms, call.sim)
+                            state.claim, source, latency_ms, stt_ms, call.sim)
             log.info("call %s turn %d tags=%s level=%s score=%.2f tagger=%s %.0fms",
                      call.call_id, call.turn_idx, ",".join(tags), state.level, state.score,
-                     result.source, result.latency_ms)
+                     source, latency_ms)
 
             if readout and call.otp is not None and call.otp.status == "pending":
                 await self._check_otp(call, text)

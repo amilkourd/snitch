@@ -171,8 +171,9 @@ def test_late_ui_gets_the_running_call(settings):
         with ui_events(tc) as ws:
             hello = ws.receive_json()
             assert [c["call_id"] for c in hello["calls"]] == [cid]
-            replay = [ws.receive_json(), ws.receive_json()]
-            assert [e["type"] for e in replay] == ["call", "turn"]
+            replay = [ws.receive_json() for _ in range(3)]
+            assert [e["type"] for e in replay] == ["call", "analyser", "turn"]
+            assert replay[1]["analyser"] == "server"  # no phone app connected
 
 
 # ---- OTP ----------------------------------------------------------------------------------------

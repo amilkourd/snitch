@@ -22,6 +22,17 @@ def _env(name: str, default: str = "") -> str:
     return value.split("  #")[0].strip()
 
 
+ANALYSIS_MODES = ("server", "phone", "auto")
+
+
+def _analysis_mode(raw: str) -> str:
+    mode = raw.lower() or "auto"
+    if mode not in ANALYSIS_MODES:
+        log.warning("ANALYSIS_MODE=%s is not one of %s; using auto", raw, "|".join(ANALYSIS_MODES))
+        return "auto"
+    return mode
+
+
 def _env_bool(name: str, default: bool) -> bool:
     raw = _env(name, "1" if default else "0").lower()
     return raw in {"1", "true", "yes", "on"}
@@ -91,6 +102,8 @@ class Settings:
     clickhouse_enabled: bool = True
 
     ui_token: str = ""
+    phone_token: str = ""  # the phone app's /phone websocket secret; never logged
+    analysis_mode: str = "auto"  # "server" | "phone" | "auto" (docs/CONTRACT.md, Phone app)
     web_origins: tuple[str, ...] = ("http://localhost:3000", "http://127.0.0.1:3000")
     enable_sim: bool = False
 
@@ -165,6 +178,8 @@ def get_settings() -> Settings:
         clickhouse_password=_env("CLICKHOUSE_PASSWORD"),
         clickhouse_enabled=_env_bool("CLICKHOUSE_ENABLED", True),
         ui_token=_env("UI_TOKEN"),
+        phone_token=_env("PHONE_TOKEN"),
+        analysis_mode=_analysis_mode(_env("ANALYSIS_MODE", "auto")),
         web_origins=_parse_list(_env("WEB_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")),
         enable_sim=_env_bool("ENABLE_SIM", False),
     )
