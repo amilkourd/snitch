@@ -203,7 +203,8 @@ export class RelayClient {
       case 'risk': {
         const r = msg.risk as Risk | undefined;
         if (r && msg.call_id === this.state.callId) {
-          const ended = this.pendingEnds.shift();
+          // Only the answer to a turn carries "turn"; other risk events (after an OTP) don't time a turn.
+          const ended = msg.turn !== undefined ? this.pendingEnds.shift() : undefined;
           this.patch({
             risk: {level: r.level, score: Number(r.score ?? 0), claim: String(r.claim ?? ''), reason: String(r.reason ?? '')},
             lastE2eMs: ended !== undefined ? performance.now() - ended : this.state.lastE2eMs,
