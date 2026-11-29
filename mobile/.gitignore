@@ -79,3 +79,5 @@ yarn-error.log
 /fixtures/
 /src/generated/fixtures.ts
 /android/app/src/main/assets/models
+/ios/build-device/
+/android/app/src/main/assets/ggml-hexagon/
