@@ -3,7 +3,7 @@
 Entry: C (a task, seed rows only, no real data)   ·   Backend: CLI (distil 0.43.0)
 Task type: question-answering, JSON answer (`output_is_json: true`)   ·   Teacher: zai.glm-5.3-low-thinking   ·   Test-row teacher: moonshotai.kimi-k3.1-pro-low-thinking   ·   Students: Qwen3-0.6B, LFM2.5-350M (added by the coordinator); Qwen3-1.7B dropped by the user after iteration 1 (the coordinator later relayed "hard train all of them"; asked to confirm)
 Metric: exact match of the 10-key JSON (`binary` on the platform) as primary, plus per-label P/R/F1 and micro-F1 computed by `model/scripts/score.py` from the predictions files · Secondary: `llm-as-a-judge` graded (matching keys / 10) · Judge: zai.glm-5.3-low-thinking, rubric in job_description.json
-Budget: unlimited Distil credits (coordinator brief); the account shows $200.00 and has not moved after the jobs below, so the prices are the dry-run estimates   ·   Spent (dry-run prices): $84.12 · balance $195.31 at 2026-11-29 00:45 (charges do post)
+Budget: unlimited Distil credits (coordinator brief); the account shows $200.00 and has not moved after the jobs below, so the prices are the dry-run estimates   ·   Spent (dry-run prices): $86.30 · balance $195.31 at 2026-11-29 00:45 (charges do post)
 Review thresholds: every test row read by hand (no team review available; the agent reviews for the coordinator) · smoke rows read by hand (blind review skipped for speed, distil-hackathon)
 Run sizes: smoke 128 rows (test smokes 32 to 64), first train set 1,500 rows, top-up 300 to 700 rows
 Scope: model/use-case.md · Coverage table: § Log, 2026-11-28 test set
@@ -149,7 +149,9 @@ Cycle-1 models re-scored on test v2 (same predictions files):
 | v2-2 | students underfit the rules the data teaches (Qwen most) | 5 epochs instead of 3 | E1 | M10 LFM2.5-350M 0ca78c1b | 0.829 | 0.952 | 0.835 / 0.822 | 0.97 | −0.023 vs M8 | 1.56 | no (LFM keeps 3 epochs) |
 | v2-2 | same | 5 epochs | E1 | M11 Qwen3-0.6B 3ecbd864 | 0.824 | 0.952 | 0.800 / 0.851 | 0.96 | +0.018 vs M9 | 1.56 | yes (Qwen line) |
 | v2-3 | STT input is the weakest group; E1 touches the benchmark | leak filter (−317 rows) + 561 whisper-noised rows from the benchmark agent | E2 39e56aec (3,641 rows) | **M12 LFM2.5-350M b9923121**, 3 epochs | 0.838 | 0.953 | 0.817 / 0.861 | 0.98 | −0.014 vs M8 (noise) | 0.87 | **yes: final LFM** (leak-free) |
-| v2-3 | same | same | E2 | **M13 Qwen3-0.6B ae37e695**, 5 epochs | 0.838 | 0.955 | 0.826 / 0.851 | 0.98 | +0.014 vs M11 | 1.45 | **yes: final Qwen, on :8001** |
+| v2-3 | same | same | E2 | **M13 Qwen3-0.6B ae37e695**, 5 epochs | 0.838 | 0.955 | 0.826 / 0.851 | 0.98 | +0.014 vs M11 | 1.45 | yes (served on :8005) |
+| v3 | the benchmark's error patterns: indirect urgency, drop-off pickups, claims_official false alarms; whisper STT first; leak guard on every row | E2 minus 11 paraphrase rows + 786 v3 rows + 1,041 whisper rows (shards 1–2) | **E3 69034678 (4,896 rows, 0 blocklist hits)** | **M14 LFM2.5-350M d5fec860**, 3 epochs | 0.843 | 0.952 | 0.817 / 0.871 | 0.99 | +0.005 vs M12 (noise); claims_official F1 0.84 → 0.92 | 0.16 + 1.76 | yes: latest LFM |
+| v3 | same | same | E3 | **M15 Qwen3-0.6B bea51501**, 5 epochs | 0.833 | 0.950 | 0.817 / 0.851 | 0.98 | −0.005 vs M13 (noise); claims_official F1 0.84 → 0.90 | 0.26 | yes: latest Qwen |
 
 ## Ledger, test set v1 (model/dataset/test before the contract 85a61f9 fixes, 216 rows)
 Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact, training not measured · Base 0.130 exact / 0.225 micro-F1 (Qwen3-0.6B) · closed = (score − base) / (target − base), on exact match
@@ -365,3 +367,16 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
 - 2026-11-29 · v3 smoke: the first submission failed with an empty job log (platform); the
   resubmission passed (validator 220 of 248; 6 rows hit the blocklist and are dropped). Full run
   d1756a90 (800 rows, $1.51). Whisper shards 1–2 (b9be885): 1,044 rows kept after the guard (1 hit).
+- 2026-11-29 · **Train set E3** (`build_e3.py`, counts in model/runs/e3-counts.json), blocklist
+  6,136 hashes (sha1 7dad468c4a7c): E2 seeds and generated 3,080 in → 11 on the paraphrase list,
+  0 hits, 3,069 kept; v3 generated 816 in (validator 816 of 916) → 30 hits, 786 kept; whisper
+  shards 1–2 1,044 in → 3 duplicates, 1,041 kept. **4,896 rows, 0 blocklist hits** (re-checked
+  on the uploaded file).
+- 2026-11-29 · v3 students on test v2: LFM2.5-350M (M14) 0.843 / 0.952, Qwen3-0.6B (M15) 0.833
+  / 0.950: overall within the noise of E2 (both 0.838); the aimed tag moved (claims_official F1
+  0.84 → 0.92 and 0.90). **STT group: 0.817 for both** (E2: 0.817 LFM, 0.826 Qwen; clean 0.871 /
+  0.851). This test's STT rows are Kimi-written STT style, not real whisper output, so the v3
+  change (whisper rows, whisper-like style) is measured by the benchmark's stt split. Laptop
+  Q8_0: LFM v3 `snitch-lfm350m-v3.gguf` (07d348ed5918) 0.847 / 0.955, Qwen v3
+  `snitch-0.6b-v3.gguf` (f873c555867e) 0.829 / 0.948; latency not comparable this time (load
+  average 25 from the other agents' jobs). Not served on a fixed port yet: asked the coordinator.
