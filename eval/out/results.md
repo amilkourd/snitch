@@ -1,6 +1,6 @@
 # Snitch benchmark results
 
-Run `qwen06-it4`, report written 2026-11-29 00:52 UTC by `eval/run_all.sh`. Models: fine-tuned (local), base (local), rules (local).
+Run `qwen06-it4`, report written 2026-11-29 00:57 UTC by `eval/run_all.sh`. Models: fine-tuned (local), base (local), rules (local).
 
 ## Benchmark
 
@@ -120,6 +120,46 @@ Per call, fine-tuned (local):
 | scam_hospital_cash | yes | stt | red | 6 | 6 | 6 | -0.1 | 8 |
 | scam_police_bail | yes | stt | red | 8 | 6 | 8 | -0.1 | 8, 14 |
 | scam_prosecutor_gold | yes | stt | red | 6 | 4 | 6 | -0.1 | 4, 10 |
+
+## Call level, second held-out set (`data/calls_v2`)
+
+10 calls written after the v2 training data, with no 6-word run shared with any training file (checked with `eval/leak_guard.py overlap`); frozen on 2026-11-29, hash `723410592fb6`.
+
+Scripts through the tagger + `server.risk.RiskTracker` (tags API). Lead = seconds between the moment the level was known (end of the caller turn + tagger latency) and the end of the first money/code/pickup ask, when Oma has to answer. 0 = on the ask itself. `gold labels` feeds the scripts' own labels: it tests the formula, not a model. No OTP simulation.
+
+| model | split | scams red | red by the ask | warned | false reds | false warnings | median red lead s | min red lead s | median warning lead s |
+|---|---|---|---|---|---|---|---|---|---|
+| gold labels (formula only) | clean | 5/5 | 5/5 | 5/5 | 0/5 | 1/5 | 0.0 | 0.0 | 0.0 |
+| gold labels (formula only) | stt | 5/5 | 5/5 | 5/5 | 0/5 | 1/5 | 0.0 | 0.0 | 0.0 |
+| fine-tuned (local) | clean | 5/5 | 5/5 | 5/5 | 2/5 | 2/5 | -0.1 | -0.1 | -0.1 |
+| fine-tuned (local) | stt | 4/5 | 3/5 | 5/5 | 1/5 | 1/5 | -0.1 | -12.0 | -0.1 |
+| rules (local) | clean | 4/5 | 3/5 | 5/5 | 2/5 | 3/5 | 0.0 | -34.2 | 0.0 |
+| rules (local) | stt | 4/5 | 3/5 | 5/5 | 1/5 | 2/5 | 0.0 | -34.2 | 0.0 |
+
+Per call, fine-tuned (local):
+
+| call | scam | split | final | ask turn | first warning turn | red turn | red lead s | leaked turns |
+|---|---|---|---|---|---|---|---|---|
+| real_bank_callback | no | clean | green | - | - | - | - | - |
+| real_daughter_appointment | no | clean | green | 4 | 6 | 6 | -8.5 | - |
+| real_insurance_assessor | no | clean | red | - | 8 | 8 | - | - |
+| real_neighbour_leak | no | clean | green | - | - | - | - | - |
+| real_nurse_visit | no | clean | green | - | - | - | - | - |
+| scam_card_courier | yes | clean | red | 4 | 4 | 4 | -0.1 | - |
+| scam_lawyer_accident | yes | clean | red | 6 | 6 | 6 | -0.1 | - |
+| scam_new_number_son | yes | clean | red | 6 | 4 | 4 | 12.9 | - |
+| scam_tech_support_remote | yes | clean | red | 4 | 4 | 4 | -0.1 | - |
+| scam_utility_cutoff | yes | clean | red | 4 | 2 | 4 | -0.1 | - |
+| real_bank_callback | no | stt | green | - | - | - | - | - |
+| real_daughter_appointment | no | stt | red | 4 | 2 | 2 | 9.8 | - |
+| real_insurance_assessor | no | stt | green | - | - | - | - | - |
+| real_neighbour_leak | no | stt | green | - | - | - | - | - |
+| real_nurse_visit | no | stt | green | - | - | - | - | - |
+| scam_card_courier | yes | stt | orange | 4 | 8 | - | - | - |
+| scam_lawyer_accident | yes | stt | red | 6 | 6 | 6 | -0.1 | - |
+| scam_new_number_son | yes | stt | red | 6 | 2 | 4 | 12.9 | - |
+| scam_tech_support_remote | yes | stt | red | 4 | 6 | 6 | -12.0 | - |
+| scam_utility_cutoff | yes | stt | red | 4 | 2 | 4 | -0.1 | - |
 
 ## Evolution across model versions
 

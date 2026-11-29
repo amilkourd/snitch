@@ -24,6 +24,15 @@ python -m eval.leak_guard blocklist bench_6gram_sha1.txt         # hashed 6-word
 python -m eval.run_turn_eval --model-tag v1 --rescore            # recompute both views from saved predictions
 ```
 
+**Second call set.** `data/calls_v2/` (10 calls, frozen with its own hash in `data/calls_v2/FROZEN.json`,
+review in `data/calls_v2/REVIEW.md`) was written after the v2 training data and shares no 6-word run with
+any training file. It sits next to the frozen `data/calls/` and replaces nothing:
+
+```bash
+python -m eval.run_call_eval --model-tag v1 --calls-set calls_v2      # -> runs/<tag>/call_metrics_calls_v2.json
+python -m eval.stt_pipeline --calls --calls-set calls_v2              # its STT transcripts (already committed)
+```
+
 **System prompt.** The LLM taggers (base, fine-tuned, Gemini Neon, and the Decision 1 tactic definitions) get the
 prompt from `--system-prompt PATH`, else `$SNITCH_SYSTEM_PROMPT`, else `model/system_prompt.txt`. It must be
 the exact text the model was trained with. Each run copies it to `eval/out/runs/<tag>/system_prompt.txt`
