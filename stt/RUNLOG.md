@@ -409,7 +409,7 @@ normalization as WER). Misses are paired with what came out instead (edit-distan
 ## Held-out sets
 
 Round 1's sets, plus **bench_calls_v2**: the benchmark's sealed second call set (`data/calls_v2`,
-benchmark commit 8dec780, frozen hash 723410592fb6, 58 caller turns), rendered through the
+benchmark commit 7d2b015, frozen hash 723410592fb6, 58 caller turns), rendered through the
 benchmark's channel like bench_calls. Evaluate only: its clean and STT text joined the training-text
 exclusion list before anything was generated, and its errors were never looked at for training.
 
@@ -629,7 +629,7 @@ are proxies only (Mac Neural Engine for the Core ML encoder, laptop CPU cores fo
 
 ### On-device measurement (2026-11-29)
 
-Source: `mobile/RESULTS.md` at commit e25ef4c, read and checked here.
+Source: `mobile/RESULTS.md` at commit 3e44d5d, read and checked here.
 iPhone 16 Pro (iOS 26.6.1), whisper.rn (whisper.cpp) with the Core ML encoder and the decoder on Metal,
 q5_0 weights, two fixture calls from `data/calls/` (scam_police_bail, real_doctor_reminder; never
 calls_v2) through the benchmark channel, 14 caller turns, warm pass:
@@ -644,5 +644,5 @@ calls_v2) through the benchmark channel, 14 caller turns, warm pass:
 With fine-tuned v1 + Qwen3, end of turn to tactic scores is 1.04 s p50 / 1.11 s max on the phone, inside
 the 1.5 s budget. The STT time differs between runs on the same model (602 vs 877 ms for v1); `mobile/RESULTS.md`
 notes thermal effects, so read the STT column as about 0.6-0.9 s per turn. ft-small-v4 is now the
-iPhone default in the app (e25ef4c) and ft-base-v5 is staged for Android; their on-device numbers are
+iPhone default in the app (3e44d5d) and ft-base-v5 is staged for Android; their on-device numbers are
 still to come.

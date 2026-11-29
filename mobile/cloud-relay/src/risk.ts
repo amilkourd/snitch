@@ -1,4 +1,4 @@
-// Port of server/risk.py at 4e4717b: the
+// Port of server/risk.py at 96f20bb: the
 // docs/CONTRACT.md scam score with the context prior on the ask. Keep in lockstep with risk.py:
 // test/risk.test.ts checks this file against fixtures produced by the Python original.
 

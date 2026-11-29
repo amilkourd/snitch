@@ -16,12 +16,12 @@ Safe to train on:
 ## Files
 | file | source | rows |
 |---|---|---|
-| `seeds_fbca781.jsonl` | `data/train.jsonl` at commit fbca781 (62 seeds, relabelled to the contract), 6 voices each | 315 kept of 372 (57 dropped, WER > 0.5); all 62 sentences covered; mean WER 0.22 |
-| `v2_part01.jsonl` ... `v2_part07.jsonl` | the v2 train set (3,088 rows, contract format, generated under CONTRACT.md 85a61f9), 500 source lines per shard, 2 voices each, content WER <= 0.4 | see the table below |
+| `seeds_c631976.jsonl` | `data/train.jsonl` at commit c631976 (62 seeds, relabelled to the contract), 6 voices each | 315 kept of 372 (57 dropped, WER > 0.5); all 62 sentences covered; mean WER 0.22 |
+| `v2_part01.jsonl` ... `v2_part07.jsonl` | the v2 train set (3,088 rows, contract format, generated under CONTRACT.md e72f359), 500 source lines per shard, 2 voices each, content WER <= 0.4 | see the table below |
 
 v2 isolation: every source row that hits the benchmark's hashed 6-word blocklist (`eval/leak_guard.py`) or has
 Jaccard >= 0.5 with a benchmark turn is dropped before speaking (328 rows: 304 by a shared 6-word run only,
-24 by Jaccard), plus 2 duplicates; 2,758 sentences are spoken. The guard includes the stt_ft transcripts since bfae20c, which blocked 2 more lines (381, 802). The WER cut is content WER (fillers such as
+24 by Jaccard), plus 2 duplicates; 2,758 sentences are spoken. The guard includes the stt_ft transcripts since e4a57ea, which blocked 2 more lines (381, 802). The WER cut is content WER (fillers such as
 um/uh removed from both sides); rows carry `wer` and `wer_content`, and `source_line` points into the source.
 
 | shard | source lines | sentences | rows kept | garbled dropped | mean WER (content) |

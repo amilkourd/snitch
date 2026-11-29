@@ -80,7 +80,7 @@ its 18% look-alike false alarms rule it out; Qwen E4 met both false-alarm target
 
 ## Cycle-2 E2 result (test set v2): teacher vs students vs base
 
-Internal test set v2 (216 rows, frozen prompt, contract 85a61f9 rules). Students trained on the
+Internal test set v2 (216 rows, frozen prompt, contract e72f359 rules). Students trained on the
 leak-free train set E2. Latency: contract request with n-gram speculative decoding on the M5 Max,
 measured back to back while a benchmark whisper job loaded the machine (load ≈ 8.8);
 on a quiet machine the same files ran at about 73 ms (LFM), 108 ms (Qwen) and 95 ms (base) p50.
@@ -192,7 +192,7 @@ logprobs, top_logprobs 5) and n-gram speculative decoding; the system prompt pre
 | M7 | SLM | ba5ededa-acd7-4d11-afcd-e997563324d8 | D9 | Qwen3-0.6B, seed 123 | 0.78 | **binary 0.843**; local Q8_0 0.829 |
 
 
-## Ledger, test set v2 (model/dataset/test after the contract 85a61f9 fixes, 216 rows)
+## Ledger, test set v2 (model/dataset/test after the contract e72f359 fixes, 216 rows)
 Target 0.848 exact / 0.962 micro-F1 (teacher, mean of 6 runs: TE3–TE6 re-scored 0.847, 0.866, 0.847, 0.861; TE7 0.824, TE8 0.843) · Noise: evaluation ±0.02 exact, training ±0.015 · Base Qwen3-0.6B 0.148 / 0.225 (local), LFM2.5-350M 0.102 / 0.004 (local, 9.7% unparseable)
 
 Cycle-1 models re-scored on test v2 (same predictions files):
@@ -218,7 +218,7 @@ Cycle-1 models re-scored on test v2 (same predictions files):
 | v4 | look-alike false alarms (benchmark: LFM E2 17%; own test: E3 raised FA through urgency on time words) | +1,273 hard negatives + 990 whisper rows (shards 3–4) | **E4 8b15e9de (7,159 rows, 0 blocklist hits)** | **M16 LFM2.5-350M ece69895**, 3 epochs | **0.861** | 0.961 | 0.835 / 0.891 | 1.02 | best; FA real 4.3% (E2 7.6%), real-STT 8.5% (10.6%), recall 0.956 | 0.23 + 2.57 | **yes: candidate, :8008** |
 | v4 | same | same | E4 | M17 Qwen3-0.6B 72a531f2, 5 epochs | 0.838 | 0.954 | 0.809 / 0.871 | 0.98 | FA real 5.4% (= E2), real-STT 6.4% (E2 4.3%) | 0.38 | no (FA rule), served on :8009 for history |
 
-## Ledger, test set v1 (model/dataset/test before the contract 85a61f9 fixes, 216 rows)
+## Ledger, test set v1 (model/dataset/test before the contract e72f359 fixes, 216 rows)
 Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact, training not measured · Base 0.130 exact / 0.225 micro-F1 (Qwen3-0.6B) · closed = (score − base) / (target − base), on exact match
 
 | Iteration | Hypothesis | Change | Trained on | SLM | Exact | micro-F1 | By group (exact stt / clean) | closed | vs best | Cost $ | Kept |
@@ -349,7 +349,7 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
   and the remaining police and secrecy misses.
 - 2026-11-29 · Cycle-2 plan: add LFM2.5-350M as a third student; "hard train all of them"
   until each student matches the teacher or plateaus; use the 315 STT-noised seed variants
-  (data/stt_train); follow the contract's new adjudication rules (commit 85a61f9 on main) in the
+  (data/stt_train); follow the contract's new adjudication rules (commit e72f359 on main) in the
   data, with the prompt frozen. The 1.7B stays dropped.
 - 2026-11-29 · Test set v2: the contract rules applied as a logged local fix
   (`curate_test.py` FIX_CONTRACT, 22 rows): claims removed where the caller only talks about the
@@ -360,7 +360,7 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
   claims more loosely: 0.848 mean exact on v2 (0.938 on v1). Every cycle-1 model re-scored above.
 - 2026-11-29 · Seeds v3: the 62 seeds already follow the rules. Added 270 STT variants of
   them (`model/dataset/stt_aug/seeds_stt.jsonl`: WER ≤ 0.4, labels
-  taken from the current seed version, 11 relabelled from the fbca781 copy); 309 unique seed rows.
+  taken from the current seed version, 11 relabelled from the c631976 copy); 309 unique seed rows.
 - 2026-11-29 · Train settings v2 (`model/scripts/settings_v2.py`): the rules in the generation
   instructions and the validator; 34 situation values holding every slice of cycle 1, with
   top-up 2's "institution that does not name itself" values turned into no-claim look-alikes,
@@ -411,8 +411,8 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
 - 2026-11-29 · Benchmark score of cycle-1 iteration 4 (the benchmark's report, its test set):
   exact 77% clean / 76% STT, micro-F1 0.89 / 0.87, base 0.27 / 0.28; calls: 5/5 scams red by the
   ask, 0/5 false reds.
-- 2026-11-29 · Leak, explained: 85a61f9's rule examples were benchmark
-  phrasings and settings v2 copied them. db8b1e4 makes them abstract and adds a leak guard to the
+- 2026-11-29 · Leak, explained: e72f359's rule examples were benchmark
+  phrasings and settings v2 copied them. df0ee28 makes them abstract and adds a leak guard to the
   contract. The blocklist grew to 6,136 hashes (sha1 7dad468c4a7c of the file). **E2 against it: 0
   hits.** E2 does hold 9 generated rows from the 22 paraphrase-level source lines and
   2 STT rows from those lines or line 381 (removed from the STT rows); v3 drops them.
@@ -430,7 +430,7 @@ Target 0.938 exact / 0.984 micro-F1 (teacher) · Noise: evaluation ±0.015 exact
   (`leak_filter.py`, `build_e3.py`).
 - 2026-11-29 · v3 smoke: the first submission failed with an empty job log (platform); the
   resubmission passed (validator 220 of 248; 6 rows hit the blocklist and are dropped). Full run
-  d1756a90 (800 rows, $1.51). Whisper shards 1–2 (b9be885): 1,044 rows kept after the guard (1 hit).
+  d1756a90 (800 rows, $1.51). Whisper shards 1–2 (c6de5fe): 1,044 rows kept after the guard (1 hit).
 - 2026-11-29 · **Train set E3** (`build_e3.py`, counts in model/runs/e3-counts.json), blocklist
   6,136 hashes (sha1 7dad468c4a7c): E2 seeds and generated 3,080 in → 11 on the paraphrase list,
   0 hits, 3,069 kept; v3 generated 816 in (validator 816 of 916) → 30 hits, 786 kept; whisper

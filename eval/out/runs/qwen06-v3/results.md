@@ -60,7 +60,7 @@ Pass `20261129T033238Z`: 230 requests per model, round-robin with a rotating ord
 
 ## Turn level: full set vs leak-free subset
 
-The leak-free subset leaves out the 54 benchmark turns that a training set touched (shared 6-word run or Jaccard >= 0.5; `data/bench/leaked_turns.json`, from c1-it1 (`train.jsonl`, 1658 rows), c1-it2 (`train.jsonl`, 2309 rows), c1-it3 (`train.jsonl`, 2834 rows), c1-it4 (`train.jsonl`, 3277 rows), e1 (`train.jsonl`, 3397 rows), e2 (`train.jsonl`, 3641 rows), v2 (`model-train-v2-for-stt.jsonl`, 3088 rows), contract-db8b1e4 (`contract_db8b1e4_rows.jsonl`, 13 rows), spec-public-examples (`src_spec.jsonl`, 249 rows), prompts-public-examples (`src_prompts.jsonl`, 102 rows), system-prompt (`src_system_prompt.jsonl`, 14 rows), e3 (`train.jsonl`, 4896 rows), e4 (`train.jsonl`, 7159 rows)). A model trained on such a set has seen those phrasings: its full-set number is inflated and the leak-free number is the fair one. The rules tagger never saw training data, so its gap (all minus leak-free) only says how easy the left-out turns are; a model's gap beyond the rules gap is the leak's effect.
+The leak-free subset leaves out the 54 benchmark turns that a training set touched (shared 6-word run or Jaccard >= 0.5; `data/bench/leaked_turns.json`, from c1-it1 (`train.jsonl`, 1658 rows), c1-it2 (`train.jsonl`, 2309 rows), c1-it3 (`train.jsonl`, 2834 rows), c1-it4 (`train.jsonl`, 3277 rows), e1 (`train.jsonl`, 3397 rows), e2 (`train.jsonl`, 3641 rows), v2 (`model-train-v2-for-stt.jsonl`, 3088 rows), contract-df0ee28 (`contract_df0ee28_rows.jsonl`, 13 rows), spec-public-examples (`src_spec.jsonl`, 249 rows), prompts-public-examples (`src_prompts.jsonl`, 102 rows), system-prompt (`src_system_prompt.jsonl`, 14 rows), e3 (`train.jsonl`, 4896 rows), e4 (`train.jsonl`, 7159 rows)). A model trained on such a set has seen those phrasings: its full-set number is inflated and the leak-free number is the fair one. The rules tagger never saw training data, so its gap (all minus leak-free) only says how easy the left-out turns are; a model's gap beyond the rules gap is the leak's effect.
 
 | model | split | micro-F1, all 230 | micro-F1, leak-free 176 | gap | gap beyond rules | exact, all 230 | exact, leak-free 176 | look-alike FA, all | look-alike FA, leak-free |
 |---|---|---|---|---|---|---|---|---|---|
@@ -201,7 +201,7 @@ Per call, fine-tuned (local):
 
 ## Call level, second held-out set (`data/calls_v2`), probability tracker
 
-10 calls written after the v2 training data, with no 6-word run shared with any training file (checked with `eval/leak_guard.py overlap`); frozen on 2026-11-29, hash `723410592fb6`. Sealed: its errors never go back into training (`data/calls_v2/README.md`). Risk formula: server/risk.py at 4e4717b (probability RiskTracker incl. bdd1f15 context prior and 4e4717b lowercase fix), run in a scratch copy.
+10 calls written after the v2 training data, with no 6-word run shared with any training file (checked with `eval/leak_guard.py overlap`); frozen on 2026-11-29, hash `723410592fb6`. Sealed: its errors never go back into training (`data/calls_v2/README.md`). Risk formula: server/risk.py at 96f20bb (probability RiskTracker incl. 197bd79 context prior and 96f20bb lowercase fix), run in a scratch copy.
 
 1 of 10 calls contain a turn a training set touched (2 turns, `data/bench/leaked_turns.json`; column "leaked turns" below). Too few calls would remain for a leak-free call view, so read call results of a model trained on a listed set as optimistic.
 

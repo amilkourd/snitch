@@ -4,6 +4,6 @@
  "n_calls": 10,
  "n_scam": 5,
  "n_caller_turns": 58,
- "labels": "frozen prompt d63e147d73fd + CONTRACT.md db8b1e4; blind second labeller, 51/58 turns exact, kappa 0.935; 7 adjudicated",
+ "labels": "frozen prompt d63e147d73fd + CONTRACT.md df0ee28; blind second labeller, 51/58 turns exact, kappa 0.935; 7 adjudicated",
  "rule": "Do not edit data/calls_v2 after this. Any change = a new call set."
 }

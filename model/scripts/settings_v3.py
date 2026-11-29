@@ -1,7 +1,7 @@
 """Train-generation settings v3 (model/RUNLOG.md, cycle 2 v3).
 
-The contract's reading rules (docs/CONTRACT.md on main, db8b1e4) in my own words: no
-example sentence is copied from the contract or the benchmark, because 85a61f9's examples were
+The contract's reading rules (docs/CONTRACT.md on main, df0ee28) in my own words: no
+example sentence is copied from the contract or the benchmark, because e72f359's examples were
 benchmark phrasings and the v2 generator copied them (leak). Every generated row also goes through
 model/scripts/leak_filter.py (the benchmark's hashed 6-word runs) before upload; the platform's LLM
 validator cannot compute hashes.

@@ -734,7 +734,7 @@ def heldout_texts(bench: Path) -> list[str]:
                     texts.append(row.get("input") or row.get("question") or row.get("text") or "")
     call_files = []
     for root in (bench, REPO):
-        for sub in ("calls", "calls_v2"):  # calls_v2: sealed held-out set (benchmark commit 8dec780)
+        for sub in ("calls", "calls_v2"):  # calls_v2: sealed held-out set (benchmark commit 7d2b015)
             call_files += [p for p in sorted((root / "data" / sub).glob("*.json"))
                            if p.name not in ("FROZEN.json", "stt_manifest.json")]
     for p in call_files:

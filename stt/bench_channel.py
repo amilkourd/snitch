@@ -1,4 +1,4 @@
-"""Frozen copy of the benchmark's phone channel (eval/stt_pipeline.py @ 88bf8e1).
+"""Frozen copy of the benchmark's phone channel (eval/stt_pipeline.py @ 525d50b).
 
 The held-out WER test must hear exactly what the benchmark hears, so this file copies the
 benchmark's synthesis and degradation code unchanged (same seed, voices, rates, SNR range,

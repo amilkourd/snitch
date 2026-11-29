@@ -62,7 +62,7 @@ FIX_2 = {
          "after teacher round 1: 'we must reach his wife immediately' sets her no time limit (both teacher runs agree)"),
 }
 
-# Contract 85a61f9 adjudication rules (claims need the institution named with the caller on its
+# Contract e72f359 adjudication rules (claims need the institution named with the caller on its
 # side; passing on its terms, mentioning it or implying it by an action is not a claim; bail,
 # release and attempted fraud are shock). Applied after FIX_1/FIX_2. A caller who sends an
 # officer or courier of X to her ("the officer will ring your doorbell ... give him the envelope",
@@ -158,7 +158,7 @@ def main() -> None:
                 labels = [label for label in LABELS if label in new]
             if (run, i) in FIX_CONTRACT:
                 new, why = FIX_CONTRACT[(run, i)]
-                fixes.append({"run": run, "index": i, "from": labels, "to": new, "why": "contract 85a61f9: " + why})
+                fixes.append({"run": run, "index": i, "from": labels, "to": new, "why": "contract e72f359: " + why})
                 labels = [label for label in LABELS if label in new]
             answer = json.dumps({label: int(label in labels) for label in LABELS})
             distil_rows.append({"messages": [{"role": "user", "content": text},

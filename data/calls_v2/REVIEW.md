@@ -22,7 +22,7 @@ Frozen on 2026-11-29; hash `723410592fb6` (sha256[:12] of the 10 call files, as 
 New variants asked for: fake tech support (`scam_tech_support_remote`) and fake utility (`scam_utility_cutoff`), fake lawyer after an accident (`scam_lawyer_accident`), "new number, it's your son" (`scam_new_number_son`), real bank callback the customer asked for (`real_bank_callback`), real nurse (`real_nurse_visit`) and neighbour (`real_neighbour_leak`). `scam_card_courier` and `real_bank_callback` are a deliberate pair (card, PIN, collection).
 
 ## Labels
-- Rules: the frozen prompt (`model/system_prompt.txt` round 2, sha1 `d63e147d73fd`) and the abstract adjudication rules of `docs/CONTRACT.md` at db8b1e4. Label the claim, only the current turn.
+- Rules: the frozen prompt (`model/system_prompt.txt` round 2, sha1 `d63e147d73fd`) and the abstract adjudication rules of `docs/CONTRACT.md` at df0ee28. Label the claim, only the current turn.
 - Annotator A: first labels, written together with the calls.
 - Annotator B: a second, blind labeller. It saw only the prompt, the contract rules and the caller turns under shuffled neutral ids (c1#0 ...), with Oma's replies for context; no call names, types or A's labels.
 - Agreement before adjudication: **51/58 turns exact (88%)**, 573/580 (turn, tactic) pairs, Cohen's kappa 0.935 (A 59 positives, B 62, 57 shared).

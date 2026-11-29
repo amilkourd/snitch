@@ -1,5 +1,5 @@
 """Train-generation settings v2: the earlier settings plus the contract's adjudication rules
-(docs/CONTRACT.md on main, commit 85a61f9), which read the frozen prompt without changing it.
+(docs/CONTRACT.md on main, commit e72f359), which read the frozen prompt without changing it.
 They go into the generation instructions and the validator only.
 
 The situation values gather every slice the four earlier iterations added (model/RUNLOG.md),

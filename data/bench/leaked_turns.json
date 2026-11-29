@@ -1065,8 +1065,8 @@
    }
   },
   {
-   "name": "contract-db8b1e4",
-   "file": "contract_db8b1e4_rows.jsonl",
+   "name": "contract-df0ee28",
+   "file": "contract_df0ee28_rows.jsonl",
    "sha1": "b2e2adf415c7",
    "rows": 13,
    "checked_on": "2026-11-29",
@@ -1088,7 +1088,7 @@
    "sha1": "a10debb74524",
    "rows": 249,
    "checked_on": "2026-11-29",
-   "models": "every model (docs/SPEC.md at main b882513, the product spec)",
+   "models": "every model (docs/SPEC.md at main b4805ab, the product spec)",
    "turns": {
     "t001": {
      "ngram": 1,
@@ -1162,7 +1162,7 @@
    "sha1": "6d9fbf5ac143",
    "rows": 102,
    "checked_on": "2026-11-29",
-   "models": "every model (prompts/PROMPTS.md at main b882513)",
+   "models": "every model (prompts/PROMPTS.md at main b4805ab)",
    "turns": {}
   },
   {
@@ -1487,7 +1487,7 @@
    "spec-public-examples"
   ],
   "t010": [
-   "contract-db8b1e4",
+   "contract-df0ee28",
    "spec-public-examples"
   ],
   "t011": [
@@ -1510,7 +1510,7 @@
    "e1",
    "e2",
    "v2",
-   "contract-db8b1e4",
+   "contract-df0ee28",
    "spec-public-examples",
    "e3",
    "e4"

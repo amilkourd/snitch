@@ -31,10 +31,10 @@ that run is the one quoted. Nothing about its results goes back into training.
 
 | date | what was scored | results went to | decision that followed |
 |---|---|---|---|
-| 2026-11-29 | qwen06-it4 + rules, clean and stt, tag-list tracker (the older server/risk.py draft) and probability tracker (server/risk.py at bfd95f7); commits 8dec780, 3a6ac05 | `eval/out/results.md` | **Yes:** the demo shows the probability formula (0 false reds there vs 2/5 with the tag-list tracker). No model decision. |
-| 2026-11-29 | qwen06-it4 + rules on stt_ft (fine-tuned whisper), both trackers; commit bfae20c | results.md | None. |
-| 2026-11-29 | qwen06-it4, lfm350-e2, qwen06-e2 (+ bases, rules), all splits, probability tracker at server/risk.py bdd1f15; commit 4013957 | results.md, `eval/out/runs/<tag>/` | **None:** E2 compared, no decision taken from it. |
-| 2026-11-29 | **FINAL, the quoted run.** qwen06-v3 (:8007, snitch-0.6b-v3.gguf, sha1 f873c555867e), chosen by the pre-set rule *before* this scoring; rules as reference; clean, stt, stt_ft; probability tracker at server/risk.py 4e4717b (incl. bdd1f15) in a scratch copy | `eval/out/runs/qwen06-v3/call_metrics_calls_v2_probrisk.json`, results.md | None possible: the model was already chosen. Live chain (stt_ft): 5/5 scams red by the money ask, 1/5 real calls red (insurer), 2/5 real calls with a warning. Clean: 5/5, 2/5 false reds. Stock whisper: 3/5, 1/5. |
+| 2026-11-29 | qwen06-it4 + rules, clean and stt, tag-list tracker (the older server/risk.py draft) and probability tracker (server/risk.py at 6aec31d); commits 7d2b015, ed70d6e | `eval/out/results.md` | **Yes:** the demo shows the probability formula (0 false reds there vs 2/5 with the tag-list tracker). No model decision. |
+| 2026-11-29 | qwen06-it4 + rules on stt_ft (fine-tuned whisper), both trackers; commit e4a57ea | results.md | None. |
+| 2026-11-29 | qwen06-it4, lfm350-e2, qwen06-e2 (+ bases, rules), all splits, probability tracker at server/risk.py 197bd79; commit 8e09dcf | results.md, `eval/out/runs/<tag>/` | **None:** E2 compared, no decision taken from it. |
+| 2026-11-29 | **FINAL, the quoted run.** qwen06-v3 (:8007, snitch-0.6b-v3.gguf, sha1 f873c555867e), chosen by the pre-set rule *before* this scoring; rules as reference; clean, stt, stt_ft; probability tracker at server/risk.py 96f20bb (incl. 197bd79) in a scratch copy | `eval/out/runs/qwen06-v3/call_metrics_calls_v2_probrisk.json`, results.md | None possible: the model was already chosen. Live chain (stt_ft): 5/5 scams red by the money ask, 1/5 real calls red (insurer), 2/5 real calls with a warning. Clean: 5/5, 2/5 false reds. Stock whisper: 3/5, 1/5. |
 
 Known contact with training data (`data/bench/leaked_turns.json`): cycle-1 training files (behind qwen06-it4) touch
 `scam_new_number_son` turns 0 (a paraphrase of the same opener, Jaccard 0.52-0.55) and 8 (a stock 6-word phrase).
